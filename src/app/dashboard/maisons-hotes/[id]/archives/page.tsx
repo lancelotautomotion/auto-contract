@@ -6,6 +6,7 @@ import Link from "next/link";
 import ArchiveDownloadButton from "@/app/dashboard/archives/ArchiveDownloadButton";
 import { buildSignedContractFilename } from "@/lib/contractPdf";
 import { Archive, Euro, TrendingUp, Download } from "lucide-react";
+import Tour from "@/app/dashboard/_ui/Tour";
 
 export const dynamic = "force-dynamic";
 
@@ -90,6 +91,7 @@ export default async function GuesthouseArchivesPage({
       </div>
 
       <div className="content" style={{ maxWidth: "1200px", width: "100%" }}>
+        <Tour id="archives" />
         <div className="page-title">
           <h1>
             Contrats <span className="v">signés</span>

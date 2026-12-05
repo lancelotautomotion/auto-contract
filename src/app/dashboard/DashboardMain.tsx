@@ -79,7 +79,7 @@ export default function DashboardMain({ multiGites, currentGiteId }: Props) {
   return (
     <div className="grid-2">
       {/* Planning */}
-      <div className="card">
+      <div className="card" data-tour="planning">
         <div className="card-header">
           <div className="card-title">
             <CalendarDays size={16} strokeWidth={1.4} color="#7F77DD" />

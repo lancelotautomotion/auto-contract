@@ -9,6 +9,7 @@ import TopbarSignOut from "@/app/dashboard/TopbarSignOut";
 import { nightsBetween } from "@/lib/billing";
 import MonthSelector from "./MonthSelector";
 import { BarChart2, Euro, CreditCard, CalendarDays, Utensils, ArrowDownUp, Home } from "lucide-react";
+import Tour from "@/app/dashboard/_ui/Tour";
 
 export const dynamic = "force-dynamic";
 
@@ -213,6 +214,7 @@ export default async function GuesthouseDashboardPage({
       </div>
 
       <div className="content" style={{ maxWidth: "1200px", width: "100%" }}>
+        <Tour id="home" />
         <div className="dash-header">
           <div>
             <div className="dash-greeting">{guesthouse.name}</div>

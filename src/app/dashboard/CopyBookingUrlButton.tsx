@@ -12,6 +12,7 @@ export default function CopyBookingUrlButton({ slug }: { slug: string | null }) 
       <Link
         href="/dashboard/etablissement"
         className="btn btn-outline-green"
+        data-tour="booking-link"
         title="Configurer votre page de réservation publique"
       >
         <Info size={14} strokeWidth={1.4} />
@@ -33,6 +34,7 @@ export default function CopyBookingUrlButton({ slug }: { slug: string | null }) 
     <button
       onClick={handleCopy}
       className="btn btn-green"
+      data-tour="booking-link"
       title={`Copier le lien : ${url}`}
     >
       {copied ? (

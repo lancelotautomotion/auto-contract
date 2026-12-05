@@ -6,9 +6,10 @@ import { useState } from "react";
 import { useClerk } from "@clerk/nextjs";
 import type { TrialInfo } from "@/lib/trial";
 import GiteSelector from "@/components/GiteSelector";
+import { startTour } from "./_ui/Tour";
 import {
   LayoutDashboard, CalendarDays, LayoutGrid, UtensilsCrossed, Building2,
-  Archive, HelpCircle, Mail, Bug, Settings, LogOut, X, Lock,
+  Archive, HelpCircle, Mail, Bug, Settings, LogOut, X, Lock, Compass,
 } from "lucide-react";
 
 export default function Sidebar({ pendingCount = 0, trialInfo, mobileOpen, onMobileClose, gites = [], activeGiteId = '', isAdmin = false, planActive = false, guesthouseMode = false, activeGuesthouseId = '' }: {
@@ -113,6 +114,11 @@ export default function Sidebar({ pendingCount = 0, trialInfo, mobileOpen, onMob
 
         <div className="sb-section">
           <div className="sb-section-title">Support</div>
+
+          <button type="button" className="sb-link sb-tour-btn" onClick={() => { onMobileClose?.(); setTimeout(startTour, mobileOpen ? 350 : 0); }}>
+            <span className="sb-icon"><Compass size={18} strokeWidth={1.4} /></span>
+            Visite guidée
+          </button>
 
           <Link href="/comment-ca-marche" className={`sb-link${active('/comment-ca-marche') ? ' active' : ''}`}>
             <span className="sb-icon"><HelpCircle size={18} strokeWidth={1.4} /></span>

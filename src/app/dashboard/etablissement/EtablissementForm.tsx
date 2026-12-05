@@ -717,7 +717,7 @@ export default function EtablissementForm({ gite, guesthouse, dangerZone, initia
       {/* TABS */}
       <div className="tabs etab-tabs" ref={tabsRef} role="tablist">
         {TABS.map(tab => (
-          <button key={tab} type="button" role="tab" aria-selected={activeTab === tab} className={`tab${activeTab === tab ? ' active' : ''}`} onClick={() => setActiveTab(tab)}>
+          <button key={tab} type="button" role="tab" data-tour={`tab-${tab}`} aria-selected={activeTab === tab} className={`tab${activeTab === tab ? ' active' : ''}`} onClick={() => setActiveTab(tab)}>
             {tab}
           </button>
         ))}
