@@ -19,7 +19,7 @@ export const TOURS: Record<TourId, (c: TourCtx) => TourStep[]> = {
         ? null
         : { target: ".sb-gite-selector", title: c.multi ? "Changer de logement" : "Votre hébergement", text: c.multi ? "Vous avez plusieurs gîtes : choisissez ici celui que vous gérez, tout le tableau de bord suit." : "Votre gîte est sélectionné ici. Avec l'offre Multi, le bouton + permet d'en ajouter jusqu'à 3." },
     { target: "[data-tour='booking-link']", title: "Votre lien de réservation", text: "Copiez-le et partagez-le sur votre site, Facebook ou par email. Vos clients font leur demande en ligne, elle arrive ici pour que vous la validiez." },
-    { target: "[data-tour='new-resa']", title: "Nouvelle réservation", text: "Une réservation reçue par téléphone ou par email ? Saisissez-la ici : Kordia prépare le contrat à envoyer." },
+    { target: "[data-tour='new-resa']", title: "Nouvelle réservation", text: "Une demande reçue par téléphone ou par email ? Saisissez-la ici, ou envoyez simplement votre lien de réservation au client : il remplit lui-même ses informations. Dans les deux cas, Kordia prépare le contrat." },
     { target: ".stats-row, .gh-grid-3", title: c.guesthouse ? "Vos indicateurs du mois" : "Vos chiffres", text: c.guesthouse ? "Taux d'occupation, chiffre d'affaires et RevPAR. Changez de mois avec le sélecteur juste au-dessus." : "Réservations, contrats générés, contrats signés et demandes en attente, en un coup d'œil." },
     { target: "[data-tour='planning']", title: "Le planning", text: "Toutes vos réservations sur le mois. Touchez-en une pour voir son détail. Les dates importées d'Airbnb ou Booking apparaissent grisées." },
     nav(c),
@@ -29,7 +29,7 @@ export const TOURS: Record<TourId, (c: TourCtx) => TourStep[]> = {
     { target: ".view-tabs", title: "Filtrez par statut", text: "À venir, en cours, passées, nouvelles demandes… Chaque onglet indique combien de réservations il contient." },
     { target: ".t-search", title: "Recherche", text: "Retrouvez une réservation en tapant le nom ou l'email du client." },
     { target: ".table-card", title: "Vos réservations", text: c.mobile ? "Touchez une réservation pour ouvrir sa fiche : c'est là que vous envoyez le contrat et suivez la signature et l'acompte." : "Cliquez sur une ligne pour ouvrir la fiche : c'est là que vous envoyez le contrat et suivez la signature et l'acompte." },
-    { target: "[data-tour='new-resa']", title: "Ajouter une réservation", text: "Saisissez une nouvelle réservation en quelques champs, Kordia s'occupe du contrat." },
+    { target: "[data-tour='new-resa']", title: "Ajouter une réservation", text: "Saisissez une réservation en quelques champs, ou envoyez votre lien de réservation au client pour qu'il la remplisse lui-même. Kordia s'occupe du contrat." },
   ],
   hebergement: c => [
     { target: ".etab-tabs", title: "Les réglages de votre hébergement", text: "Chaque onglet règle une partie de vos contrats. Voyons à quoi ils servent." },
