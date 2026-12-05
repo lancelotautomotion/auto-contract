@@ -16,6 +16,7 @@ type Reservation = {
   rent: number | null;
   contractStatus: string | null;
   emailStatus: string | null;
+  essai?: boolean;
 };
 
 type Props = {
@@ -185,7 +186,7 @@ export default function ReservationsTable({ reservations, giteId, hrefBase }: Pr
                       <div className="client-cell">
                         <div className="cl-av" style={{ background: av.bg, color: av.color }}>{initials}</div>
                         <div>
-                          <div className="cl-name">{r.clientFirstName} {r.clientLastName}</div>
+                          <div className="cl-name">{r.clientFirstName} {r.clientLastName}{r.essai && <span className="essai-tag">Essai</span>}</div>
                           <div className="cl-email">{r.clientEmail}</div>
                         </div>
                       </div>

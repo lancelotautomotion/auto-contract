@@ -1,3 +1,4 @@
+import { isEssai } from "@/lib/essai";
 import { auth } from "@clerk/nextjs/server";
 import TopbarSignOut from "@/app/dashboard/TopbarSignOut";
 import { redirect } from "next/navigation";
@@ -36,6 +37,7 @@ export default async function ReservationsPage({ params }: { params: Promise<{ g
     id: r.id, status: r.status, clientFirstName: r.clientFirstName, clientLastName: r.clientLastName,
     clientEmail: r.clientEmail, checkIn: r.checkIn.toISOString(), checkOut: r.checkOut.toISOString(),
     rent: r.rent, contractStatus: r.contract?.status ?? null, emailStatus: r.contract?.emailStatus ?? null,
+    essai: isEssai(r.notes),
   }));
 
   return (
