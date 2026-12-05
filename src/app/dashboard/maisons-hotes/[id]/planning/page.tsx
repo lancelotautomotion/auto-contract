@@ -84,7 +84,7 @@ export default async function GuesthousePlanningPage({ params }: { params: Promi
         </div>
 
         {/* Two-column widget row */}
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px", marginBottom: "20px", alignItems: "start" }}>
+        <div className="gh-grid gh-grid-2">
 
           {/* Left: Liens de réservation */}
           {hasRooms ? (

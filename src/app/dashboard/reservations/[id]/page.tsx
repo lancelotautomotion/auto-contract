@@ -29,6 +29,7 @@ export default async function ReservationDetailPage({ params }: { params: Promis
     include: { contract: true, gite: true, reservationOptions: { orderBy: { label: 'asc' } } },
   });
   if (!reservation) notFound();
+  if (reservation.giteId) redirect(`/dashboard/${reservation.giteId}/reservations/${id}`);
 
   // Détection de conflits iCal
   let icalFeeds: Array<{ platform: string; label: string; blockedDates: unknown }> = [];

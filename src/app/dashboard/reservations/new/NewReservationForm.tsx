@@ -24,6 +24,7 @@ interface Props {
 export default function NewReservationForm({ giteId, defaultCleaningFee, defaultTouristTax, availableOptions, icalBlocked = [] }: Props) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [form, setForm] = useState({
     clientFirstName: '', clientLastName: '', clientEmail: '', clientPhone: '',
     clientAddress: '', clientCity: '', clientZipCode: '',
@@ -50,20 +51,25 @@ export default function NewReservationForm({ giteId, defaultCleaningFee, default
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
+    setLoading(true); setError(null);
     try {
       const res = await fetch('/api/reservations', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...form, giteId, selectedOptionIds: Array.from(selectedOptions) }),
       });
-      if (res.ok) router.push(giteId ? `/dashboard/${giteId}/reservations` : '/dashboard');
+      if (res.ok) { router.push(giteId ? `/dashboard/${giteId}/reservations` : '/dashboard'); return; }
+      const d = await res.json().catch(() => ({}));
+      setError(d.error ?? "La réservation n'a pas pu être enregistrée. Vérifiez les champs et réessayez.");
+    } catch {
+      setError('Connexion perdue. Vos informations sont toujours là, réessayez.');
     } finally {
       setLoading(false);
     }
   };
 
   const loyer = parseFloat(form.rent) || 0;
+  const nights = form.checkIn && form.checkOut ? Math.round((Date.parse(form.checkOut) - Date.parse(form.checkIn)) / 86400000) : 0;
   const acompte = parseFloat(form.deposit) || 0;
   const menage = parseFloat(form.cleaningFee) || 0;
   const fmtMoney = (n: number) => n ? `${n.toLocaleString('fr-FR')}\u00a0€` : `—\u00a0€`;
@@ -133,9 +139,11 @@ export default function NewReservationForm({ giteId, defaultCleaningFee, default
             </div>
             <div className="form-group">
               <label className="form-label">Date de départ <span className="req">*</span></label>
-              <input required className="form-date" type="date" value={form.checkOut} onChange={e => set('checkOut', e.target.value)} />
+              <input required className="form-date" type="date" min={form.checkIn || undefined} value={form.checkOut} onChange={e => set('checkOut', e.target.value)} />
             </div>
           </div>
+          {nights > 0 && <div className="stay-nights">{nights} nuit{nights > 1 ? 's' : ''}</div>}
+          {form.checkIn && form.checkOut && nights <= 0 && <div className="stay-nights is-err">La date de départ doit être après l&apos;arrivée.</div>}
         </div>
         {icalConflicts.length > 0 && (
           <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px', background: 'var(--k-warning-tint)', border: '1px solid #F5C842', borderRadius: '10px', padding: '14px 16px', marginTop: '10px' }}>
@@ -171,6 +179,11 @@ export default function NewReservationForm({ giteId, defaultCleaningFee, default
             <div className="form-group">
               <label className="form-label">Acompte (€) <span className="req">*</span></label>
               <input required className="form-input" type="number" step="0.01" placeholder="0,00" value={form.deposit} onChange={e => set('deposit', e.target.value)} />
+              {loyer > 0 && Math.round(loyer * 0.3 * 100) / 100 !== acompte && (
+                <button type="button" className="deposit-chip" onClick={() => set('deposit', String(Math.round(loyer * 0.3 * 100) / 100))}>
+                  30 % du loyer : {(Math.round(loyer * 0.3 * 100) / 100).toLocaleString('fr-FR')}&nbsp;€
+                </button>
+              )}
             </div>
           </div>
           <div className="form-row">
@@ -214,7 +227,7 @@ export default function NewReservationForm({ giteId, defaultCleaningFee, default
           <div className="form-card">
             <p style={{ fontSize: '13px', color: 'var(--ink-lighter)', margin: 0 }}>
               Aucune option configurée.{' '}
-              <Link href="/dashboard/etablissement" style={{ color: 'var(--violet)' }}>Configurer les options →</Link>
+              <Link href={giteId ? `/dashboard/${giteId}/etablissement` : '/dashboard/etablissement'} style={{ color: 'var(--violet)' }}>Configurer les options →</Link>
             </p>
           </div>
         )}
@@ -270,10 +283,11 @@ export default function NewReservationForm({ giteId, defaultCleaningFee, default
             <div className={`sg-value${loyer ? ' green' : ''}`}>{loyer ? fmtMoney(loyer - acompte) : '—\u00a0€'}</div>
           </div>
         </div>
+        {error && <p className="etab-inline-err" role="alert" style={{ margin: '0 0 12px' }}>{error}</p>}
         <button
           type="submit"
-          disabled={loading}
-          className="btn btn-green"
+          disabled={loading || (!!form.checkIn && !!form.checkOut && nights <= 0)}
+          className="btn btn-green form-submit-main"
           style={{ width: '100%', fontSize: '14px', padding: '12px 24px', borderRadius: '10px' }}
         >
           {loading ? 'Enregistrement...' : 'Enregistrer la réservation'}

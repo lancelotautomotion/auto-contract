@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { CalendarDays, RefreshCw, Trash2 } from "lucide-react";
+import { CalendarDays, Plus, RefreshCw, Trash2 } from "lucide-react";
 
 const PLATFORMS: { value: string; label: string; hint: string }[] = [
   { value: "airbnb",          label: "Airbnb",            hint: "Calendrier → Exporter → Copier le lien iCal" },
@@ -35,62 +35,6 @@ function fmtSync(iso: string | null): { label: string; status: 'ok' | 'warn' | '
   return { label, status };
 }
 
-const STATUS_DOT: Record<string, { bg: string; text: string }> = {
-  ok:    { bg: '#DCFCE7', text: '#166534' },
-  warn:  { bg: '#FEF9C3', text: '#854D0E' },
-  never: { bg: '#FEE2E2', text: '#991B1B' },
-};
-
-const s = {
-  card: {
-    background: 'var(--k-surface)', border: '1px solid var(--k-line)', borderRadius: '14px',
-    padding: '24px', marginBottom: '20px',
-  } as React.CSSProperties,
-  title: {
-    display: 'flex', alignItems: 'center', gap: '8px',
-    fontSize: '11px', fontWeight: 700, letterSpacing: '0.08em',
-    textTransform: 'uppercase' as const, color: 'var(--k-brand-text)', marginBottom: '16px',
-  },
-  desc: { fontSize: '13px', color: 'var(--k-ink-2)', lineHeight: 1.6, margin: '0 0 20px' },
-  label: { display: 'block', fontSize: '12px', fontWeight: 600, color: 'var(--k-ink)', marginBottom: '6px' },
-  input: {
-    width: '100%', height: '40px', border: '1px solid #D9D7D0',
-    borderRadius: '10px', padding: '0 12px', fontSize: '13px',
-    color: 'var(--k-ink)', background: 'var(--k-surface)', outline: 'none', boxSizing: 'border-box' as const,
-    fontFamily: 'inherit',
-  } as React.CSSProperties,
-  select: {
-    width: '100%', height: '40px', border: '1px solid #D9D7D0',
-    borderRadius: '10px', padding: '0 12px', fontSize: '13px',
-    color: 'var(--k-ink)', background: 'var(--k-surface)', outline: 'none', boxSizing: 'border-box' as const,
-    fontFamily: 'inherit', cursor: 'pointer',
-  } as React.CSSProperties,
-  btnViolet: {
-    height: '38px', padding: '0 18px', borderRadius: '10px',
-    background: 'var(--k-brand)', color: '#fff', border: 'none',
-    fontSize: '13px', fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit',
-  } as React.CSSProperties,
-  btnOutline: {
-    height: '38px', padding: '0 18px', borderRadius: '10px',
-    background: 'var(--k-surface)', color: 'var(--k-ink)', border: '1px solid #D9D7D0',
-    fontSize: '13px', fontWeight: 500, cursor: 'pointer', fontFamily: 'inherit',
-  } as React.CSSProperties,
-  hint: { fontSize: '11px', color: 'var(--k-ink-2)', marginTop: '4px' },
-  feedRow: {
-    display: 'flex', alignItems: 'center', gap: '12px',
-    background: 'var(--k-surface-2)', borderRadius: '10px', padding: '12px 14px',
-    border: '1px solid var(--k-line)', marginBottom: '10px',
-  } as React.CSSProperties,
-  emptyBox: {
-    background: 'var(--k-surface-2)', borderRadius: '10px', padding: '28px 24px',
-    textAlign: 'center' as const, marginBottom: '16px',
-  },
-  formBox: {
-    background: 'var(--k-surface-2)', borderRadius: '12px', padding: '20px',
-    border: '1px solid var(--k-line)', marginTop: '4px',
-  },
-};
-
 export default function IcalTab({ giteId, guesthouseId, rooms = [] }: { giteId?: string; guesthouseId?: string; rooms?: RoomLite[] }) {
   const mode = guesthouseId ? "guesthouse" : "gite";
   const listEndpoint = mode === "guesthouse" ? `/api/guesthouse/${guesthouseId}/ical` : "/api/gite/ical";
@@ -108,6 +52,14 @@ export default function IcalTab({ giteId, guesthouseId, rooms = [] }: { giteId?:
   const [roomId, setRoomId] = useState('');
   const [adding, setAdding] = useState(false);
   const [addError, setAddError] = useState<string | null>(null);
+  const [confirmId, setConfirmId] = useState<string | null>(null);
+  const [syncError, setSyncError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!confirmId) return;
+    const t = setTimeout(() => setConfirmId(null), 3500);
+    return () => clearTimeout(t);
+  }, [confirmId]);
 
   useEffect(() => {
     const u = mode === "guesthouse" ? listEndpoint : (giteId ? `${listEndpoint}?giteId=${giteId}` : listEndpoint);
@@ -150,20 +102,23 @@ export default function IcalTab({ giteId, guesthouseId, rooms = [] }: { giteId?:
   }
 
   async function handleSync(feedId: string) {
-    setSyncing(feedId);
+    setSyncing(feedId); setSyncError(null);
     try {
       const res = await fetch(itemEndpointFor(feedId), { method: 'POST' });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (res.ok) setFeeds(f => f.map(feed => feed.id === feedId ? { ...feed, syncedAt: data.syncedAt } : feed));
-    } finally { setSyncing(null); }
+      else setSyncError(data.error ?? "La synchronisation a échoué. Vérifiez le lien du calendrier.");
+    } catch { setSyncError("La synchronisation a échoué. Vérifiez votre connexion."); }
+    finally { setSyncing(null); }
   }
 
   async function handleDelete(feedId: string) {
-    if (!confirm("Supprimer ce calendrier ?")) return;
+    if (confirmId !== feedId) { setConfirmId(feedId); return; }
+    setConfirmId(null);
     setDeleting(feedId);
     try {
-      await fetch(itemEndpointFor(feedId), { method: 'DELETE' });
-      setFeeds(f => f.filter(feed => feed.id !== feedId));
+      const res = await fetch(itemEndpointFor(feedId), { method: 'DELETE' });
+      if (res.ok) setFeeds(f => f.filter(feed => feed.id !== feedId));
     } finally { setDeleting(null); }
   }
 
@@ -172,99 +127,76 @@ export default function IcalTab({ giteId, guesthouseId, rooms = [] }: { giteId?:
   const selectedPlat = PLATFORMS.find(p => p.value === platform);
 
   return (
-    <div style={{ maxWidth: '640px' }}>
-      <div style={s.card}>
-        <div style={s.title}>
+    <div>
+      <div className="form-card">
+        <div className="form-card-title">
           <CalendarDays size={14} strokeWidth={1.4} />
           Synchronisation iCal
         </div>
 
-        <p style={s.desc}>
-          Importez les calendriers de vos autres plateformes (Airbnb, Abritel…) pour visualiser les dates déjà réservées sur votre planning Kordia et détecter les conflits automatiquement.
+        <p className="etab-desc">
+          Importez les calendriers d&apos;Airbnb, Abritel ou Booking : leurs dates apparaissent sur votre planning Kordia et les conflits sont signalés automatiquement.
         </p>
 
-        {/* Liste */}
         {loading ? (
-          <p style={{ fontSize: '13px', color: 'var(--k-ink-2)' }}>Chargement…</p>
+          <div className="k-list"><div className="k-list-row k-skel" /></div>
         ) : feeds.length === 0 && !showForm ? (
-          <div style={s.emptyBox}>
-            <p style={{ fontSize: '13px', color: 'var(--k-ink-2)', margin: '0 0 14px' }}>Aucun calendrier connecté.</p>
-            <button type="button" style={s.btnOutline} onClick={() => setShowForm(true)}>
-              + Ajouter un calendrier
-            </button>
+          <div className="doc-empty">
+            <CalendarDays size={20} strokeWidth={1.4} />
+            <span>Aucun calendrier connecté. Ajoutez celui d&apos;Airbnb ou de Booking pour éviter les doubles réservations.</span>
           </div>
-        ) : (
-          <>
-            {/* En-tête tableau */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 140px 80px', gap: '8px', padding: '6px 14px', fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--k-ink-3)', marginBottom: '4px' }}>
-              <span>Plateforme {mode === "guesthouse" ? "· Chambre" : ""}</span>
-              <span>Dernière synchro</span>
-              <span />
-              <span />
-            </div>
-
+        ) : feeds.length > 0 && (
+          <ul className="k-list">
             {feeds.map(feed => {
               const sync = fmtSync(feed.syncedAt);
-              const dot = STATUS_DOT[sync.status];
+              const isSyncing = syncing === feed.id;
               return (
-                <div key={feed.id} style={{ ...s.feedRow, display: 'grid', gridTemplateColumns: '1fr 1fr 140px 80px', gap: '8px', alignItems: 'center' }}>
-                  {/* Plateforme */}
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
-                    <div style={{ width: '30px', height: '30px', borderRadius: '8px', flexShrink: 0, background: PLATFORM_COLORS[feed.platform] ?? '#7F77DD', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                      <CalendarDays size={13} strokeWidth={1.4} color="#fff" />
-                    </div>
-                    <div style={{ minWidth: 0 }}>
-                      <div style={{ fontSize: '13px', fontWeight: 600, color: 'var(--k-ink)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                        {feed.platform === 'autre' ? feed.label : platformLabel(feed.platform)}
-                      </div>
-                      {mode === "guesthouse" && feed.roomId && (
-                        <div style={{ fontSize: '11px', color: 'var(--k-brand-text)', marginTop: '1px', fontWeight: 500 }}>{roomNameFor(feed.roomId)}</div>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Statut */}
-                  <div>
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', background: dot.bg, color: dot.text, fontSize: '11.5px', fontWeight: 600, borderRadius: '20px', padding: '3px 10px' }}>
-                      <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: dot.text, flexShrink: 0 }} />
-                      {sync.label}
+                <li key={feed.id} className={`k-list-row${deleting === feed.id ? ' is-leaving' : ''}`}>
+                  <span className="k-list-icon" style={{ background: PLATFORM_COLORS[feed.platform] ?? 'var(--k-brand)', color: '#fff' }}>
+                    {(feed.platform === 'autre' ? feed.label : platformLabel(feed.platform)).charAt(0).toUpperCase()}
+                  </span>
+                  <span className="k-list-main">
+                    <span className="k-list-title">
+                      {feed.platform === 'autre' ? feed.label : platformLabel(feed.platform)}
+                      {mode === "guesthouse" && feed.roomId && <span className="k-list-tag">{roomNameFor(feed.roomId)}</span>}
                     </span>
-                  </div>
-
-                  {/* Sync */}
-                  <button type="button" onClick={() => handleSync(feed.id)} disabled={syncing === feed.id}
-                    style={{ background: 'var(--k-surface)', border: '1px solid #D9D7D0', borderRadius: '8px', padding: '6px 12px', cursor: 'pointer', fontSize: '12px', color: 'var(--k-ink-2)', display: 'flex', alignItems: 'center', gap: '5px', fontFamily: 'inherit', justifyContent: 'center' }}>
-                    <RefreshCw size={12} strokeWidth={1.4} style={{ animation: syncing === feed.id ? 'ical-spin 1s linear infinite' : 'none' }} />
-                    {syncing === feed.id ? 'Sync…' : 'Synchroniser'}
+                    <span className={`k-list-sub ical-sync is-${isSyncing ? 'busy' : sync.status}`}>
+                      <span className="ical-dot" />
+                      {isSyncing ? 'Synchronisation…' : sync.status === 'never' && !feed.syncedAt ? sync.label : `Synchronisé ${sync.label.toLowerCase()}`}
+                    </span>
+                  </span>
+                  <button type="button" className="k-list-btn" onClick={() => handleSync(feed.id)} disabled={isSyncing}
+                    aria-label={`Synchroniser ${platformLabel(feed.platform)}`} title="Synchroniser maintenant">
+                    <RefreshCw size={15} strokeWidth={1.6} className={isSyncing ? 'k-spin' : undefined} />
                   </button>
-
-                  {/* Supprimer */}
-                  <button type="button" onClick={() => handleDelete(feed.id)} disabled={deleting === feed.id}
-                    style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--k-danger-text)', padding: '4px', display: 'flex', alignItems: 'center', gap: '4px', fontSize: '11.5px', fontFamily: 'inherit', justifyContent: 'center' }}>
-                    <Trash2 size={13} strokeWidth={1.4} />
-                    Supprimer
+                  <button type="button" className={`k-list-del${confirmId === feed.id ? ' is-confirm' : ''}`} onClick={() => handleDelete(feed.id)} disabled={deleting === feed.id}
+                    aria-label={confirmId === feed.id ? 'Confirmer la suppression' : `Retirer ${platformLabel(feed.platform)}`}>
+                    {confirmId === feed.id ? 'Retirer' : <Trash2 size={15} strokeWidth={1.6} />}
                   </button>
-                </div>
+                </li>
               );
             })}
+          </ul>
+        )}
 
-            {!showForm && (
-              <button type="button" style={{ ...s.btnOutline, marginTop: '4px' }} onClick={() => setShowForm(true)}>
-                + Ajouter un calendrier
-              </button>
-            )}
-          </>
+        {syncError && <p className="etab-inline-err">{syncError}</p>}
+
+        {!showForm && !loading && (
+          <button type="button" className="add-btn" style={{ marginTop: '12px' }} onClick={() => setShowForm(true)}>
+            <Plus size={12} strokeWidth={1.4} />
+            Ajouter un calendrier
+          </button>
         )}
 
         {/* Formulaire d'ajout — div, pas form (évite le form imbriqué) */}
         {showForm && (
-          <div style={s.formBox}>
+          <div className="ical-form">
             <p style={{ fontSize: '13px', fontWeight: 700, color: 'var(--k-ink)', margin: '0 0 16px' }}>Nouveau calendrier iCal</p>
 
             {mode === "guesthouse" && (
               <div style={{ marginBottom: '14px' }}>
-                <label style={s.label}>Chambre concernée</label>
-                <select style={s.select} value={roomId} onChange={e => setRoomId(e.target.value)}>
+                <label className="form-label">Chambre concernée</label>
+                <select className="form-select" value={roomId} onChange={e => setRoomId(e.target.value)}>
                   <option value="" disabled>Choisir une chambre…</option>
                   {rooms.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}
                 </select>
@@ -272,8 +204,8 @@ export default function IcalTab({ giteId, guesthouseId, rooms = [] }: { giteId?:
             )}
 
             <div style={{ marginBottom: '14px' }}>
-              <label style={s.label}>Plateforme</label>
-              <select style={s.select} value={platform} onChange={e => handlePlatformChange(e.target.value)}>
+              <label className="form-label">Plateforme</label>
+              <select className="form-select" value={platform} onChange={e => handlePlatformChange(e.target.value)}>
                 <option value="" disabled>Choisir une plateforme…</option>
                 {PLATFORMS.map(p => <option key={p.value} value={p.value}>{p.label}</option>)}
               </select>
@@ -281,27 +213,27 @@ export default function IcalTab({ giteId, guesthouseId, rooms = [] }: { giteId?:
 
             {platform === 'autre' && (
               <div style={{ marginBottom: '14px' }}>
-                <label style={s.label}>Nom de la plateforme</label>
-                <input style={s.input} type="text" placeholder="ex : Clévacances…"
+                <label className="form-label">Nom de la plateforme</label>
+                <input className="form-input" type="text" placeholder="ex : Clévacances…"
                   value={customLabel} onChange={e => setCustomLabel(e.target.value)} />
               </div>
             )}
 
             <div style={{ marginBottom: '6px' }}>
-              <label style={s.label}>URL du calendrier iCal (.ics)</label>
-              <input style={s.input} type="url" placeholder="https://…"
+              <label className="form-label">URL du calendrier iCal (.ics)</label>
+              <input className="form-input" type="url" placeholder="https://…"
                 value={url} onChange={e => setUrl(e.target.value)} />
-              {selectedPlat && <p style={s.hint}>💡 {selectedPlat.hint}</p>}
+              {selectedPlat && <p className="form-hint">Où le trouver : {selectedPlat.hint}</p>}
             </div>
 
             {addError && <p style={{ fontSize: '12px', color: 'var(--k-danger-text)', margin: '8px 0 0' }}>{addError}</p>}
 
             <div style={{ display: 'flex', gap: '8px', marginTop: '16px' }}>
-              <button type="button" style={{ ...s.btnViolet, opacity: adding ? 0.7 : 1 }}
+              <button type="button" className="btn btn-violet"
                 onClick={handleAdd} disabled={adding || !platform || !url}>
                 {adding ? 'Ajout en cours…' : 'Ajouter et synchroniser'}
               </button>
-              <button type="button" style={s.btnOutline}
+              <button type="button" className="btn btn-outline"
                 onClick={() => { setShowForm(false); setAddError(null); setPlatform(''); setUrl(''); }}>
                 Annuler
               </button>
@@ -310,7 +242,6 @@ export default function IcalTab({ giteId, guesthouseId, rooms = [] }: { giteId?:
         )}
       </div>
 
-      <style>{`@keyframes ical-spin { to { transform: rotate(360deg); } }`}</style>
     </div>
   );
 }

@@ -231,34 +231,18 @@ export default function SettingsForm({ giteId, notificationEmail, notifNewReserv
       </div>
 
       {/* ZONE DE DANGER */}
-      <div className="form-section" style={{ marginBottom: 0 }}>
-        <div className="fs-title" style={{ color: 'var(--k-danger-text)' }}>
-          <AlertTriangle size={14} strokeWidth={1.4} />
-          Zone de danger
-        </div>
-        <div className="fs-divider" style={{ background: '#FCA5A5' }} />
-        <div style={{ background: 'var(--k-danger-tint)', border: '1px solid #FCA5A5', borderRadius: '14px', padding: '22px' }}>
-          <div style={{ marginBottom: '16px' }}>
-            <div style={{ fontSize: '14px', fontWeight: 600, color: '#7f1d1d', marginBottom: '4px' }}>Supprimer mon compte</div>
-            <div style={{ fontSize: '13px', color: 'var(--k-danger-text)', lineHeight: 1.6 }}>
-              Cette action est <strong>irréversible</strong>. Toutes vos données (gîte, réservations, contrats) seront définitivement supprimées et votre abonnement Stripe sera résilié immédiatement.
-            </div>
+      <div className="form-section" style={{ marginBottom: 0, marginTop: '36px' }}>
+        <section className="dz-card" aria-labelledby="dz-account-title">
+          <div className="dz-card-text">
+            <h2 id="dz-account-title" className="dz-card-title">Supprimer mon compte</h2>
+            <p className="dz-card-desc">
+              Supprime définitivement votre gîte, vos réservations et vos contrats, et résilie votre abonnement.
+            </p>
           </div>
-          <button
-            type="button"
-            onClick={() => setDeleteModal(true)}
-            style={{
-              fontFamily: 'var(--ff)', fontSize: '13px', fontWeight: 600,
-              padding: '9px 18px', borderRadius: '10px', cursor: 'pointer',
-              border: '1.5px solid #FCA5A5', background: 'var(--k-surface)',
-              color: 'var(--k-danger-text)', transition: 'all .2s',
-            }}
-            onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.background = '#FEE2E2'; }}
-            onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.background = '#fff'; }}
-          >
-            Supprimer mon compte
+          <button type="button" className="dz-card-btn" onClick={() => setDeleteModal(true)}>
+            Supprimer…
           </button>
-        </div>
+        </section>
       </div>
 
     </div>
@@ -266,19 +250,10 @@ export default function SettingsForm({ giteId, notificationEmail, notifNewReserv
     {/* MODAL CONFIRMATION SUPPRESSION */}
     {deleteModal && createPortal(
       <div
+        className="dz-overlay"
         onClick={e => { if (e.target === e.currentTarget) setDeleteModal(false); }}
-        style={{
-          position: 'fixed', inset: 0, zIndex: 1000,
-          background: 'rgba(0,0,0,.45)', backdropFilter: 'blur(2px)',
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          padding: '24px',
-        }}
       >
-        <div style={{
-          background: 'var(--k-surface)', borderRadius: '16px', padding: '32px',
-          width: '100%', maxWidth: '420px', boxShadow: '0 20px 60px rgba(0,0,0,.2)',
-          fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
-        }}>
+        <div className="dz-modal" role="dialog" aria-modal="true">
           <div style={{ width: '48px', height: '48px', borderRadius: '50%', background: 'var(--k-danger-tint)', border: '1px solid #FCA5A5', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '16px' }}>
             <AlertTriangle size={22} strokeWidth={1.5} color="#b91c1c" />
           </div>

@@ -47,6 +47,7 @@ export default async function EditReservationPage({ params }: { params: Promise<
 
         <EditReservationForm
           id={id}
+          backHref={`/dashboard/${giteId}/reservations/${id}`}
           availableOptions={gite?.options.map(o => ({ id: o.id, label: o.label, price: o.price })) ?? []}
           selectedOptionIds={reservation.reservationOptions.map(o => o.giteOptionId).filter(Boolean) as string[]}
           initial={{

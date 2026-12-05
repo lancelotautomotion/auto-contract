@@ -58,14 +58,14 @@ export default async function EtablissementPage({ params }: { params: Promise<{ 
           mediatorInfo: gite.mediatorInfo ?? '',
           options: gite.options.map(o => ({ id: o.id, label: o.label, price: o.price })),
           documents: gite.documents.map(d => ({ id: d.id, label: d.label, fileName: d.fileName, mimeType: d.mimeType, createdAt: d.createdAt.toISOString() })),
-        }} />
-
-        <DeleteGiteButton
-          giteId={gite.id}
-          giteName={gite.name}
-          isLastGite={activeGiteCount <= 1}
-          upcomingReservations={upcomingReservations}
-        />
+        }} dangerZone={
+          <DeleteGiteButton
+            giteId={gite.id}
+            giteName={gite.name}
+            isLastGite={activeGiteCount <= 1}
+            upcomingReservations={upcomingReservations}
+          />
+        } />
       </div>
     </>
   );

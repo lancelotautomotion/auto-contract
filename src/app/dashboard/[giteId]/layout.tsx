@@ -30,21 +30,20 @@ export default async function GiteLayout({
     if (!dbUser) redirect('/onboarding');
     planActive = dbUser.planStatus === 'ACTIVE';
 
-    // Security: verify the requested giteId belongs to this user
-    const activeGite = await prisma.gite.findFirst({
-      where: { id: giteId, userId: dbUser.id, deletedAt: null },
-    });
-    if (!activeGite) redirect('/dashboard');
-
-    gites = await prisma.gite.findMany({
-      where: { userId: dbUser.id, deletedAt: null },
-      select: { id: true, name: true },
-      orderBy: { createdAt: 'asc' },
-    });
-
-    pendingCount = await prisma.reservation.count({
-      where: { giteId, status: 'PENDING_REVIEW' },
-    }).catch(() => 0);
+    const [userGites, pending] = await Promise.all([
+      prisma.gite.findMany({
+        where: { userId: dbUser.id, deletedAt: null },
+        select: { id: true, name: true },
+        orderBy: { createdAt: 'asc' },
+      }),
+      prisma.reservation.count({
+        where: { giteId, status: 'PENDING_REVIEW', gite: { userId: dbUser.id } },
+      }).catch(() => 0),
+    ]);
+    // Security: the requested giteId must belong to this user
+    if (!userGites.some(g => g.id === giteId)) redirect('/dashboard');
+    gites = userGites;
+    pendingCount = pending;
 
     try {
       trialInfo = getTrialInfo(dbUser);

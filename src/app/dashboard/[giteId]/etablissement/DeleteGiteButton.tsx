@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createPortal } from "react-dom";
 
@@ -16,6 +16,13 @@ export default function DeleteGiteButton({ giteId, giteName, isLastGite, upcomin
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape" && !loading) setOpen(false); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, loading]);
 
   const handleConfirm = async () => {
     setLoading(true);
@@ -38,44 +45,24 @@ export default function DeleteGiteButton({ giteId, giteName, isLastGite, upcomin
 
   return (
     <>
-      <div style={{
-        marginTop: '32px', padding: '20px 22px', borderRadius: '14px',
-        border: '1.5px solid rgba(178,58,58,.25)', background: 'rgba(178,58,58,.04)',
-      }}>
-        <div style={{ fontSize: '13px', fontWeight: 800, color: 'var(--k-danger-text)', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '.04em' }}>
-          Zone sensible
+      <section className="dz-card" aria-labelledby="dz-title">
+        <div className="dz-card-text">
+          <h2 id="dz-title" className="dz-card-title">Supprimer cet hébergement</h2>
+          <p className="dz-card-desc">
+            Il disparaît de votre tableau de bord et de votre facturation. Vos contrats et archives sont conservés.
+          </p>
         </div>
-        <p style={{ fontSize: '13px', color: 'var(--k-ink-2)', lineHeight: 1.6, margin: '0 0 16px', maxWidth: '520px' }}>
-          La suppression retire cet hébergement de votre tableau de bord et de votre facturation.
-          Vos contrats et archives sont conservés. Cette action est définitive.
-        </p>
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          style={{
-            fontFamily: 'inherit', fontSize: '14px', fontWeight: 700,
-            padding: '10px 18px', borderRadius: '10px', cursor: 'pointer',
-            border: '1.5px solid rgba(178,58,58,.4)', background: 'var(--k-surface)', color: 'var(--k-danger-text)',
-          }}
-        >
-          Supprimer cet hébergement
+        <button type="button" className="dz-card-btn" onClick={() => setOpen(true)}>
+          Supprimer…
         </button>
-      </div>
+      </section>
 
       {open && typeof window !== 'undefined' && createPortal(
         <div
+          className="dz-overlay"
           onClick={e => { if (e.target === e.currentTarget && !loading) setOpen(false); }}
-          style={{
-            position: 'fixed', inset: 0, zIndex: 1000,
-            background: 'rgba(0,0,0,.45)', backdropFilter: 'blur(2px)',
-            display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px',
-          }}
         >
-          <div style={{
-            background: 'var(--k-surface)', borderRadius: '16px', padding: '32px',
-            width: '100%', maxWidth: '440px', boxShadow: '0 20px 60px rgba(0,0,0,.2)',
-            fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
-          }}>
+          <div className="dz-modal" role="dialog" aria-modal="true">
             {isLastGite ? (
               <>
                 <h2 style={{ fontSize: '18px', fontWeight: 800, color: 'var(--k-ink)', letterSpacing: '-0.02em', marginBottom: '10px' }}>

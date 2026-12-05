@@ -37,6 +37,7 @@ export default function CompleteGuesthouseReservationForm({
 }: Props) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [form, setForm] = useState({
     checkIn: defaultCheckIn,
     checkOut: defaultCheckOut,
@@ -62,14 +63,18 @@ export default function CompleteGuesthouseReservationForm({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
+    setLoading(true); setError(null);
     try {
       const res = await fetch(`/api/reservations/${id}/complete`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),
       });
-      if (res.ok) router.push(`/dashboard/maisons-hotes/${guesthouseId}/reservations/${id}`);
+      if (res.ok) { router.push(`/dashboard/maisons-hotes/${guesthouseId}/reservations/${id}`); router.refresh(); return; }
+      const d = await res.json().catch(() => ({}));
+      setError(d.error ?? "La validation a échoué. Vérifiez les champs et réessayez.");
+    } catch {
+      setError("Connexion perdue. Vos informations sont toujours là, réessayez.");
     } finally {
       setLoading(false);
     }
@@ -175,8 +180,9 @@ export default function CompleteGuesthouseReservationForm({
           />
 
           {/* Actions */}
+          {error && <p className="etab-inline-err" role="alert">{error}</p>}
           <div className="req-actions-bar">
-            <button type="submit" className="btn btn-green btn-lg" disabled={loading}>
+            <button type="submit" className="btn btn-green btn-lg form-submit-main" disabled={loading}>
               {loading ? "Validation..." : "Valider la réservation"}
               {!loading && (
                 <ArrowRight size={14} strokeWidth={1.4} color="#fff" />
