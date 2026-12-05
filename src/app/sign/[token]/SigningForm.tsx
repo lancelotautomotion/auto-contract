@@ -11,6 +11,17 @@ export default function SigningForm({ token, clientName }: { token: string; clie
   const [done, setDone] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const inlineBtnRef = useRef<HTMLButtonElement>(null);
+  const [inlineVisible, setInlineVisible] = useState(false);
+
+  // Only one "Signer" button on screen: the sticky bar steps aside once the card's own button is visible.
+  useEffect(() => {
+    const el = inlineBtnRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver(([entry]) => setInlineVisible(entry.isIntersecting), { threshold: 0.2 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [done]);
 
   useEffect(() => {
     if (!open) return;
@@ -71,15 +82,15 @@ export default function SigningForm({ token, clientName }: { token: string; clie
             Relisez le contrat ci-dessus, puis signez en tapant votre nom. Cette signature électronique
             a la même valeur légale qu&apos;une signature manuscrite.
           </p>
-          <button type="button" className="sign-btn" onClick={() => setOpen(true)}>
+          <button ref={inlineBtnRef} type="button" className="sign-btn" onClick={() => setOpen(true)}>
             <PenLine size={17} strokeWidth={1.8} />
             Signer le contrat
           </button>
         </div>
       </div>
 
-      <div className="sign-sticky" aria-hidden={open}>
-        <button type="button" className="sign-btn" onClick={() => setOpen(true)} tabIndex={open ? -1 : 0}>
+      <div className={`sign-sticky${inlineVisible ? ' is-hidden' : ''}`} aria-hidden={open || inlineVisible}>
+        <button type="button" className="sign-btn" onClick={() => setOpen(true)} tabIndex={open || inlineVisible ? -1 : 0}>
           <PenLine size={17} strokeWidth={1.8} />
           Signer le contrat
         </button>

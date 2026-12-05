@@ -100,7 +100,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ tok
     // The signature is already stored: email failures must not surface as a signing error.
     try {
       await resend.emails.send({
-        from: fromEmail,
+        from: getFromEmail(property.name),
         to: reservation.clientEmail,
         replyTo: managerReplyTo(property),
         subject: `Signature enregistrée — ${property.name}`,

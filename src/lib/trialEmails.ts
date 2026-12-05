@@ -22,11 +22,11 @@ export async function sendTrialReminder({ to, name, daysLeft }: SendTrialReminde
       subject: "Il vous reste 15 jours d'essai — Kordia",
       preheader: "Votre essai Kordia se termine dans 15 jours.",
       body: `
-        <p style="font-family:'Plus Jakarta Sans',Helvetica,Arial,sans-serif;font-size:15px;line-height:1.7;color:#71716E;margin:0 0 16px;">
+        <p style="font-family:'Plus Jakarta Sans',Helvetica,Arial,sans-serif;font-size:15px;line-height:1.7;color:#3D3D3A;margin:0 0 16px;">
           Votre essai gratuit se termine dans <strong style="color:#2C2C2A;">15 jours</strong>.
           Vous avez encore le temps d'explorer toutes les fonctionnalités de Kordia.
         </p>
-        <p style="font-family:'Plus Jakarta Sans',Helvetica,Arial,sans-serif;font-size:15px;line-height:1.7;color:#71716E;margin:0 0 24px;">
+        <p style="font-family:'Plus Jakarta Sans',Helvetica,Arial,sans-serif;font-size:15px;line-height:1.7;color:#3D3D3A;margin:0 0 24px;">
           Pour continuer à gérer vos contrats de location sans interruption,
           souscrivez à l'abonnement Essentiel à partir de <strong style="color:#2C2C2A;">10 € HT/mois</strong>.
         </p>
@@ -39,10 +39,10 @@ export async function sendTrialReminder({ to, name, daysLeft }: SendTrialReminde
       subject: "Plus que 5 jours d'essai — Kordia",
       preheader: "Votre essai Kordia se termine dans 5 jours.",
       body: `
-        <p style="font-family:'Plus Jakarta Sans',Helvetica,Arial,sans-serif;font-size:15px;line-height:1.7;color:#71716E;margin:0 0 16px;">
+        <p style="font-family:'Plus Jakarta Sans',Helvetica,Arial,sans-serif;font-size:15px;line-height:1.7;color:#3D3D3A;margin:0 0 16px;">
           Votre essai gratuit se termine dans <strong style="color:#2C2C2A;">5 jours</strong>.
         </p>
-        <p style="font-family:'Plus Jakarta Sans',Helvetica,Arial,sans-serif;font-size:15px;line-height:1.7;color:#71716E;margin:0 0 24px;">
+        <p style="font-family:'Plus Jakarta Sans',Helvetica,Arial,sans-serif;font-size:15px;line-height:1.7;color:#3D3D3A;margin:0 0 24px;">
           Pour ne pas perdre l'accès aux fonctionnalités, abonnez-vous dès maintenant.
           Vos réservations et contrats restent intacts.
         </p>
@@ -55,10 +55,10 @@ export async function sendTrialReminder({ to, name, daysLeft }: SendTrialReminde
       subject: "Dernier jour d'essai — Kordia",
       preheader: "Votre essai Kordia se termine demain.",
       body: `
-        <p style="font-family:'Plus Jakarta Sans',Helvetica,Arial,sans-serif;font-size:15px;line-height:1.7;color:#71716E;margin:0 0 16px;">
+        <p style="font-family:'Plus Jakarta Sans',Helvetica,Arial,sans-serif;font-size:15px;line-height:1.7;color:#3D3D3A;margin:0 0 16px;">
           Votre essai gratuit se termine <strong style="color:#2C2C2A;">demain</strong>.
         </p>
-        <p style="font-family:'Plus Jakarta Sans',Helvetica,Arial,sans-serif;font-size:15px;line-height:1.7;color:#71716E;margin:0 0 24px;">
+        <p style="font-family:'Plus Jakarta Sans',Helvetica,Arial,sans-serif;font-size:15px;line-height:1.7;color:#3D3D3A;margin:0 0 24px;">
           Après demain, les fonctionnalités seront désactivées — vos données restent accessibles.
           Souscrivez avant demain pour continuer à gérer vos contrats sans interruption.
         </p>
@@ -71,10 +71,10 @@ export async function sendTrialReminder({ to, name, daysLeft }: SendTrialReminde
       subject: "Votre essai Kordia est terminé",
       preheader: "Votre essai a expiré. Vos données sont conservées — abonnez-vous pour retrouver les fonctionnalités.",
       body: `
-        <p style="font-family:'Plus Jakarta Sans',Helvetica,Arial,sans-serif;font-size:15px;line-height:1.7;color:#71716E;margin:0 0 16px;">
+        <p style="font-family:'Plus Jakarta Sans',Helvetica,Arial,sans-serif;font-size:15px;line-height:1.7;color:#3D3D3A;margin:0 0 16px;">
           Votre essai gratuit a expiré aujourd'hui.
         </p>
-        <p style="font-family:'Plus Jakarta Sans',Helvetica,Arial,sans-serif;font-size:15px;line-height:1.7;color:#71716E;margin:0 0 24px;">
+        <p style="font-family:'Plus Jakarta Sans',Helvetica,Arial,sans-serif;font-size:15px;line-height:1.7;color:#3D3D3A;margin:0 0 24px;">
           Vos réservations et contrats sont <strong style="color:#2C2C2A;">conservés pendant 2 mois</strong>.
           Pour retrouver l'accès aux fonctionnalités et télécharger vos contrats, souscrivez à tout moment.
         </p>
@@ -115,15 +115,15 @@ export async function sendDeletionWarning({ to, name }: { to: string; name: stri
     preheader: "Votre compte Kordia sera supprimé dans 30 jours.",
     greeting,
     body: `
-      <p style="font-family:'Plus Jakarta Sans',Helvetica,Arial,sans-serif;font-size:15px;line-height:1.7;color:#71716E;margin:0 0 16px;">
+      <p style="font-family:'Plus Jakarta Sans',Helvetica,Arial,sans-serif;font-size:15px;line-height:1.7;color:#3D3D3A;margin:0 0 16px;">
         Votre compte Kordia est inactif depuis plus d'un mois.
       </p>
-      <p style="font-family:'Plus Jakarta Sans',Helvetica,Arial,sans-serif;font-size:15px;line-height:1.7;color:#71716E;margin:0 0 16px;">
-        Conformément à notre <a href="${appBaseUrl()}/legal/confidentialite" style="color:#7F77DD;">politique de confidentialité</a>,
+      <p style="font-family:'Plus Jakarta Sans',Helvetica,Arial,sans-serif;font-size:15px;line-height:1.7;color:#3D3D3A;margin:0 0 16px;">
+        Conformément à notre <a href="${appBaseUrl()}/legal/confidentialite" style="color:#5B52B5;">politique de confidentialité</a>,
         <strong style="color:#2C2C2A;">votre compte et l'ensemble de vos données seront définitivement supprimés dans 30 jours</strong>
         (réservations, contrats signés, documents).
       </p>
-      <p style="font-family:'Plus Jakarta Sans',Helvetica,Arial,sans-serif;font-size:15px;line-height:1.7;color:#71716E;margin:0 0 24px;">
+      <p style="font-family:'Plus Jakarta Sans',Helvetica,Arial,sans-serif;font-size:15px;line-height:1.7;color:#3D3D3A;margin:0 0 24px;">
         Si vous souhaitez conserver vos données, téléchargez vos contrats depuis vos archives ou réactivez votre abonnement.
       </p>
       ${ctaButton("Réactiver mon compte", upgradeUrl)}

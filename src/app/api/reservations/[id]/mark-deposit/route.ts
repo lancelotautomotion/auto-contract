@@ -76,7 +76,7 @@ export async function POST(_req: NextRequest, { params }: { params: Promise<{ id
     // Emails non-fatals — l'acompte est déjà marqué en DB
     try {
       await resend.emails.send({
-        from: fromEmail,
+        from: getFromEmail(property.name),
         to: reservation.clientEmail,
         replyTo: managerReplyTo(property),
         subject: `Contrat signé — ${property.name}`,

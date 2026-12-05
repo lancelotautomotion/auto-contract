@@ -151,24 +151,24 @@ export async function POST(
         ? `<p style="font-family:'Plus Jakarta Sans',Helvetica,Arial,sans-serif;font-size:14px;color:#B91C1C;margin:8px 0 0;font-weight:600;">⚠ Allergies : ${escapeHtml(String(body.allergies))}</p>`
         : "";
       const notesHtml = body.notes
-        ? `<p style="font-family:'Plus Jakarta Sans',Helvetica,Arial,sans-serif;font-size:14px;color:#71716E;margin:8px 0 0;font-style:italic;">« ${escapeHtml(String(body.notes))} »</p>`
+        ? `<p style="font-family:'Plus Jakarta Sans',Helvetica,Arial,sans-serif;font-size:14px;color:#3D3D3A;margin:8px 0 0;font-style:italic;">« ${escapeHtml(String(body.notes))} »</p>`
         : "";
 
       const emailBody = `
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#F3F2EE;border-radius:12px;padding:20px;margin-bottom:24px;">
   <tr><td>
-    <p style="font-family:'Plus Jakarta Sans',Helvetica,Arial,sans-serif;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;color:#A3A3A0;margin:0 0 12px;">Demandeur</p>
+    <p style="font-family:'Plus Jakarta Sans',Helvetica,Arial,sans-serif;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;color:#6E6D69;margin:0 0 12px;">Demandeur</p>
     <p style="font-family:'Plus Jakarta Sans',Helvetica,Arial,sans-serif;font-size:16px;font-weight:700;color:#2C2C2A;margin:0 0 4px;">${escapeHtml(String(body.firstName))} ${escapeHtml(String(body.lastName))}</p>
-    <p style="font-family:'Plus Jakarta Sans',Helvetica,Arial,sans-serif;font-size:14px;color:#71716E;margin:0 0 2px;">${escapeHtml(String(body.email))}</p>
-    <p style="font-family:'Plus Jakarta Sans',Helvetica,Arial,sans-serif;font-size:14px;color:#71716E;margin:0;">${escapeHtml(String(body.phone))}</p>
+    <p style="font-family:'Plus Jakarta Sans',Helvetica,Arial,sans-serif;font-size:14px;color:#3D3D3A;margin:0 0 2px;">${escapeHtml(String(body.email))}</p>
+    <p style="font-family:'Plus Jakarta Sans',Helvetica,Arial,sans-serif;font-size:14px;color:#3D3D3A;margin:0;">${escapeHtml(String(body.phone))}</p>
   </td></tr>
 </table>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#EFEEF9;border-radius:12px;padding:20px;margin-bottom:24px;">
   <tr><td>
-    <p style="font-family:'Plus Jakarta Sans',Helvetica,Arial,sans-serif;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;color:#A3A3A0;margin:0 0 12px;">Séjour demandé</p>
+    <p style="font-family:'Plus Jakarta Sans',Helvetica,Arial,sans-serif;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;color:#6E6D69;margin:0 0 12px;">Séjour demandé</p>
     <p style="font-family:'Plus Jakarta Sans',Helvetica,Arial,sans-serif;font-size:15px;font-weight:700;color:#2C2C2A;margin:0 0 4px;">Chambre ${room.name}</p>
     <p style="font-family:'Plus Jakarta Sans',Helvetica,Arial,sans-serif;font-size:15px;color:#2C2C2A;margin:0 0 4px;">${ci} → ${co}</p>
-    <p style="font-family:'Plus Jakarta Sans',Helvetica,Arial,sans-serif;font-size:14px;color:#7F77DD;font-weight:600;margin:0 0 8px;">${nights} nuit${nights > 1 ? "s" : ""} · ${guestCount} personne${guestCount > 1 ? "s" : ""}</p>
+    <p style="font-family:'Plus Jakarta Sans',Helvetica,Arial,sans-serif;font-size:14px;color:#5B52B5;font-weight:600;margin:0 0 8px;">${nights} nuit${nights > 1 ? "s" : ""} · ${guestCount} personne${guestCount > 1 ? "s" : ""}</p>
     ${mealsHtml}
     ${allergiesHtml}
     ${notesHtml}

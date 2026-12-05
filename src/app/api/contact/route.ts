@@ -60,9 +60,9 @@ export async function POST(req: NextRequest) {
           </div>
           <div style="padding:24px;">
             <table style="width:100%;border-collapse:collapse;font-size:13px;color:#2C2C2A;">
-              <tr><td style="padding:6px 0;color:#71716E;width:120px;">Nom</td><td style="padding:6px 0;font-weight:600;">${escapeHtml(fullName)}</td></tr>
-              <tr><td style="padding:6px 0;color:#71716E;">Email</td><td style="padding:6px 0;"><a style="color:#7F77DD;text-decoration:none;" href="mailto:${escapeHtml(email)}">${escapeHtml(email)}</a></td></tr>
-              <tr><td style="padding:6px 0;color:#71716E;">Sujet</td><td style="padding:6px 0;font-weight:600;">${escapeHtml(sujet)}</td></tr>
+              <tr><td style="padding:6px 0;color:#3D3D3A;width:120px;">Nom</td><td style="padding:6px 0;font-weight:600;">${escapeHtml(fullName)}</td></tr>
+              <tr><td style="padding:6px 0;color:#3D3D3A;">Email</td><td style="padding:6px 0;"><a style="color:#5B52B5;text-decoration:none;" href="mailto:${escapeHtml(email)}">${escapeHtml(email)}</a></td></tr>
+              <tr><td style="padding:6px 0;color:#3D3D3A;">Sujet</td><td style="padding:6px 0;font-weight:600;">${escapeHtml(sujet)}</td></tr>
             </table>
             <hr style="border:none;border-top:1px solid #E8E6E1;margin:20px 0;" />
             <div style="font-size:14px;line-height:1.7;color:#2C2C2A;">${nl2br(message)}</div>

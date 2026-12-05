@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
-import { Check, Clock, Clock3, FileText, Download, Mail, ChevronRight, Circle } from "lucide-react";
+import { useState, useEffect, useRef, useCallback } from "react";
+import { Check, FileText, Download, Mail, ChevronDown, Send, Wallet, Bell, Loader2, PartyPopper } from "lucide-react";
 
 interface Props {
   reservationId: string;
@@ -16,28 +16,55 @@ interface Props {
   lastReminderAt: Date | null;
 }
 
-const fmtDate = (d: Date) =>
-  d.toLocaleDateString('fr-FR', { day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+type StepState = 'done' | 'current' | 'pending';
 
-function TlDot({ state }: { state: 'done' | 'current' | 'pending' }) {
-  if (state === 'done') {
-    return (
-      <div className="tl-dot done">
-        <Check size={14} strokeWidth={1.5} color="#4A7353" />
-      </div>
-    );
-  }
-  if (state === 'current') {
-    return (
-      <div className="tl-dot current">
-        <Clock3 size={14} strokeWidth={1.4} color="#5B52B5" />
-      </div>
-    );
-  }
+const fmtDateTime = (d: Date) =>
+  d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+const fmtDay = (d: Date) => d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
+
+const HOLD_MS = 900;
+
+// Long-press confirmation for actions that email the tenant and cannot be undone.
+function HoldButton({ label, busyLabel, busy, disabled, onConfirm }: {
+  label: string; busyLabel: string; busy: boolean; disabled: boolean; onConfirm: () => void;
+}) {
+  const [holding, setHolding] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const cancel = useCallback(() => {
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = null;
+    setHolding(false);
+  }, []);
+  const start = () => {
+    if (disabled || busy) return;
+    setHolding(true);
+    timer.current = setTimeout(() => {
+      timer.current = null;
+      setHolding(false);
+      if (typeof navigator !== 'undefined' && 'vibrate' in navigator) navigator.vibrate?.(12);
+      onConfirm();
+    }, HOLD_MS);
+  };
+  useEffect(() => cancel, [cancel]);
   return (
-    <div className="tl-dot pending">
-      <Circle size={14} fill="#D4D4D0" stroke="none" />
-    </div>
+    <button
+      type="button"
+      className={`ca-hold${holding ? ' holding' : ''}`}
+      style={{ ['--hold' as string]: `${HOLD_MS}ms` }}
+      disabled={disabled}
+      onPointerDown={start}
+      onPointerUp={cancel}
+      onPointerLeave={cancel}
+      onPointerCancel={cancel}
+      onContextMenu={e => e.preventDefault()}
+      onKeyDown={e => { if ((e.key === 'Enter' || e.key === ' ') && !busy && !disabled) { e.preventDefault(); onConfirm(); } }}
+      aria-label={`${label} (maintenir appuyé, ou Entrée au clavier)`}
+    >
+      <span className="ca-hold-fill" aria-hidden />
+      <span className="ca-hold-label">
+        {busy ? <><Loader2 size={16} className="ca-spin" />{busyLabel}</> : <><Wallet size={17} strokeWidth={2} />{holding ? 'Continuez à maintenir…' : label}</>}
+      </span>
+    </button>
   );
 }
 
@@ -55,14 +82,24 @@ export default function ContractActions({
   const [status, setStatus] = useState(contractStatus);
   const [mailStatus, setMailStatus] = useState(emailStatus);
   const [loading, setLoading] = useState<string | null>(null);
-  const [emailError, setEmailError] = useState<string | null>(null);
-  const [depositError, setDepositError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
   const [signed, setSigned] = useState<{ at: Date; byName: string } | null>(
     signedAt ? { at: new Date(signedAt), byName: signedByName ?? '' } : null
   );
   const [depositReceived, setDepositReceived] = useState(initialDepositReceived);
   const [remindSent, setRemindSent] = useState(false);
+  const [showHistory, setShowHistory] = useState(false);
+  const [now] = useState(() => Date.now());
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const flash = useCallback((msg: string) => {
+    setToast(msg);
+    if (toastTimer.current) clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToast(null), 2600);
+  }, []);
+  useEffect(() => () => { if (toastTimer.current) clearTimeout(toastTimer.current); }, []);
 
   useEffect(() => {
     const poll = async () => {
@@ -83,43 +120,43 @@ export default function ContractActions({
     return () => { if (pollRef.current) clearInterval(pollRef.current); };
   }, [reservationId, signed]);
 
+  const saveBlob = (blob: Blob, name: string) => {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   const downloadContract = async () => {
     setLoading('generate');
+    setError(null);
     try {
       const res = await fetch(`/api/reservations/${reservationId}/generate-contract`, { method: 'POST' });
       if (!res.ok) {
-        const data = await res.json();
-        alert(data.error ?? 'Erreur lors de la génération');
+        const data = await res.json().catch(() => ({}));
+        setError(data.error ?? 'Erreur lors de la génération du PDF');
         return;
       }
-      const blob = await res.blob();
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `contrat-${reservationId}.pdf`;
-      a.click();
-      URL.revokeObjectURL(url);
-      setStatus('GENERATED');
+      saveBlob(await res.blob(), `contrat-${reservationId}.pdf`);
+      setStatus(s => (s === 'SIGNED' ? s : 'GENERATED'));
+    } catch {
+      setError('Connexion impossible. Réessayez.');
     } finally {
       setLoading(null);
     }
   };
 
   const downloadSignedContract = async () => {
-    setLoading('generate');
+    setLoading('signed');
+    setError(null);
     try {
       const res = await fetch(`/api/reservations/${reservationId}/download-signed-contract`);
-      if (!res.ok) {
-        alert('Erreur lors du téléchargement du contrat signé');
-        return;
-      }
-      const blob = await res.blob();
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `contrat-signe-${reservationId}.pdf`;
-      a.click();
-      URL.revokeObjectURL(url);
+      if (!res.ok) { setError('Erreur lors du téléchargement du contrat signé'); return; }
+      saveBlob(await res.blob(), `contrat-signe-${reservationId}.pdf`);
+    } catch {
+      setError('Connexion impossible. Réessayez.');
     } finally {
       setLoading(null);
     }
@@ -127,12 +164,18 @@ export default function ContractActions({
 
   const sendEmail = async () => {
     setLoading('email');
-    setEmailError(null);
+    setError(null);
     try {
       const res = await fetch(`/api/reservations/${reservationId}/send-email`, { method: 'POST' });
-      const data = await res.json();
-      if (res.ok) setMailStatus('SENT');
-      else setEmailError(data.error ?? "Erreur lors de l'envoi");
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) {
+        const wasSent = mailStatus === 'SENT';
+        setMailStatus('SENT');
+        setStatus(s => (s === 'SIGNED' ? s : 'GENERATED'));
+        flash(wasSent ? 'Lien de signature renvoyé' : 'Contrat envoyé pour signature');
+      } else setError(data.error ?? "Erreur lors de l'envoi");
+    } catch {
+      setError('Connexion impossible. Réessayez.');
     } finally {
       setLoading(null);
     }
@@ -140,267 +183,154 @@ export default function ContractActions({
 
   const markDepositReceived = async () => {
     setLoading('deposit');
-    setDepositError(null);
+    setError(null);
     try {
       const res = await fetch(`/api/reservations/${reservationId}/mark-deposit`, { method: 'POST' });
-      const data = await res.json();
-      if (res.ok) setDepositReceived(true);
-      else setDepositError(data.error ?? "Erreur lors de la confirmation de l'acompte");
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) { setDepositReceived(true); flash('Acompte confirmé'); }
+      else setError(data.error ?? "Erreur lors de la confirmation de l'acompte");
+    } catch {
+      setError('Connexion impossible. Réessayez.');
     } finally {
       setLoading(null);
     }
   };
 
   const isSigned = status === 'SIGNED' || signed !== null;
-  const threeDaysAfterSign = signed ? new Date(signed.at.getTime() + 3 * 24 * 60 * 60 * 1000) : null;
-  const canRemind = isSigned && !depositReceived && threeDaysAfterSign !== null && new Date() >= threeDaysAfterSign;
+  const isSent = mailStatus === 'SENT' || isSigned;
+  const threeDaysAfterSign = signed ? signed.at.getTime() + 3 * 24 * 60 * 60 * 1000 : null;
+  const canRemind = isSigned && !depositReceived && threeDaysAfterSign !== null && now >= threeDaysAfterSign;
 
   const remindDeposit = async () => {
     setLoading('remind');
+    setError(null);
     try {
       const res = await fetch(`/api/reservations/${reservationId}/remind-deposit`, { method: 'POST' });
-      if (res.ok) setRemindSent(true);
+      if (res.ok) { setRemindSent(true); flash('Rappel envoyé au locataire'); }
+      else setError("Le rappel n'a pas pu être envoyé");
+    } catch {
+      setError('Connexion impossible. Réessayez.');
     } finally {
       setLoading(null);
     }
   };
 
-  // ── Timeline step states ──
-  const step0State: 'done' | 'current' | 'pending' = 'done';
+  const steps: Array<{ key: string; label: string; state: StepState; detail: string }> = [
+    { key: 'created', label: 'Créée', state: 'done', detail: fmtDateTime(new Date(createdAt)) },
+    {
+      key: 'sent', label: 'Envoyé', state: isSent ? 'done' : 'current',
+      detail: isSent
+        ? (reminderCount > 0 && !isSigned
+          ? `Lien envoyé · ${reminderCount === 1 ? '1 relance automatique' : `${reminderCount} relances automatiques`}${lastReminderAt ? `, la dernière le ${fmtDay(new Date(lastReminderAt))}` : ''}`
+          : 'Lien de signature envoyé par email')
+        : status === 'GENERATED' ? 'PDF généré, pas encore envoyé' : 'Pas encore envoyé',
+    },
+    {
+      key: 'signed', label: 'Signé', state: isSigned ? 'done' : isSent ? 'current' : 'pending',
+      detail: isSigned && signed ? `Le ${fmtDateTime(signed.at)}${signed.byName ? ` par ${signed.byName}` : ''}` : isSent ? 'En attente du locataire' : '—',
+    },
+    {
+      key: 'deposit', label: 'Acompte', state: depositReceived ? 'done' : isSigned ? 'current' : 'pending',
+      detail: depositReceived ? 'Acompte reçu, contrat signé envoyé au locataire' : isSigned ? 'En attente du virement ou du chèque' : '—',
+    },
+  ];
+  const doneCount = steps.filter(s => s.state === 'done').length;
+  const progress = (doneCount - 1) / (steps.length - 1);
 
-  const step1State: 'done' | 'current' | 'pending' =
-    (status === 'GENERATED' || status === 'SIGNED' || isSigned) ? 'done' :
-    (status === 'GENERATING') ? 'current' : 'pending';
+  let headline: { title: string; text: string; tone: 'brand' | 'wait' | 'success' };
+  if (depositReceived) headline = { title: 'Tout est en ordre', text: 'Contrat signé et acompte reçu. Le locataire a reçu son exemplaire signé.', tone: 'success' };
+  else if (isSigned) headline = { title: "Signé, en attente de l'acompte", text: "Dès que vous confirmez l'acompte, le contrat signé part automatiquement chez le locataire.", tone: 'wait' };
+  else if (isSent) headline = { title: 'En attente de signature', text: 'Le locataire a reçu le lien. Vous serez notifié dès qu\'il signe.', tone: 'wait' };
+  else headline = { title: 'Prêt à envoyer', text: 'Vérifiez le PDF si besoin, puis envoyez le contrat : le locataire signe en ligne en 30 secondes.', tone: 'brand' };
 
-  const step2State: 'done' | 'current' | 'pending' =
-    isSigned ? 'done' :
-    (status === 'GENERATED' && mailStatus === 'SENT') ? 'current' : 'pending';
-
-  const step3State: 'done' | 'current' | 'pending' =
-    isSigned ? 'done' : 'pending';
-
-  const step4State: 'done' | 'current' | 'pending' =
-    depositReceived ? 'done' :
-    (isSigned && !depositReceived) ? 'current' : 'pending';
-
-  const step5State: 'done' | 'current' | 'pending' =
-    depositReceived ? 'done' : 'pending';
-
-  // ── Timeline date labels ──
-  const step0Date = fmtDate(new Date(createdAt));
-
-  const step1Date =
-    step1State === 'done' ? 'PDF généré' :
-    step1State === 'current' ? 'Génération en cours...' : '—';
-
-  const step2Date =
-    step2State === 'current' ? 'Lien de signature envoyé par email' :
-    step2State === 'done' ? 'Email envoyé' : '—';
-
-  const step3Date =
-    step3State === 'done' && signed ? fmtDate(signed.at) : '—';
-
-  const step4Date = step4State === 'done' ? 'Acompte confirmé' : '—';
-
-  const step5Date = step5State === 'done' ? 'Contrat signé envoyé au locataire' : '—';
+  const busy = loading !== null;
 
   return (
-    <>
-      {/* Timeline card */}
-      <div className="timeline-card">
-        <div className="tc-header">
-          <div className="tc-title">
-            <Clock size={16} strokeWidth={1.4} />
-            Suivi du contrat
-          </div>
-        </div>
-        <div className="timeline">
-          <div className={`tl-item ${step0State}`}>
-            <TlDot state={step0State} />
-            <div className="tl-content">
-              <div className="tl-label">Réservation créée</div>
-              <div className="tl-date">{step0Date}</div>
-            </div>
-          </div>
-          <div className={`tl-item ${step1State}`}>
-            <TlDot state={step1State} />
-            <div className="tl-content">
-              <div className="tl-label">Contrat généré</div>
-              <div className="tl-date">{step1Date}</div>
-            </div>
-          </div>
-          <div className={`tl-item ${step2State}`}>
-            <TlDot state={step2State} />
-            <div className="tl-content">
-              <div className="tl-label">En attente de signature</div>
-              <div className="tl-date">{step2Date}</div>
-            </div>
-          </div>
-          {/* Relances automatiques — visible si au moins 1 relance envoyée et contrat non signé */}
-          {reminderCount > 0 && !isSigned && (
-            <div className="tl-item current">
-              <div className="tl-dot current">
-                <Clock size={14} strokeWidth={1.4} color="#5B52B5" />
-              </div>
-              <div className="tl-content">
-                <div className="tl-label">
-                  {reminderCount === 1 ? "1 relance automatique envoyée" : `${reminderCount} relances automatiques envoyées`}
-                </div>
-                <div className="tl-date">
-                  {lastReminderAt
-                    ? `Dernière le ${new Date(lastReminderAt).toLocaleDateString('fr-FR', { day: '2-digit', month: 'long', year: 'numeric' })}`
-                    : ""}
-                </div>
-              </div>
-            </div>
-          )}
+    <section className="ca" aria-label="Contrat">
+      <div className="ca-head">
+        <div className="ca-title"><FileText size={16} strokeWidth={1.8} />Contrat</div>
+        <span className={`ca-badge ${headline.tone}`}>{doneCount}/{steps.length}</span>
+      </div>
 
-          <div className={`tl-item ${step3State}`}>
-            <TlDot state={step3State} />
-            <div className="tl-content">
-              <div className="tl-label">Signature du locataire</div>
-              <div className="tl-date">{step3Date}</div>
-            </div>
-          </div>
-          <div className={`tl-item ${step4State}`}>
-            <TlDot state={step4State} />
-            <div className="tl-content">
-              <div className="tl-label">Acompte reçu</div>
-              <div className="tl-date">{step4Date}</div>
-            </div>
-          </div>
-          <div className={`tl-item ${step5State}`}>
-            <TlDot state={step5State} />
-            <div className="tl-content">
-              <div className="tl-label">Contrat signé envoyé au locataire</div>
-              <div className="tl-date">{step5Date}</div>
-            </div>
-          </div>
+      <ol className="ca-steps" style={{ ['--p' as string]: progress }}>
+        <span className="ca-track" aria-hidden><span className="ca-track-fill" /></span>
+        {steps.map(s => (
+          <li key={s.key} className={`ca-step ${s.state}`} aria-current={s.state === 'current' ? 'step' : undefined}>
+            <span className="ca-node">{s.state === 'done' ? <Check size={14} strokeWidth={3} /> : null}</span>
+            <span className="ca-step-label">{s.label}</span>
+          </li>
+        ))}
+      </ol>
+
+      <div className={`ca-hero ${headline.tone}`} key={headline.title}>
+        {headline.tone === 'success' && <span className="ca-hero-icon"><PartyPopper size={24} strokeWidth={1.8} /></span>}
+        <div>
+          <div className="ca-hero-title">{headline.title}</div>
+          <p className="ca-hero-text">{headline.text}</p>
         </div>
       </div>
 
-      {/* Contract card */}
-      <div className="contract-card">
-        <div className="cc-header">
-          <div className="cc-title">
-            <FileText size={16} strokeWidth={1.4} />
-            Contrat
-          </div>
-        </div>
-
-        <div className="cc-body">
-          {isSigned ? (
-            <>
-              {/* Primary: download actual signed PDF */}
-              <button
-                className="cc-main-btn cc-main-btn-green"
-                onClick={downloadSignedContract}
-                disabled={loading !== null}
-              >
-                <div className="cc-btn-icon">
-                  <Download size={20} strokeWidth={1.4} color="#4A7353" />
-                </div>
-                <div className="cc-btn-text">
-                  <span className="cc-btn-label">{loading === 'generate' ? 'Téléchargement...' : 'Télécharger le contrat signé'}</span>
-                  <span className="cc-btn-desc">PDF officiel avec la preuve de signature électronique</span>
-                </div>
-                <ChevronRight size={16} strokeWidth={1.4} style={{ flexShrink: 0, color: 'var(--k-success-text)', opacity: 0.5 }} />
-              </button>
-            </>
-          ) : (
-            <>
-              {/* First: download PDF preview */}
-              <button
-                className="cc-main-btn cc-main-btn-green"
-                onClick={downloadContract}
-                disabled={loading !== null}
-              >
-                <div className="cc-btn-icon">
-                  <Download size={20} strokeWidth={1.4} color="#4A7353" />
-                </div>
-                <div className="cc-btn-text">
-                  <span className="cc-btn-label">{loading === 'generate' ? 'Génération...' : 'Télécharger l\'aperçu du contrat avant envoi'}</span>
-                  <span className="cc-btn-desc">Vérifiez le rendu du contrat avant de l&apos;envoyer au locataire</span>
-                </div>
-                <ChevronRight size={16} strokeWidth={1.4} style={{ flexShrink: 0, color: 'var(--k-success-text)', opacity: 0.5 }} />
-              </button>
-              {/* Second: send for signature */}
-              <button
-                className="cc-main-btn"
-                onClick={sendEmail}
-                disabled={loading !== null}
-                style={{ marginTop: '10px' }}
-              >
-                <div className="cc-btn-icon">
-                  <Mail size={20} strokeWidth={1.4} color="#5B52B5" />
-                </div>
-                <div className="cc-btn-text">
-                  <span className="cc-btn-label">
-                    {loading === 'email' ? 'Envoi en cours...' : mailStatus === 'SENT' ? 'Renvoyer le lien de signature' : 'Envoyer le contrat pour signature'}
-                  </span>
-                  <span className="cc-btn-desc">
-                    {mailStatus === 'SENT' ? 'Un lien a déjà été envoyé — vous pouvez le renvoyer' : 'Le locataire reçoit un email avec le lien pour signer en ligne'}
-                  </span>
-                </div>
-                <ChevronRight size={16} strokeWidth={1.4} style={{ flexShrink: 0, color: 'var(--k-brand-text)', opacity: 0.5 }} />
-              </button>
-            </>
-          )}
-        </div>
-
-        {/* Deposit block — visible when signed but deposit not confirmed */}
-        {isSigned && !depositReceived && (
-          <div style={{ margin: '0 24px 16px', padding: '14px 18px', background: 'var(--amber-light)', border: '1px solid rgba(255,189,46,.2)', borderRadius: '10px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px' }}>
-            <p style={{ fontSize: '13px', color: 'var(--amber-dark)', margin: 0, lineHeight: 1.5 }}>
-              En attente de réception de l&apos;acompte. Le contrat signé sera envoyé au locataire dès confirmation.
-            </p>
-            <button
-              onClick={markDepositReceived}
-              disabled={loading !== null}
-              className="btn btn-green"
-              style={{ whiteSpace: 'nowrap', flexShrink: 0 }}
-            >
-              {loading === 'deposit' ? 'Envoi en cours...' : 'Acompte reçu →'}
+      <div className="ca-actions">
+        {!isSigned && (
+          <>
+            <button type="button" className="ca-btn primary" onClick={sendEmail} disabled={busy}>
+              {loading === 'email' ? <Loader2 size={17} className="ca-spin" /> : isSent ? <Mail size={17} strokeWidth={2} /> : <Send size={17} strokeWidth={2} />}
+              {loading === 'email' ? 'Envoi…' : isSent ? 'Renvoyer le lien de signature' : 'Envoyer pour signature'}
             </button>
-          </div>
+            <button type="button" className="ca-btn" onClick={downloadContract} disabled={busy}>
+              {loading === 'generate' ? <Loader2 size={17} className="ca-spin" /> : <Download size={17} strokeWidth={2} />}
+              {loading === 'generate' ? 'Génération…' : 'Aperçu PDF'}
+            </button>
+          </>
         )}
-
-        {/* Remind block — visible 3 days after signature if deposit not received */}
+        {isSigned && !depositReceived && (
+          <HoldButton
+            label="Maintenir : acompte reçu"
+            busyLabel="Confirmation…"
+            busy={loading === 'deposit'}
+            disabled={busy}
+            onConfirm={markDepositReceived}
+          />
+        )}
+        {isSigned && (
+          <button type="button" className={`ca-btn${depositReceived ? ' primary success' : ''}`} onClick={downloadSignedContract} disabled={busy}>
+            {loading === 'signed' ? <Loader2 size={17} className="ca-spin" /> : <Download size={17} strokeWidth={2} />}
+            {loading === 'signed' ? 'Téléchargement…' : 'Contrat signé (PDF)'}
+          </button>
+        )}
         {canRemind && (
-          <div style={{ margin: depositReceived ? '0 24px 16px' : '0 24px 16px', padding: '14px 18px', background: 'var(--line-light)', border: '1px solid var(--line)', borderRadius: '10px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px' }}>
-            <p style={{ fontSize: '13px', color: 'var(--ink-soft)', margin: 0, lineHeight: 1.5 }}>
-              {remindSent
-                ? 'Rappel envoyé au locataire.'
-                : "Plus de 3 jours sans réception de l'acompte — vous pouvez relancer le locataire."}
-            </p>
-            {!remindSent && (
-              <button
-                onClick={remindDeposit}
-                disabled={loading !== null}
-                className="btn btn-outline"
-                style={{ whiteSpace: 'nowrap', flexShrink: 0 }}
-              >
-                {loading === 'remind' ? 'Envoi...' : 'Relancer →'}
-              </button>
-            )}
-          </div>
-        )}
-
-        {/* Signed info */}
-        {isSigned && signed && (
-          <p style={{ fontSize: '12px', color: 'var(--ink-lighter)', fontStyle: 'italic', margin: '0 24px 16px' }}>
-            Signé électroniquement le {signed.at.toLocaleDateString('fr-FR', { day: '2-digit', month: 'long', year: 'numeric' })} par <strong>{signed.byName}</strong>
-          </p>
-        )}
-
-        {/* Errors */}
-        {emailError && (
-          <p style={{ fontSize: '12px', color: 'var(--red)', margin: '0 24px 16px' }}>{emailError}</p>
-        )}
-        {depositError && (
-          <p style={{ fontSize: '12px', color: 'var(--red)', margin: '0 24px 16px' }}>{depositError}</p>
+          <button type="button" className="ca-btn ghost" onClick={remindDeposit} disabled={busy || remindSent}>
+            {loading === 'remind' ? <Loader2 size={17} className="ca-spin" /> : remindSent ? <Check size={17} strokeWidth={2.4} /> : <Bell size={17} strokeWidth={2} />}
+            {remindSent ? 'Rappel envoyé' : "Relancer pour l'acompte"}
+          </button>
         )}
       </div>
-    </>
+
+      {isSigned && !depositReceived && (
+        <p className="ca-note">Maintenez le bouton pour confirmer : le contrat signé est alors envoyé au locataire, ce qui ne peut pas être annulé.</p>
+      )}
+
+      {error && <p className="ca-error" role="alert">{error}</p>}
+
+      <button type="button" className="ca-history-toggle" onClick={() => setShowHistory(v => !v)} aria-expanded={showHistory}>
+        Historique
+        <ChevronDown size={16} strokeWidth={2} className={showHistory ? 'open' : undefined} />
+      </button>
+      <div className={`ca-history${showHistory ? ' open' : ''}`}>
+        <div className="ca-history-inner">
+          {steps.map(s => (
+            <div key={s.key} className={`ca-h-row ${s.state}`}>
+              <span className="ca-h-dot" />
+              <div>
+                <div className="ca-h-label">{s.key === 'created' ? 'Réservation créée' : s.key === 'sent' ? 'Contrat envoyé' : s.key === 'signed' ? 'Signature du locataire' : 'Acompte reçu'}</div>
+                <div className="ca-h-detail">{s.detail}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {toast && <div className="ca-toast" role="status"><Check size={15} strokeWidth={2.6} />{toast}</div>}
+    </section>
   );
 }

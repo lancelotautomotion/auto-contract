@@ -111,7 +111,7 @@ export async function GET(req: Request) {
       )).filter(Boolean) as { filename: string; content: string }[];
 
       const { error } = await resend.emails.send({
-        from: getFromEmail(),
+        from: getFromEmail(property.name),
         to: reservation.clientEmail,
         replyTo: managerReplyTo(property),
         subject: `Rappel${reminderNum > 1 ? ` (${reminderNum})` : ""} : votre contrat de location attend votre signature — ${property.name}`,

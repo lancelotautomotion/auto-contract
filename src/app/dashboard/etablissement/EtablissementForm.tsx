@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef, useCallback, useEffect, useMemo } from "react";
-import { CheckCircle, Home, Clock, Link as LinkIcon, Check, Copy, ExternalLink, AlertTriangle, AlertCircle, FileText, Image, Eye, ArrowRight, Plus, Trash2, X, Upload } from "lucide-react";
+import { CheckCircle, Home, Clock, Link as LinkIcon, Check, Copy, ExternalLink, AlertTriangle, Image, Eye, ArrowRight, Plus, Trash2, X, Upload, Undo2, Redo2, Bold, Italic, Underline, List, Search, RotateCcw, Braces } from "lucide-react";
 import { DEFAULT_CONTRACT_TEMPLATE, DEFAULT_GUESTHOUSE_CONTRACT_TEMPLATE, mergeTemplates } from "@/lib/defaultContractTemplate";
 import {
   parseStored, serializeLines, classifyLine, splitRunsAtPipe,
@@ -223,26 +223,12 @@ const VAR_CATEGORY: Record<string, VarCat> = Object.fromEntries(
   [...VARIABLES_BASE, ...VARIABLES_GUESTHOUSE].map(([v, , cat]) => [v.slice(2, -2), cat])
 );
 
-const CHIP_COLORS: Record<VarCat, { bg: string; border: string; color: string }> = {
-  client:  { bg: 'rgba(217,119,6,0.13)',   border: 'rgba(217,119,6,0.45)',   color: 'rgb(146,57,0)' },
-  booking: { bg: 'rgba(127,119,221,0.13)', border: 'rgba(127,119,221,0.45)', color: 'var(--k-brand-text)' },
-  gite:    { bg: 'rgba(74,115,83,0.13)',   border: 'rgba(74,115,83,0.45)',   color: 'var(--k-success-text)' },
-  chambre: { bg: 'rgba(196,93,122,0.13)',  border: 'rgba(196,93,122,0.45)',  color: '#9B3E5A' },
-};
-
 function makeChipHTML(varName: string): string {
   const label = VAR_LABELS[varName] || varName;
   const cat = VAR_CATEGORY[varName] || 'client';
-  const { bg, border, color } = CHIP_COLORS[cat];
   return (
-    `<span contenteditable="false" data-var="${varName}" style="` +
-    `display:inline-flex;align-items:center;` +
-    `background:${bg};border:1px solid ${border};` +
-    `border-radius:20px;padding:2px 6px 2px 10px;font-size:11.5px;color:${color};` +
-    `font-family:'Plus Jakarta Sans',system-ui,sans-serif;font-weight:500;` +
-    `cursor:default;user-select:none;white-space:nowrap;line-height:1.5;vertical-align:middle;margin:0 2px;` +
-    `">${label}` +
-    `<span data-del="${varName}" style="cursor:pointer;opacity:0.4;font-size:15px;line-height:1;padding:0 5px 0 4px;">&times;</span>` +
+    `<span contenteditable="false" data-var="${varName}" class="kv kv-${cat}">${label}` +
+    `<span data-del="${varName}" class="kv-x" title="Retirer">&times;</span>` +
     `</span>`
   );
 }
@@ -331,6 +317,9 @@ export default function EtablissementForm({ gite, guesthouse }: { gite?: GiteDat
   const [activeTab, setActiveTab] = useState<Tab>('Informations');
   const [activeEditorZone, setActiveEditorZone] = useState<EditorZone>('general');
   const [showMobilePreview, setShowMobilePreview] = useState(false);
+  const [showVarSheet, setShowVarSheet] = useState(false);
+  const [varQuery, setVarQuery] = useState('');
+  const lastRangeRef = useRef<Range | null>(null);
   const [loading, setLoading] = useState(false);
   const [saved, setSaved] = useState(false);
   const [origin, setOrigin] = useState('');
@@ -353,6 +342,9 @@ export default function EtablissementForm({ gite, guesthouse }: { gite?: GiteDat
   const [contractTemplateHouseRules, setContractTemplateHouseRules] = useState(
     src.contractTemplateHouseRules || ''
   );
+  const lastSavedContract = useRef({ general: contractTemplateGeneral, houseRules: contractTemplateHouseRules });
+  const contractDirty = contractTemplateGeneral !== lastSavedContract.current.general
+    || contractTemplateHouseRules !== lastSavedContract.current.houseRules;
   const [options, setOptions] = useState<GiteOption[]>(gite?.options ?? []);
   const [logoUrl, setLogoUrl] = useState(src.logoUrl || '');
 
@@ -466,11 +458,21 @@ export default function EtablissementForm({ gite, guesthouse }: { gite?: GiteDat
     setTimeout(() => chip.classList.remove('chip-flash'), 700);
   }, []);
 
+  const rememberCaret = useCallback(() => {
+    const sel = window.getSelection();
+    if (sel && sel.rangeCount > 0) lastRangeRef.current = sel.getRangeAt(0).cloneRange();
+  }, []);
+
   const insertVariable = useCallback((varName: string) => {
     const el = getActiveEditorRef().current;
     if (!el) return;
     el.focus();
     const sel = window.getSelection();
+    // Tapping a tag (palette, bottom sheet) can steal the caret: put it back where the user left it.
+    const kept = lastRangeRef.current;
+    if (sel && kept && el.contains(kept.commonAncestorContainer)) {
+      sel.removeAllRanges(); sel.addRange(kept);
+    }
     const chipHTML = makeChipHTML(varName);
     if (sel && sel.rangeCount > 0 && el.contains(sel.getRangeAt(0).commonAncestorContainer)) {
       const range = sel.getRangeAt(0);
@@ -483,6 +485,7 @@ export default function EtablissementForm({ gite, guesthouse }: { gite?: GiteDat
       chip.parentNode!.insertBefore(after, chip.nextSibling);
       range.setStart(after, 1); range.setEnd(after, 1);
       sel.removeAllRanges(); sel.addRange(range);
+      lastRangeRef.current = range.cloneRange();
       flashChip(chip as HTMLElement);
     } else {
       el.innerHTML += chipHTML;
@@ -620,7 +623,7 @@ export default function EtablissementForm({ gite, guesthouse }: { gite?: GiteDat
           }),
         });
       }
-      if (res.ok) { setSaved(true); setSavedSlug(form.slug); }
+      if (res.ok) { lastSavedContract.current = { general: contractTemplateGeneral, houseRules: contractTemplateHouseRules }; setSaved(true); setSavedSlug(form.slug); }
     } finally { setLoading(false); }
   };
 
@@ -910,191 +913,209 @@ export default function EtablissementForm({ gite, guesthouse }: { gite?: GiteDat
       )}
 
       {/* ═══ CONTRAT ═══ */}
-      {activeTab === 'Contrat' && (
-        <div>
-          <div className="contract-split">
-
-            {/* LEFT: balises + aide + sauvegarde */}
-            <div className="contract-left-col">
-
-              {/* Alerte balises obligatoires manquantes */}
-              {missingMandatoryTags.length > 0 && (
-                <div className="contract-alert">
-                  <AlertTriangle size={16} strokeWidth={1.4} color="#B45309" style={{ flexShrink: 0 }} />
-                  <div>
-                    <strong>Balises obligatoires manquantes dans les Conditions Générales&nbsp;:</strong>
-                    <span className="contract-alert-tags">
-                      {missingMandatoryTags.map(({ label }) => label).join(', ')}
-                    </span>
-                    <span className="contract-alert-note">La sauvegarde reste possible, mais le contrat généré sera incomplet.</span>
+      {activeTab === 'Contrat' && (() => {
+        const q = varQuery.trim().toLowerCase();
+        const mandatoryDone = activeMandatoryTags.length - missingMandatoryTags.length;
+        const palette = (onPick?: () => void) => (
+          <>
+            <div className="ce-search">
+              <Search size={15} strokeWidth={1.8} />
+              <input
+                type="search"
+                value={varQuery}
+                onChange={e => setVarQuery(e.target.value)}
+                placeholder="Rechercher une balise"
+                aria-label="Rechercher une balise"
+              />
+            </div>
+            <div className="ce-groups">
+              {activeVarGroups.map(group => {
+                const items = activeVariables.filter(([, label, cat]) => cat === group.cat && (!q || label.toLowerCase().includes(q)));
+                if (items.length === 0) return null;
+                return (
+                  <div key={group.cat} className="ce-group">
+                    <div className="ce-group-label">{group.label}</div>
+                    <div className="ce-chips">
+                      {items.map(([v, label, cat]) => {
+                        const varName = v.slice(2, -2);
+                        const isMissing = missingMandatoryTags.some(t => t.key === varName);
+                        return (
+                          <button
+                            key={v}
+                            type="button"
+                            className={`ce-chip kv-${cat}${isMissing ? ' missing' : ''}`}
+                            draggable
+                            onMouseDown={e => e.preventDefault()}
+                            onDragStart={e => e.dataTransfer.setData('text/plain', varName)}
+                            onClick={() => { insertVariable(varName); onPick?.(); }}
+                            title={isMissing ? 'Balise obligatoire absente du contrat' : 'Insérer au curseur'}
+                          >
+                            <i />
+                            {label}
+                            {isMissing && <AlertTriangle size={11} strokeWidth={2} />}
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
-                </div>
-              )}
-
-              <div className="editor-left-sticky">
-
-                {/* Variables panel */}
-                <div className="form-card variables-panel" style={{ marginBottom: 0 }}>
-                  <div className="form-card-title">
-                    <FileText size={14} strokeWidth={1.4} />
-                    Balises dynamiques
-                    <span className="contract-zone-hint">→ zone active : <strong>{activeEditorZone === 'general' ? 'Conditions Générales' : 'Règlement Intérieur'}</strong></span>
-                  </div>
-                  <div className="variables-groups">
-                    {activeVarGroups.map(group => (
-                      <div key={group.cat} className="variables-group">
-                        <span className="variables-group-label">{group.label}</span>
-                        <div className="variables-bar">
-                          {activeVariables.filter(([, , cat]) => cat === group.cat).map(([v, label, cat]) => {
-                            const varName = v.slice(2, -2);
-                            const isMandatory = activeMandatoryTags.some(t => t.key === varName);
-                            const isMissing = isMandatory && missingMandatoryTags.some(t => t.key === varName);
-                            return (
-                              <button
-                                key={v}
-                                type="button"
-                                className={`var-tag ${cat}${isMissing ? ' var-tag-missing' : ''}`}
-                                draggable
-                                onDragStart={e => e.dataTransfer.setData('text/plain', varName)}
-                                onClick={() => insertVariable(varName)}
-                              >
-                                {isMissing && (
-                                                  <AlertTriangle size={9} strokeWidth={1.4} style={{ marginRight: '3px', flexShrink: 0 }} />
-                                )}
-                                {label}
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Info box — centrée entre balises et actions */}
-                <div className="info-box" style={{ marginBottom: 0 }}>
-                  <strong>Comment fonctionnent les balises ?</strong><br />
-                  Les balises ci-dessus sont des variables qui seront remplacées par les données réelles de chaque réservation au moment de la génération du PDF. Cliquez sur une balise ou glissez-la dans la zone d&apos;édition pour l&apos;insérer à l&apos;endroit voulu dans votre contrat.
-                </div>
-
-                {/* CTA Aperçu — dans la colonne gauche */}
-                <button type="button" className="contract-preview-btn" onClick={() => {
-                  // Sync DOM → state before opening so the preview reflects the latest editor content
-                  if (editorGeneralRef.current) setContractTemplateGeneral(readEditorTemplate(editorGeneralRef.current));
-                  if (editorHouseRulesRef.current) setContractTemplateHouseRules(readEditorTemplate(editorHouseRulesRef.current));
-                  setShowMobilePreview(true);
-                }}>
-                  <Eye size={15} strokeWidth={1.4} />
-                  Aperçu du contrat
-                </button>
-
-                {/* Sauvegarde */}
-                <div className="contract-actions">
-                  <button type="submit" disabled={loading} className="btn btn-violet contract-action-btn">
-                    {loading ? 'Enregistrement...' : 'Sauvegarder'}
-                    {!loading && <ArrowRight size={14} strokeWidth={1.4} />}
-                  </button>
-                  {saved && <span style={{ fontSize: '12px', color: 'var(--green)', fontWeight: 600 }}>✓ Sauvegardé</span>}
-                </div>
-
-              </div>{/* end editor-left-sticky */}
+                );
+              })}
+            </div>
+          </>
+        );
+        const syncFromDom = () => {
+          if (editorGeneralRef.current) setContractTemplateGeneral(readEditorTemplate(editorGeneralRef.current));
+          if (editorHouseRulesRef.current) setContractTemplateHouseRules(readEditorTemplate(editorHouseRulesRef.current));
+        };
+        return (
+        <div className="ce">
+          <div className="ce-bar">
+            <div className="segmented ce-zones" role="tablist" aria-label="Partie du contrat">
+              <button type="button" role="tab" aria-selected={activeEditorZone === 'general'} className={`segmented-item${activeEditorZone === 'general' ? ' active' : ''}`} onClick={() => setActiveEditorZone('general')}>
+                Conditions générales
+              </button>
+              <button type="button" role="tab" aria-selected={activeEditorZone === 'houseRules'} className={`segmented-item${activeEditorZone === 'houseRules' ? ' active' : ''}`} onClick={() => setActiveEditorZone('houseRules')}>
+                Règlement intérieur
+              </button>
             </div>
 
-            {/* RIGHT: éditeur (pleine largeur) */}
-            <div className="contract-right-col">
-
-              {/* Onglets + toolbar — sticky au scroll */}
-              <div className="editor-sticky-header">
-                <div className="editor-zone-tabs">
-                  <button
-                    type="button"
-                    className={`editor-zone-tab${activeEditorZone === 'general' ? ' active' : ''}`}
-                    onClick={() => setActiveEditorZone('general')}
-                  >
-                    Conditions Générales
-                  </button>
-                  <button
-                    type="button"
-                    className={`editor-zone-tab${activeEditorZone === 'houseRules' ? ' active' : ''}`}
-                    onClick={() => setActiveEditorZone('houseRules')}
-                  >
-                    Règlement Intérieur
-                  </button>
-                  {activeEditorZone === 'general' ? (
-                    <button type="button" className="editor-zone-reset" onClick={handleResetGeneral} title="Réinitialiser les Conditions Générales">
-                      Réinitialiser
-                    </button>
-                  ) : (
-                    <button type="button" className="editor-zone-reset" onClick={handleResetHouseRules} title="Effacer le Règlement Intérieur">
-                      Effacer
-                    </button>
-                  )}
-                </div>
-
-                {/* Hint Règlement Intérieur */}
-                {activeEditorZone === 'houseRules' && (
-                  <div className="editor-zone-desc">
-                    Zone libre pour les règles spécifiques de votre gîte (ménage, piscine, animaux, horaires…). Ce texte sera ajouté à la suite des Conditions Générales dans le PDF.
-                  </div>
-                )}
-
-                {/* Barre de formatage */}
-                <div className="contract-toolbar" onMouseDown={e => e.preventDefault()}>
-                  <button type="button" className="ct-btn" title="Annuler" onClick={() => exec('undo')}>↶</button>
-                  <button type="button" className="ct-btn" title="Rétablir" onClick={() => exec('redo')}>↷</button>
-                  <span className="ct-sep" />
-                  <button type="button" className="ct-btn" title="Gras" onClick={() => exec('bold')} style={{ fontWeight: 700 }}>B</button>
-                  <button type="button" className="ct-btn" title="Italique" onClick={() => exec('italic')} style={{ fontStyle: 'italic' }}>I</button>
-                  <button type="button" className="ct-btn" title="Souligné" onClick={() => exec('underline')} style={{ textDecoration: 'underline' }}>U</button>
-                  <span className="ct-sep" />
-                  <button type="button" className="ct-btn" title="Liste à puces" onClick={toggleBullet}>•</button>
-                </div>
-              </div>
-
-              {/* Éditeur Conditions Générales */}
-              <div
-                ref={editorGeneralRef}
-                contentEditable
-                suppressContentEditableWarning
-                className="contract-editor"
-                style={{ display: activeEditorZone === 'general' ? undefined : 'none' }}
-                onInput={handleEditorInput('general')}
-                onClick={handleEditorClick('general')}
-                onFocus={() => setActiveEditorZone('general')}
-                onPaste={handleEditorPaste}
-                onKeyDown={handleEditorKeyDown}
-                onDrop={handleEditorDrop('general')}
-                onDragOver={e => e.preventDefault()}
-              />
-
-              {/* Éditeur Règlement Intérieur */}
-              <div
-                ref={editorHouseRulesRef}
-                contentEditable
-                suppressContentEditableWarning
-                className="contract-editor"
-                style={{ display: activeEditorZone === 'houseRules' ? undefined : 'none' }}
-                onInput={handleEditorInput('houseRules')}
-                onClick={handleEditorClick('houseRules')}
-                onFocus={() => setActiveEditorZone('houseRules')}
-                onPaste={handleEditorPaste}
-                onKeyDown={handleEditorKeyDown}
-                onDrop={handleEditorDrop('houseRules')}
-                onDragOver={e => e.preventDefault()}
-              />
-
+            <div className="ce-tools" onMouseDown={e => e.preventDefault()}>
+              <button type="button" className="ce-tool ce-desk" title="Annuler" aria-label="Annuler" onClick={() => exec('undo')}><Undo2 size={16} strokeWidth={1.8} /></button>
+              <button type="button" className="ce-tool ce-desk" title="Rétablir" aria-label="Rétablir" onClick={() => exec('redo')}><Redo2 size={16} strokeWidth={1.8} /></button>
+              <span className="ce-sep ce-desk" />
+              <button type="button" className="ce-tool" title="Gras" aria-label="Gras" onClick={() => exec('bold')}><Bold size={16} strokeWidth={2.2} /></button>
+              <button type="button" className="ce-tool" title="Italique" aria-label="Italique" onClick={() => exec('italic')}><Italic size={16} strokeWidth={2} /></button>
+              <button type="button" className="ce-tool" title="Souligné" aria-label="Souligné" onClick={() => exec('underline')}><Underline size={16} strokeWidth={2} /></button>
+              <button type="button" className="ce-tool" title="Liste à puces" aria-label="Liste à puces" onClick={toggleBullet}><List size={17} strokeWidth={2} /></button>
+              <span className="ce-sep" />
+              <button type="button" className="ce-tool ce-tags-btn" onClick={() => { rememberCaret(); setShowVarSheet(true); }}>
+                <Braces size={15} strokeWidth={2} />
+                Balise
+              </button>
             </div>
 
+            <div className="ce-actions">
+              <span className={`ce-status${contractDirty ? ' dirty' : saved ? ' ok' : ''}`} aria-live="polite">
+                {contractDirty ? 'Non enregistré' : saved ? 'Enregistré' : ''}
+              </span>
+              <button type="button" className="ce-tool ce-preview" title="Aperçu du contrat" aria-label="Aperçu du contrat" onClick={() => { syncFromDom(); setShowMobilePreview(true); }}>
+                <Eye size={17} strokeWidth={1.8} />
+                <span>Aperçu</span>
+              </button>
+              <button type="submit" disabled={loading} className="btn btn-violet ce-save">
+                {loading ? 'Enregistrement…' : 'Enregistrer'}
+              </button>
+            </div>
           </div>
 
-          {/* Modale aperçu — bottom-sheet mobile, dialog centré desktop */}
+          <button type="submit" disabled={loading} className={`btn btn-violet ce-fab${contractDirty ? ' dirty' : ''}`}>
+            {loading ? 'Enregistrement…' : saved && !contractDirty ? <><Check size={16} strokeWidth={2.4} />Enregistré</> : 'Enregistrer'}
+          </button>
+
+          {missingMandatoryTags.length > 0 && (
+            <div className="ce-alert" role="status">
+              <AlertTriangle size={16} strokeWidth={2} />
+              <div>
+                <strong>Il manque {missingMandatoryTags.length} balise{missingMandatoryTags.length > 1 ? 's' : ''} obligatoire{missingMandatoryTags.length > 1 ? 's' : ''} dans les conditions générales.</strong>
+                <span>Le contrat généré serait incomplet. Touchez une balise pour l&apos;ajouter au curseur :</span>
+                <div className="ce-alert-chips">
+                  {missingMandatoryTags.map(t => (
+                    <button key={t.key} type="button" className={`ce-chip kv-${VAR_CATEGORY[t.key] ?? 'client'}`} onMouseDown={e => e.preventDefault()} onClick={() => { setActiveEditorZone('general'); insertVariable(t.key); }}>
+                      <i />{t.label}<Plus size={12} strokeWidth={2.2} />
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
+          <div className="ce-body">
+            <div className="ce-doc">
+              {activeEditorZone === 'houseRules' && (
+                <p className="ce-zone-desc">
+                  Vos règles propres (ménage, piscine, animaux, horaires…). Ce texte est ajouté à la suite des conditions générales dans le PDF.
+                </p>
+              )}
+              <div className="ce-paper">
+                <div
+                  ref={editorGeneralRef}
+                  contentEditable
+                  suppressContentEditableWarning
+                  className="contract-editor"
+                  aria-label="Conditions générales"
+                  style={{ display: activeEditorZone === 'general' ? undefined : 'none' }}
+                  onInput={handleEditorInput('general')}
+                  onClick={handleEditorClick('general')}
+                  onFocus={() => setActiveEditorZone('general')}
+                  onSelect={rememberCaret}
+                  onPaste={handleEditorPaste}
+                  onKeyDown={handleEditorKeyDown}
+                  onDrop={handleEditorDrop('general')}
+                  onDragOver={e => e.preventDefault()}
+                />
+                <div
+                  ref={editorHouseRulesRef}
+                  contentEditable
+                  suppressContentEditableWarning
+                  className="contract-editor"
+                  aria-label="Règlement intérieur"
+                  data-placeholder="Écrivez ici le règlement intérieur de votre hébergement…"
+                  style={{ display: activeEditorZone === 'houseRules' ? undefined : 'none' }}
+                  onInput={handleEditorInput('houseRules')}
+                  onClick={handleEditorClick('houseRules')}
+                  onFocus={() => setActiveEditorZone('houseRules')}
+                  onSelect={rememberCaret}
+                  onPaste={handleEditorPaste}
+                  onKeyDown={handleEditorKeyDown}
+                  onDrop={handleEditorDrop('houseRules')}
+                  onDragOver={e => e.preventDefault()}
+                />
+              </div>
+              <div className="ce-doc-foot">
+                {activeEditorZone === 'general' ? (
+                  <button type="button" className="ce-link" onClick={handleResetGeneral}><RotateCcw size={13} strokeWidth={2} />Revenir au modèle Kordia</button>
+                ) : (
+                  <button type="button" className="ce-link" onClick={handleResetHouseRules}><Trash2 size={13} strokeWidth={2} />Effacer le règlement intérieur</button>
+                )}
+              </div>
+            </div>
+
+            <aside className="ce-palette" aria-label="Balises dynamiques">
+              <div className="ce-palette-head">
+                <div>
+                  <div className="ce-palette-title"><Braces size={15} strokeWidth={2} />Balises</div>
+                  <div className="ce-palette-sub">Remplacées par les vraies infos de chaque réservation.</div>
+                </div>
+                <span className={`ce-progress${missingMandatoryTags.length ? ' warn' : ''}`} title="Balises obligatoires présentes">
+                  {missingMandatoryTags.length ? <AlertTriangle size={12} strokeWidth={2.2} /> : <Check size={12} strokeWidth={2.6} />}
+                  {mandatoryDone}/{activeMandatoryTags.length}
+                </span>
+              </div>
+              {palette()}
+              <p className="ce-palette-hint">Cliquez pour insérer au curseur, ou glissez une balise dans le texte.</p>
+            </aside>
+          </div>
+
+          {showVarSheet && (
+            <div className="ce-sheet-wrap" onClick={() => setShowVarSheet(false)}>
+              <div className="ce-sheet" role="dialog" aria-modal="true" aria-label="Insérer une balise" onClick={e => e.stopPropagation()}>
+                <div className="ce-grabber" />
+                <div className="ce-sheet-head">
+                  <strong>Insérer une balise</strong>
+                  <button type="button" className="ce-sheet-close" onClick={() => setShowVarSheet(false)} aria-label="Fermer"><X size={16} strokeWidth={2} /></button>
+                </div>
+                {palette(() => setShowVarSheet(false))}
+              </div>
+            </div>
+          )}
+
           {showMobilePreview && (
             <div className="preview-modal-overlay" onClick={() => setShowMobilePreview(false)}>
               <div className="preview-modal-dialog" onClick={e => e.stopPropagation()}>
                 <div className="cp-header">
-                  <span>Aperçu en direct</span>
+                  <span>Aperçu</span>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                    <span className="cp-sub">données d&apos;exemple — les deux zones fusionnées</span>
+                    <span className="cp-sub">avec des données d&apos;exemple</span>
                     <button type="button" className="mobile-preview-close" onClick={() => setShowMobilePreview(false)} aria-label="Fermer l'aperçu">
                       <X size={16} strokeWidth={1.5} />
                     </button>
@@ -1107,7 +1128,8 @@ export default function EtablissementForm({ gite, guesthouse }: { gite?: GiteDat
             </div>
           )}
         </div>
-      )}
+        );
+      })()}
 
       {/* ═══ LOGO ═══ */}
       {activeTab === 'Logo' && (
