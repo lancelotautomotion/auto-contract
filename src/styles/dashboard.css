@@ -136,23 +136,37 @@ html.dark body:has(.app) .k-logo-adaptive { filter: brightness(0) invert(1); }
 /* ═══ TOPBAR ═══ */
 .topbar {
   position: sticky; top: 0; z-index: 100;
-  background: var(--k-glass);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
-  backdrop-filter: saturate(180%) blur(20px);
-  border-bottom: 1px solid var(--k-line);
-  padding: 0 32px; height: 52px;
+  background: var(--k-canvas);
+  border-bottom: 1px solid transparent;
+  padding: 0 40px; height: 52px;
   display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;
+}
+@supports (animation-timeline: scroll()) {
+  .topbar {
+    background: transparent;
+    animation: k-topbar-glass linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 48px;
+  }
+}
+@keyframes k-topbar-glass {
+  to {
+    background: var(--k-glass);
+    border-bottom-color: var(--k-line);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    backdrop-filter: saturate(180%) blur(20px);
+  }
 }
 .topbar-left { display: flex; align-items: center; gap: 16px; }
 .topbar-breadcrumb { font-size: 13px; color: var(--ink-lighter); }
 .topbar-breadcrumb span { color: var(--ink); font-weight: 600; }
 .topbar-right { display: flex; align-items: center; gap: 12px; }
 .topbar-btn {
-  width: 36px; height: 36px; border-radius: 9px; border: 1px solid var(--line);
-  background: var(--dash-white); display: flex; align-items: center; justify-content: center;
+  width: 36px; height: 36px; border-radius: 50%; border: none;
+  background: transparent; display: flex; align-items: center; justify-content: center;
   cursor: pointer; color: var(--ink-soft); transition: all .2s; position: relative;
 }
-.topbar-btn:hover { background: var(--line-light); color: var(--ink); }
+.topbar-btn:hover { background: var(--k-surface-3); color: var(--ink); }
 .notif-dot {
   position: absolute; top: 6px; right: 6px; width: 7px; height: 7px;
   border-radius: 50%; background: var(--violet); border: 2px solid var(--dash-white);
@@ -1634,4 +1648,169 @@ html.dark .segmented-item.active { background: var(--k-surface-2); }
   .sc-label { font-size: 12px; }
   .sc-num { font-size: 26px; }
   .sc-icon { width: 28px; height: 28px; }
+}
+
+/* ═══ PLANNING (calendrier mensuel, style iOS) ═══ */
+.kcal { --kcal-num: 30px; --kcal-bar: 22px; --kcal-gap: 3px; position: relative; }
+.kcal-chips {
+  display: flex; gap: 6px; margin: 0 0 16px; overflow-x: auto; scrollbar-width: none;
+  -webkit-overflow-scrolling: touch; padding-bottom: 2px;
+}
+.kcal-chips::-webkit-scrollbar { display: none; }
+.kcal-chip {
+  display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
+  height: 32px; padding: 0 14px; border-radius: 999px; border: none;
+  background: var(--k-surface-2); color: var(--k-ink-2);
+  font: 600 13px/1 var(--ff, inherit); cursor: pointer;
+  transition: background var(--k-dur-1, .15s), color var(--k-dur-1, .15s), transform var(--k-dur-1, .15s);
+}
+.kcal-chip i { width: 8px; height: 8px; border-radius: 50%; }
+.kcal-chip:hover { color: var(--k-ink); }
+.kcal-chip:active { transform: scale(.96); }
+.kcal-chip.on { background: var(--k-inverse); color: var(--k-on-inverse); }
+
+.kcal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.kcal-title { font-size: 20px; letter-spacing: -.02em; color: var(--k-ink-3); font-weight: 500; }
+.kcal-title strong { color: var(--k-ink); font-weight: 700; }
+.kcal-nav { display: flex; align-items: center; gap: 4px; }
+.kcal-today {
+  height: 32px; padding: 0 12px; margin-right: 4px; border-radius: 999px; border: none;
+  background: var(--k-brand-tint); color: var(--k-brand-text);
+  font: 600 13px/1 var(--ff, inherit); cursor: pointer; animation: k-pop var(--k-dur-2, .2s) var(--k-ease, ease);
+}
+.kcal-arrow {
+  width: 34px; height: 34px; border-radius: 50%; border: none; background: transparent;
+  color: var(--k-brand-text); display: inline-flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: background var(--k-dur-1, .15s), transform var(--k-dur-1, .15s);
+}
+.kcal-arrow:hover { background: var(--k-surface-2); }
+.kcal-arrow:active { transform: scale(.9); }
+
+.kcal-dow { display: grid; grid-template-columns: repeat(7, 1fr); padding-bottom: 6px; border-bottom: 1px solid var(--k-line); }
+.kcal-dow span {
+  text-align: center; font-size: 11px; font-weight: 600; letter-spacing: .02em;
+  color: var(--k-ink-3); text-transform: uppercase;
+}
+.kcal-dow span.we { color: var(--k-ink-4, var(--k-ink-3)); opacity: .75; }
+
+.kcal-grid { overflow: hidden; }
+.kcal-grid.from-right { animation: kcal-in-r var(--k-dur-3, .3s) var(--k-ease, ease); }
+.kcal-grid.from-left  { animation: kcal-in-l var(--k-dur-3, .3s) var(--k-ease, ease); }
+@keyframes kcal-in-r { from { opacity: 0; transform: translateX(14px); } }
+@keyframes kcal-in-l { from { opacity: 0; transform: translateX(-14px); } }
+
+.kcal-week {
+  position: relative; display: grid; grid-template-columns: repeat(7, 1fr);
+  min-height: calc(var(--kcal-num) + 12px + var(--lanes) * (var(--kcal-bar) + var(--kcal-gap)));
+  border-bottom: 1px solid var(--k-line-soft);
+}
+.kcal-week:last-child { border-bottom: none; }
+.kcal-day { padding-top: 6px; display: flex; justify-content: center; }
+.kcal-day.we { background: color-mix(in srgb, var(--k-surface-2) 55%, transparent); }
+.kcal-num {
+  width: 28px; height: 28px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 14px; font-weight: 500; color: var(--k-ink); font-variant-numeric: tabular-nums;
+}
+.kcal-day.past .kcal-num { color: var(--k-ink-3); }
+.kcal-day.out .kcal-num { color: var(--k-ink-3); opacity: .45; }
+.kcal-day.today .kcal-num { background: var(--k-brand); color: #fff; font-weight: 700; }
+
+.kcal-bar {
+  position: absolute; top: calc(var(--kcal-num) + 8px + var(--lane) * (var(--kcal-bar) + var(--kcal-gap)));
+  height: var(--kcal-bar); border-radius: 7px; border: none; padding: 0 8px;
+  display: flex; align-items: center; gap: 5px; min-width: 0; overflow: hidden;
+  font: 600 11.5px/1 var(--ff, inherit); text-align: left; cursor: pointer;
+  transition: filter var(--k-dur-1, .15s), transform var(--k-dur-1, .15s);
+}
+.kcal-bar span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.kcal-bar.open-l { border-top-left-radius: 0; border-bottom-left-radius: 0; }
+.kcal-bar.open-r { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.kcal-bar:hover { filter: brightness(.97) saturate(1.1); }
+.kcal-bar:active { transform: scale(.98); }
+.kcal-bar:focus-visible { outline: 2px solid var(--k-brand); outline-offset: 1px; z-index: 2; }
+
+.kcal-bar.st-confirmed, .kcal-legend i.st-confirmed { background: var(--k-st-confirmed-bg); color: var(--k-st-confirmed); --kcal-accent: var(--k-st-confirmed); }
+.kcal-bar.st-signed,    .kcal-legend i.st-signed    { background: var(--k-st-signed-bg);    color: var(--k-st-signed);    --kcal-accent: var(--k-st-signed); }
+.kcal-bar.st-sent,      .kcal-legend i.st-sent      { background: var(--k-st-sent-bg);      color: var(--k-st-sent);      --kcal-accent: var(--k-st-sent); }
+.kcal-bar.st-waiting,   .kcal-legend i.st-waiting   { background: var(--k-st-waiting-bg);   color: var(--k-st-waiting);   --kcal-accent: var(--k-st-waiting); }
+.kcal-bar.gite {
+  background: color-mix(in srgb, var(--c) 20%, var(--k-surface)); color: var(--k-ink);
+  --kcal-accent: var(--c);
+}
+.kcal-bar-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--c); flex-shrink: 0; }
+.kcal-bar.ical, .kcal-legend i.ical {
+  color: var(--k-st-ical);
+  background: repeating-linear-gradient(135deg, var(--k-st-ical-bg) 0 6px, color-mix(in srgb, var(--k-st-ical-bg) 55%, transparent) 6px 12px);
+}
+
+.kcal-legend {
+  display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 14px; padding-top: 12px;
+  border-top: 1px solid var(--k-line); font-size: 12px; color: var(--k-ink-2); font-weight: 500;
+}
+.kcal-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.kcal-legend i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.kcal-legend i.st-confirmed, .kcal-legend i.st-signed, .kcal-legend i.st-sent, .kcal-legend i.st-waiting { background: var(--kcal-accent); }
+.kcal-legend i.ical { width: 14px; border-radius: 4px; }
+
+.kcal-pop {
+  position: fixed; z-index: 9999; width: 260px; transform: translateY(-100%); pointer-events: none;
+  background: var(--k-surface); border: 1px solid var(--k-line); border-radius: 14px;
+  box-shadow: 0 12px 32px rgba(0,0,0,.14); padding: 14px; animation: k-pop var(--k-dur-2, .2s) var(--k-ease, ease);
+}
+.kcal-pop.below { transform: none; }
+
+.cal-d-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; min-width: 0; }
+.cal-d-avatar, .cal-d-icon {
+  width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700;
+}
+.cal-d-icon { border-radius: 10px; }
+.cal-d-avatar.st-confirmed, .cal-d-pill.st-confirmed { background: var(--k-st-confirmed-bg); color: var(--k-st-confirmed); }
+.cal-d-avatar.st-signed,    .cal-d-pill.st-signed    { background: var(--k-st-signed-bg);    color: var(--k-st-signed); }
+.cal-d-avatar.st-sent,      .cal-d-pill.st-sent      { background: var(--k-st-sent-bg);      color: var(--k-st-sent); }
+.cal-d-avatar.st-waiting,   .cal-d-pill.st-waiting   { background: var(--k-st-waiting-bg);   color: var(--k-st-waiting); }
+.cal-d-who { min-width: 0; }
+.cal-d-name { font-size: 14px; font-weight: 700; color: var(--k-ink); line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cal-d-sub { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 3px; font-size: 11.5px; color: var(--k-ink-2); }
+.cal-d-pill { font-size: 10.5px; font-weight: 600; border-radius: 999px; padding: 2px 8px; }
+.cal-d-gite { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; }
+.cal-d-gite i { width: 7px; height: 7px; border-radius: 50%; }
+.cal-d-dates { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
+.cal-d-dates div { background: var(--k-surface-2); border-radius: 10px; padding: 8px 10px; font-size: 12.5px; font-weight: 600; color: var(--k-ink); }
+.cal-d-dates span { display: block; font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--k-ink-3); margin-bottom: 2px; }
+.cal-d-foot { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--k-ink-2); }
+.cal-d-foot strong { font-size: 14px; color: var(--k-ink); }
+
+.kcal-sheet-wrap {
+  position: fixed; inset: 0; z-index: 1000; background: rgba(0,0,0,.32);
+  display: flex; align-items: flex-end; justify-content: center; animation: k-fade var(--k-dur-2, .2s) ease;
+}
+.kcal-sheet {
+  position: relative; width: 100%; max-width: 480px; background: var(--k-surface);
+  border-radius: 20px 20px 0 0; padding: 10px 20px calc(20px + env(safe-area-inset-bottom));
+  box-shadow: 0 -8px 40px rgba(0,0,0,.18); animation: k-sheet var(--k-dur-3, .3s) var(--k-ease, ease);
+}
+.kcal-grabber { width: 36px; height: 5px; border-radius: 3px; background: var(--k-line); margin: 0 auto 16px; }
+.kcal-sheet .cal-d-name { font-size: 17px; white-space: normal; }
+.kcal-sheet .cal-d-avatar, .kcal-sheet .cal-d-icon { width: 44px; height: 44px; font-size: 14px; }
+.kcal-sheet-close {
+  position: absolute; top: 14px; right: 14px; width: 30px; height: 30px; border-radius: 50%; border: none;
+  background: var(--k-surface-2); color: var(--k-ink-2); display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+}
+.kcal-sheet .cal-d-head { padding-right: 36px; }
+.kcal-sheet-cta { width: 100%; justify-content: center; margin-top: 16px; height: 48px; font-size: 15px; }
+
+@media (min-width: 1025px) {
+  .kcal { --kcal-bar: 22px; }
+  .kcal-week { min-height: calc(var(--kcal-num) + 14px + max(var(--lanes), 2) * (var(--kcal-bar) + var(--kcal-gap))); }
+}
+@media (max-width: 640px) {
+  .kcal { --kcal-bar: 20px; --kcal-gap: 2px; }
+  .kcal-title { font-size: 18px; }
+  .kcal-bar { padding: 0 5px; font-size: 10.5px; border-radius: 6px; }
+  .kcal-num { font-size: 13px; width: 26px; height: 26px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kcal-grid.from-right, .kcal-grid.from-left { animation: none; }
 }

@@ -30,7 +30,6 @@ export default function DashboardMain({ multiGites, currentGiteId }: Props) {
   );
 
   const todayStr = new Date().toISOString().slice(0, 10);
-  const hasIcal = multiGites.some((g) => g.icalBlocked.length > 0);
 
   const currentGiteData = multiGites.find((g) => g.id === currentGiteId);
 
@@ -86,19 +85,8 @@ export default function DashboardMain({ multiGites, currentGiteId }: Props) {
             <CalendarDays size={16} strokeWidth={1.4} color="#7F77DD" />
             Planning
           </div>
-          <div className="card-legend">
-            <span><span className="legend-dot g" />Signé</span>
-            <span><span className="legend-dot v" />Envoyé</span>
-            <span><span className="legend-dot a" />En attente</span>
-            {hasIcal && (
-              <span>
-                <span className="legend-dot" style={{ background: "#E4E2DE", border: "1px solid #CEC8BF" }} />
-                Autres plateformes
-              </span>
-            )}
-          </div>
         </div>
-        <div style={{ padding: "16px 20px" }}>
+        <div style={{ padding: "16px 20px 18px" }}>
           <CalendarView
             reservations={currentGiteData?.reservations ?? []}
             icalBlocked={currentGiteData?.icalBlocked ?? []}
