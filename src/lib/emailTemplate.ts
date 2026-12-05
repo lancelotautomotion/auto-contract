@@ -11,41 +11,58 @@ interface EmailTemplateOptions {
   giteName: string;
   giteAddress?: string | null;
   giteLogoUrl?: string | null;  // optional gite logo (PNG/JPG/SVG URL)
-  docLabel?: string;    // Header right label, e.g. "Contrat de location"
+  docLabel?: string;    // Small label above the card, e.g. "Contrat de location"
   preheader?: string;
-  greeting?: string;    // First name only → renders "Bonjour [greeting]."
+  greeting?: string;    // First name only → renders "Bonjour [greeting],"
   body: string;
 }
 
+const FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI','Plus Jakarta Sans',Helvetica,Arial,sans-serif";
+const INK = '#1F1F1D';
+const TEXT = '#3D3D3A';
+const MUTED = '#6E6D69';
+const LINE = '#E8E6E1';
+const CANVAS = '#F5F4F0';
+
+const ARTICLES = new Set(['le', 'la', 'les', 'du', 'de', 'des', 'au', 'aux', 'et', 'chez']);
+
+function initials(name: string): string {
+  const words = name.replace(/^(l|d)['’]/i, '').split(/[\s'’-]+/).filter(w => /\p{L}|\p{N}/u.test(w));
+  const meaningful = words.filter(w => !ARTICLES.has(w.toLowerCase()));
+  const pick = (meaningful.length ? meaningful : words).slice(0, 2).map(w => w[0] ?? '').join('');
+  return pick.toUpperCase() || 'K';
+}
+
 export function buildEmailHtml(opts: EmailTemplateOptions): string {
-  const { giteName, giteAddress, giteLogoUrl, preheader, greeting, body, docLabel = 'Kordia' } = opts;
+  const { giteName, giteAddress, giteLogoUrl, preheader, greeting, body, docLabel } = opts;
 
-  const safeGiteName   = escapeHtml(giteName);
-  const safeGreeting   = greeting ? escapeHtml(greeting) : '';
-  const safeAddress    = giteAddress ? escapeHtml(giteAddress) : '';
-  const safeDocLabel   = escapeHtml(docLabel);
+  const safeGiteName = escapeHtml(giteName);
+  const safeGreeting = greeting ? escapeHtml(greeting) : '';
+  const safeAddress  = giteAddress ? escapeHtml(giteAddress) : '';
+  const safeDocLabel = docLabel ? escapeHtml(docLabel) : '';
+  const safeLogoUrl  = giteLogoUrl && /^https:\/\//i.test(giteLogoUrl) ? escapeHtml(giteLogoUrl) : '';
 
+  // Invisible padding keeps mail clients from pulling body text into the inbox preview.
   const preheaderHtml = preheader
-    ? `<div style="display:none;max-height:0;overflow:hidden;font-size:1px;color:#F3F2EE;">${escapeHtml(preheader)}</div>`
+    ? `<div style="display:none;max-height:0;overflow:hidden;opacity:0;font-size:1px;line-height:1px;color:${CANVAS};">${escapeHtml(preheader)}${'&#847;&zwnj;&nbsp;'.repeat(40)}</div>`
     : '';
 
-  const greetingHtml = safeGreeting ? `
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-      <tr><td class="greeting" style="font-family:'Plus Jakarta Sans',Helvetica,Arial,sans-serif;font-size:22px;font-weight:800;color:#2C2C2A;letter-spacing:-0.03em;padding-bottom:20px;line-height:1.3;">
-        Bonjour ${safeGreeting}<span style="color:#7F77DD">.</span>
-      </td></tr>
-    </table>` : '';
+  const brandHtml = safeLogoUrl
+    ? `<img src="${safeLogoUrl}" alt="${safeGiteName}" height="44" style="display:block;margin:0 auto;height:44px;width:auto;max-width:180px;border:0;outline:none;text-decoration:none;"/>`
+    : `<table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center"><tr>
+         <td width="44" height="44" align="center" valign="middle" style="width:44px;height:44px;border-radius:22px;background-color:#6B63D0;font-family:${FONT};font-size:16px;font-weight:700;color:#FFFFFF;line-height:44px;">${escapeHtml(initials(giteName))}</td>
+       </tr></table>`;
 
-  const headerLeftHtml = giteLogoUrl
-    ? `<img src="${giteLogoUrl}" alt="${safeGiteName}" height="40" style="display:block;height:40px;width:auto;max-width:160px;border:0;outline:none;text-decoration:none;"/>`
-    : `<span style="font-family:'Plus Jakarta Sans',Helvetica,Arial,sans-serif;font-size:15px;font-weight:800;color:#2C2C2A;letter-spacing:-0.02em;">${safeGiteName}</span>`;
+  const greetingHtml = safeGreeting
+    ? `<p class="greeting" style="margin:0 0 16px;font-family:${FONT};font-size:24px;line-height:1.25;font-weight:700;letter-spacing:-0.02em;color:${INK};">Bonjour ${safeGreeting},</p>`
+    : '';
 
-  const headerRightHtml = giteLogoUrl
-    ? `<span style="font-family:'Plus Jakarta Sans',Helvetica,Arial,sans-serif;font-size:15px;font-weight:800;color:#2C2C2A;letter-spacing:-0.02em;">${safeGiteName}</span>`
-    : `<span style="font-family:'Plus Jakarta Sans',Helvetica,Arial,sans-serif;font-size:11px;font-weight:600;color:#A3A3A0;text-transform:uppercase;letter-spacing:0.08em;">${safeDocLabel}</span>`;
+  const labelHtml = safeDocLabel
+    ? `<tr><td align="center" style="padding:6px 0 0;font-family:${FONT};font-size:12px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:${MUTED};">${safeDocLabel}</td></tr>`
+    : '';
 
-  const footerAddress = safeAddress
-    ? `<tr><td style="font-family:'Plus Jakarta Sans',Helvetica,Arial,sans-serif;font-size:11px;color:#A3A3A0;padding-bottom:4px;">${safeAddress}</td></tr>`
+  const addressHtml = safeAddress
+    ? `<br/>${safeAddress}`
     : '';
 
   return `<!DOCTYPE html>
@@ -53,80 +70,53 @@ export function buildEmailHtml(opts: EmailTemplateOptions): string {
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
-<title>${giteName}</title>
+<meta name="color-scheme" content="light only"/>
+<meta name="supported-color-schemes" content="light"/>
+<title>${safeGiteName}</title>
 <style>
   body,table,td,a{-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%}
   table,td{mso-table-lspace:0pt;mso-table-rspace:0pt}
   img{-ms-interpolation-mode:bicubic;border:0;outline:none;text-decoration:none}
-  body{margin:0;padding:0;width:100%!important;background-color:#F3F2EE;font-family:'Plus Jakarta Sans',Helvetica,Arial,sans-serif}
-  a{color:#7F77DD}
+  body{margin:0;padding:0;width:100%!important;background-color:${CANVAS}}
+  a{color:#5B52B5}
   @media only screen and (max-width:620px){
-    .email-outer-pad{padding:20px 12px!important}
+    .email-outer-pad{padding:24px 12px 32px!important}
     .email-wrap{width:100%!important}
-    .card{border-radius:12px!important}
-    .inner{padding:28px 20px!important}
-    .recap-col{display:block!important;width:100%!important;padding-bottom:16px!important;padding-right:0!important;padding-left:0!important;border-left:0!important;border-top:1px solid #E8E6E1!important;padding-top:16px!important}
-    .recap-col-first{border-top:0!important;padding-top:0!important}
-    .header-row td{font-size:13px!important}
-    .cta-btn a{padding:13px 24px!important;font-size:14px!important}
-    .greeting{font-size:20px!important}
+    .card{border-radius:16px!important}
+    .inner{padding:28px 22px!important}
+    .greeting{font-size:22px!important}
+    .cta-btn a{display:block!important;padding:16px 20px!important}
   }
 </style>
 </head>
-<body style="margin:0;padding:0;background-color:#F3F2EE;font-family:'Plus Jakarta Sans',Helvetica,Arial,sans-serif;">
+<body style="margin:0;padding:0;background-color:${CANVAS};">
 ${preheaderHtml}
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#F3F2EE;">
-<tr><td align="center" class="email-outer-pad" style="padding:40px 20px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:${CANVAS};">
+<tr><td align="center" class="email-outer-pad" style="padding:40px 20px 48px;">
 
-  <table role="presentation" class="email-wrap" width="560" cellpadding="0" cellspacing="0" border="0">
+  <table role="presentation" class="email-wrap" width="560" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;">
 
-    <!-- HEADER BAR -->
-    <tr><td style="padding:0 0 24px;">
-      <table role="presentation" class="header-row" width="100%" cellpadding="0" cellspacing="0" border="0">
-        <tr>
-          <td valign="middle">${headerLeftHtml}</td>
-          <td valign="middle" align="right">${headerRightHtml}</td>
-        </tr>
+    <!-- EXPÉDITEUR : le gîte, pas Kordia -->
+    <tr><td align="center" style="padding:0 0 20px;">
+      <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center">
+        <tr><td align="center">${brandHtml}</td></tr>
+        <tr><td align="center" style="padding:12px 0 0;font-family:${FONT};font-size:17px;font-weight:700;letter-spacing:-0.01em;color:${INK};">${safeGiteName}</td></tr>
+        ${labelHtml}
       </table>
     </td></tr>
 
-    <!-- MAIN CARD -->
     <tr><td>
-      <table role="presentation" class="card" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#FFFFFF;border-radius:16px;overflow:hidden;border:1px solid #E8E6E1;">
-
-        <!-- VIOLET ACCENT LINE -->
-        <tr><td style="height:4px;background-color:#7F77DD;font-size:1px;line-height:1px;">&nbsp;</td></tr>
-
-        <!-- BODY -->
-        <tr><td class="inner" style="padding:36px 36px 32px;">
+      <table role="presentation" class="card" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#FFFFFF;border-radius:20px;border:1px solid ${LINE};">
+        <tr><td class="inner" style="padding:40px 40px 36px;font-family:${FONT};font-size:16px;line-height:1.6;color:${TEXT};">
           ${greetingHtml}
-          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-            <tr>
-              <td style="font-family:'Plus Jakarta Sans',Helvetica,Arial,sans-serif;font-size:15px;line-height:1.7;color:#71716E;">
-                ${body}
-              </td>
-            </tr>
-          </table>
+          ${body}
         </td></tr>
-
       </table>
     </td></tr>
 
-    <!-- FOOTER -->
-    <tr><td style="padding:24px 0 0;text-align:center;">
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-        <tr><td style="font-family:'Plus Jakarta Sans',Helvetica,Arial,sans-serif;font-size:12px;color:#A3A3A0;line-height:1.6;padding-bottom:8px;">
-          Cet email a été envoyé par <strong style="color:#71716E;">${safeGiteName}</strong> via Kordia.
-        </td></tr>
-        ${footerAddress}
-        <tr><td style="padding-top:12px;">
-          <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center">
-            <tr><td style="font-family:'Plus Jakarta Sans',Helvetica,Arial,sans-serif;font-size:11px;font-weight:700;color:#7F77DD;letter-spacing:0.02em;">
-              Kordia
-            </td></tr>
-          </table>
-        </td></tr>
-      </table>
+    <tr><td align="center" style="padding:24px 16px 0;font-family:${FONT};font-size:12px;line-height:1.6;color:${MUTED};">
+      Envoyé par <strong style="color:${TEXT};">${safeGiteName}</strong>${addressHtml}
+      <br/><span style="color:#A3A3A0;">Contrat et signature électronique sécurisés par Kordia</span>
     </td></tr>
 
   </table>
@@ -137,49 +127,43 @@ ${preheaderHtml}
 </html>`;
 }
 
-/** Carte récap 2 colonnes (dates | montants) */
+/** Récapitulatif du séjour : une ligne par information (lisible sur mobile). */
 interface RecapItem {
   label: string;
   value: string;
-  valueColor?: string; // e.g. '#689D71' for green amounts
+  valueColor?: string;
 }
 
 export function recapCard(left: RecapItem[], right: RecapItem[]): string {
-  const col = (items: RecapItem[]) => items.map(({ label, value, valueColor }) => `
-    <tr><td style="font-family:'Plus Jakarta Sans',Helvetica,Arial,sans-serif;font-size:10px;font-weight:700;color:#A3A3A0;text-transform:uppercase;letter-spacing:0.08em;padding-bottom:6px;">${label}</td></tr>
-    <tr><td style="font-family:'Plus Jakarta Sans',Helvetica,Arial,sans-serif;font-size:15px;font-weight:700;color:${valueColor ?? '#2C2C2A'};padding-bottom:16px;">${value}</td></tr>
-  `).join('');
-
+  const items = [...left, ...right];
+  const rows = items.map(({ label, value, valueColor }, i) => `
+    <tr>
+      <td style="padding:12px 0;${i > 0 ? `border-top:1px solid ${LINE};` : ''}font-family:${FONT};font-size:14px;color:${MUTED};">${label}</td>
+      <td align="right" style="padding:12px 0;${i > 0 ? `border-top:1px solid ${LINE};` : ''}font-family:${FONT};font-size:15px;font-weight:700;color:${valueColor ? normalizeColor(valueColor) : INK};">${value}</td>
+    </tr>`).join('');
   return `
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#FCFFF2;border:1px solid #E8E6E1;border-radius:12px;margin-bottom:28px;">
-  <tr><td style="padding:20px 24px;">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-      <tr>
-        <td class="recap-col recap-col-first" width="50%" valign="top" style="padding-right:16px;">
-          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-            ${col(left)}
-          </table>
-        </td>
-        <td class="recap-col" width="50%" valign="top" style="border-left:1px solid #E8E6E1;padding-left:24px;">
-          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-            ${col(right)}
-          </table>
-        </td>
-      </tr>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#F7F6F3;border-radius:14px;margin:4px 0 24px;">
+  <tr><td style="padding:6px 20px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${rows}
     </table>
   </td></tr>
 </table>`;
 }
 
-/** Bouton CTA centré (vert) */
+// Older bodies pass the light brand green, too pale to read as text on white.
+function normalizeColor(c: string): string {
+  return c.toUpperCase() === '#689D71' ? '#3F7A4A' : c;
+}
+
+/** Bouton d'action principal. */
 export function ctaButton(label: string, url: string): string {
   return `
 <table role="presentation" class="cta-btn" width="100%" cellpadding="0" cellspacing="0" border="0">
   <tr>
-    <td align="center" style="padding:4px 0 32px;">
-      <table role="presentation" cellpadding="0" cellspacing="0" border="0">
-        <tr><td align="center" style="background-color:#689D71;border-radius:11px;">
-          <a href="${url}" target="_blank" style="display:inline-block;font-family:'Plus Jakarta Sans',Helvetica,Arial,sans-serif;font-size:15px;font-weight:700;color:#ffffff;text-decoration:none;padding:14px 36px;letter-spacing:0.01em;">${label} →</a>
+    <td align="center" style="padding:8px 0 28px;">
+      <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:360px;">
+        <tr><td align="center" style="background-color:#1F1F1D;border-radius:14px;">
+          <a href="${url}" target="_blank" style="display:block;font-family:${FONT};font-size:16px;font-weight:700;color:#FFFFFF;text-decoration:none;padding:16px 28px;text-align:center;">${label}</a>
         </td></tr>
       </table>
     </td>
@@ -187,38 +171,25 @@ export function ctaButton(label: string, url: string): string {
 </table>`;
 }
 
-/** Boîte info violette (acompte, infos clés) */
+/** Encadré d'information (acompte, prochaine étape). */
 export function infoBox(content: string): string {
   return `
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#EFEEF9;border-radius:10px;margin-bottom:20px;">
-  <tr><td style="padding:16px 20px;">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-      <tr>
-        <td width="32" valign="top" style="padding-right:12px;padding-top:2px;">
-          <table role="presentation" cellpadding="0" cellspacing="0" border="0">
-            <tr><td style="width:28px;height:28px;background-color:rgba(127,119,221,0.15);border-radius:7px;text-align:center;line-height:28px;font-size:14px;color:#5B52B5;">€</td></tr>
-          </table>
-        </td>
-        <td style="font-family:'Plus Jakarta Sans',Helvetica,Arial,sans-serif;font-size:13px;color:#5B52B5;line-height:1.7;">
-          ${content}
-        </td>
-      </tr>
-    </table>
-  </td></tr>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#F1F0FB;border-radius:14px;margin:0 0 20px;">
+  <tr><td style="padding:16px 18px;font-family:${FONT};font-size:14px;line-height:1.6;color:#3A357A;">${content}</td></tr>
 </table>`;
 }
 
 /** Ligne de séparation */
 export function divider(): string {
-  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:24px 0 20px;"><tr><td style="border-top:1px solid #E8E6E1;font-size:1px;line-height:1px;">&nbsp;</td></tr></table>`;
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 20px;"><tr><td style="border-top:1px solid ${LINE};font-size:1px;line-height:1px;">&nbsp;</td></tr></table>`;
 }
 
-/** Texte secondaire centré (petite police grise) */
+/** Texte secondaire (petite police grise) */
 export function muted(text: string): string {
-  return `<p style="font-family:'Plus Jakarta Sans',Helvetica,Arial,sans-serif;font-size:12px;color:#A3A3A0;line-height:1.6;text-align:center;margin:0 0 8px;">${text}</p>`;
+  return `<p style="font-family:${FONT};font-size:13px;color:${MUTED};line-height:1.6;margin:0 0 8px;">${text}</p>`;
 }
 
-/** Sign-off "Cordialement, [name]" */
+/** Signature "À bientôt, [name]" */
 export function signOff(name: string): string {
-  return `<p style="font-family:'Plus Jakarta Sans',Helvetica,Arial,sans-serif;font-size:14px;color:#71716E;line-height:1.7;margin:24px 0 0;">Cordialement,<br/><strong style="color:#2C2C2A;">${name}</strong></p>`;
+  return `<p style="font-family:${FONT};font-size:15px;color:${TEXT};line-height:1.6;margin:24px 0 0;">À très bientôt,<br/><strong style="color:${INK};">${name}</strong></p>`;
 }

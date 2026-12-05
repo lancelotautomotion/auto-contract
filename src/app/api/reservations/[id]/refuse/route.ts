@@ -40,7 +40,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       data: { status: "REFUSED", refusalReason: reason, refusalNote: note || null },
     });
 
-    const fromEmail = getFromEmail();
+    const fromEmail = getFromEmail(property.name);
     const giteAddress = [property.address, property.zipCode, property.city]
       .filter(Boolean).join(", ") || undefined;
 

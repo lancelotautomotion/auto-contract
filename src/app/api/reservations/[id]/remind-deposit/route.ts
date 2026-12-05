@@ -25,7 +25,7 @@ export async function POST(_req: NextRequest, { params }: { params: Promise<{ id
     if (!property) return NextResponse.json({ error: "Hébergement introuvable" }, { status: 404 });
     const documents = reservation.gite?.documents ?? [];
 
-    const fromEmail = getFromEmail();
+    const fromEmail = getFromEmail(property.name);
     const fmt = (d: Date) => new Date(d).toLocaleDateString("fr-FR", { day: "2-digit", month: "long", year: "numeric" });
     const dateEntree = fmt(reservation.checkIn);
     const dateSortie = fmt(reservation.checkOut);
