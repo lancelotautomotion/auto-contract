@@ -162,3 +162,21 @@
   .sign-sheet{max-width:100%;border-radius:24px 24px 0 0;padding:8px 18px max(env(safe-area-inset-bottom),20px);animation:k-sheet .35s cubic-bezier(.22,1,.36,1)}
   .sign-sheet-grabber{display:block;width:36px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 12px}
 }
+
+/* ─── Signature : glisser pour fermer, encre animée, succès ─── */
+.sign-sheet{transition:transform .32s cubic-bezier(.22,1,.36,1)}
+.sign-sheet.is-dragging{transition:none}
+.sign-sheet-drag{touch-action:none;cursor:grab}
+.sign-preview.filled .sign-preview-ink.is-writing{animation:sign-ink .9s cubic-bezier(.45,0,.2,1) both}
+@keyframes sign-ink{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+.sign-success-anim{background:none !important;width:64px;height:64px;animation:none}
+.sign-success-anim svg{display:block;margin:0 auto}
+.ssa-ring{stroke:var(--green);stroke-width:2.5;stroke-dasharray:151;stroke-dashoffset:151;animation:ssa-draw .6s cubic-bezier(.65,0,.35,1) forwards;transform-origin:center}
+.ssa-check{stroke:var(--green-dark,#3F7A4A);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:36;stroke-dashoffset:36;animation:ssa-draw .35s cubic-bezier(.65,0,.35,1) .5s forwards}
+@keyframes ssa-draw{to{stroke-dashoffset:0}}
+.sign-done{animation:k-pop .45s cubic-bezier(.34,1.4,.64,1)}
+.sign-done-ink{font-family:'Brush Script MT','Segoe Script','Snell Roundhand',cursive;font-size:30px;color:#24305E;margin:0 0 6px !important;animation:sign-ink 1s cubic-bezier(.45,0,.2,1) .7s both}
+@media (prefers-reduced-motion: reduce){
+  .ssa-ring,.ssa-check{animation:none;stroke-dashoffset:0}
+  .sign-preview-ink.is-writing,.sign-done-ink,.sign-done{animation:none}
+}
