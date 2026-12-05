@@ -6,6 +6,7 @@ import ContractActions from "@/app/dashboard/reservations/[id]/ContractActions";
 import DeleteReservationButton from "@/app/dashboard/reservations/[id]/DeleteReservationButton";
 import RefuseReservationButton from "@/app/dashboard/reservations/[id]/RefuseReservationButton";
 import RestoreReservationButton from "@/app/dashboard/reservations/[id]/RestoreReservationButton";
+import { isEssai } from "@/lib/essai";
 import { ChevronLeft, X, AlertTriangle, CheckCircle, CalendarDays, User, Euro, List, FileText } from "lucide-react";
 
 const REFUSAL_LABELS: Record<string, string> = {
@@ -53,6 +54,25 @@ export default async function ReservationDetailPage({ params }: { params: Promis
   const pillClass = isRefused ? 'pill pill-refused pill-lg' : reservation.status === 'PENDING_REVIEW' ? 'pill pill-a pill-lg' : contractStatus === 'SIGNED' ? 'pill pill-g pill-lg' : isSentAwaiting ? 'pill pill-a pill-lg' : contractStatus === 'GENERATED' ? 'pill pill-v pill-lg' : 'pill pill-a pill-lg';
   const pillLabel = isRefused ? 'Refusée' : reservation.status === 'PENDING_REVIEW' ? 'Nouvelle demande' : contractStatus === null ? 'Sans contrat' : contractStatus === 'GENERATING' ? 'En cours...' : isSentAwaiting ? 'En attente' : contractStatus === 'GENERATED' ? 'Contrat généré' : contractStatus === 'SIGNED' ? 'Signé' : 'Sans contrat';
   const clientName = `${reservation.clientFirstName} ${reservation.clientLastName}`;
+  const essai = isEssai(reservation.notes);
+  const contractActions = (
+    <ContractActions
+      reservationId={reservation.id}
+      contractStatus={reservation.contract?.status ?? null}
+      emailStatus={reservation.contract?.emailStatus ?? null}
+      driveFileUrl={reservation.contract?.driveFileUrl ?? null}
+      signedAt={reservation.contract?.signedAt ?? null}
+      signedByName={reservation.contract?.signedByName ?? null}
+      depositReceived={reservation.contract?.depositReceived ?? false}
+      createdAt={reservation.createdAt.toISOString()}
+      reminderCount={reservation.contract?.reminderCount ?? 0}
+      lastReminderAt={reservation.contract?.lastReminderAt ?? null}
+      essai={essai ? {
+        email: reservation.clientEmail,
+        footer: <DeleteReservationButton reservationId={id} clientName={clientName} redirectAfter={`/dashboard/${giteId}`} label="Supprimer cet essai" />,
+      } : undefined}
+    />
+  );
 
   return (
     <>
@@ -116,10 +136,12 @@ export default async function ReservationDetailPage({ params }: { params: Promis
             )}
             <div className="ical-status-actions">
               <Link href={`/dashboard/${giteId}/reservations/${id}/edit`} className="btn btn-outline">Modifier</Link>
-              <RefuseReservationButton reservationId={id} clientName={clientName} />
+              {!essai && <RefuseReservationButton reservationId={id} clientName={clientName} />}
             </div>
           </div>
         ) : null}
+
+        {essai && contractActions}
 
         <div className="detail-grid">
           <div className="detail-block">
@@ -163,18 +185,7 @@ export default async function ReservationDetailPage({ params }: { params: Promis
           </div>
         </div>
 
-        <ContractActions
-          reservationId={reservation.id}
-          contractStatus={reservation.contract?.status ?? null}
-          emailStatus={reservation.contract?.emailStatus ?? null}
-          driveFileUrl={reservation.contract?.driveFileUrl ?? null}
-          signedAt={reservation.contract?.signedAt ?? null}
-          signedByName={reservation.contract?.signedByName ?? null}
-          depositReceived={reservation.contract?.depositReceived ?? false}
-          createdAt={reservation.createdAt.toISOString()}
-          reminderCount={reservation.contract?.reminderCount ?? 0}
-          lastReminderAt={reservation.contract?.lastReminderAt ?? null}
-        />
+        {!essai && contractActions}
 
         <div className="notes-card">
           <div className="notes-title"><FileText size={16} strokeWidth={1.4} /> Notes</div>

@@ -5,8 +5,9 @@ import { prisma } from "@/lib/prisma";
 import EtablissementForm from "@/app/dashboard/etablissement/EtablissementForm";
 import DeleteGiteButton from "./DeleteGiteButton";
 
-export default async function EtablissementPage({ params }: { params: Promise<{ giteId: string }> }) {
+export default async function EtablissementPage({ params, searchParams }: { params: Promise<{ giteId: string }>; searchParams: Promise<{ onglet?: string }> }) {
   const { giteId } = await params;
+  const { onglet } = await searchParams;
   const { userId } = await auth();
   if (!userId) redirect("/sign-in");
 
@@ -40,7 +41,7 @@ export default async function EtablissementPage({ params }: { params: Promise<{ 
           <div className="sub">Gérez les informations de votre hébergement</div>
         </div>
 
-        <EtablissementForm gite={{
+        <EtablissementForm initialTab={onglet} gite={{
           id: gite.id,
           name: gite.name,
           email: gite.email ?? '',

@@ -111,6 +111,8 @@ export default async function AdminPage() {
               hint={`${ac.activatedIn7} sur ${ac.cohort} inscrits des 90 derniers jours`} />
             <Kpi i={2} label="Comptes actifs 7 jours" value={ac.active7} hint="réservation créée, contrat envoyé ou signé" />
             <Kpi i={3} label="Comptes actifs 30 jours" value={ac.active30} hint={`${aq.total ? Math.round((ac.active30 / aq.total) * 100) : 0} % de la base`} />
+            <Kpi i={4} label="Essais sur soi-même" value={ac.essais.created} hint={`lancés par ${plural(ac.essais.accounts, "compte", "comptes")}, hors chiffres ci-dessus`} />
+            <Kpi i={5} label="Essais menés au bout" value={ac.essais.signed} hint={`${ac.essais.sent} envoyés, ${ac.essais.signed} signés`} />
           </div>
         </div>
       </Section>

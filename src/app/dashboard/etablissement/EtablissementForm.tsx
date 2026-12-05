@@ -294,7 +294,7 @@ function sanitizePastedText(text: string): string {
     .replace(/\n{3,}/g, '\n\n');                 // max 2 lignes vides consécutives
 }
 
-export default function EtablissementForm({ gite, guesthouse, dangerZone }: { gite?: GiteData; guesthouse?: GuesthouseData; dangerZone?: React.ReactNode }) {
+export default function EtablissementForm({ gite, guesthouse, dangerZone, initialTab }: { gite?: GiteData; guesthouse?: GuesthouseData; dangerZone?: React.ReactNode; initialTab?: string }) {
   const mode: 'gite' | 'guesthouse' = guesthouse ? 'guesthouse' : 'gite';
   // Source d'information unifiée — toutes les UIs lisent depuis "src" sauf champs gite-spécifiques.
   const src = (guesthouse ?? gite)!;
@@ -314,7 +314,7 @@ export default function EtablissementForm({ gite, guesthouse, dangerZone }: { gi
         { cat: 'gite', label: 'Gîte' },
       ];
 
-  const [activeTab, setActiveTab] = useState<Tab>('Informations');
+  const [activeTab, setActiveTab] = useState<Tab>(() => (TABS as readonly string[]).find(t => t.toLowerCase() === initialTab?.toLowerCase()) as Tab ?? 'Informations');
   const [activeEditorZone, setActiveEditorZone] = useState<EditorZone>('general');
   const [showMobilePreview, setShowMobilePreview] = useState(false);
   const [showVarSheet, setShowVarSheet] = useState(false);

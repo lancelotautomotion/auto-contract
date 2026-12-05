@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Trash2 } from "lucide-react";
 
-export default function DeleteReservationButton({ reservationId, clientName, redirectAfter }: { reservationId: string; clientName: string; redirectAfter?: string }) {
+export default function DeleteReservationButton({ reservationId, clientName, redirectAfter, label = 'Supprimer' }: { reservationId: string; clientName: string; redirectAfter?: string; label?: string }) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -35,7 +35,7 @@ export default function DeleteReservationButton({ reservationId, clientName, red
         className="btn btn-danger-outline"
       >
         <Trash2 size={14} strokeWidth={1.4} />
-        {loading ? 'Suppression...' : 'Supprimer'}
+        {loading ? 'Suppression...' : label}
       </button>
     </>
   );

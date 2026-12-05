@@ -1,3 +1,4 @@
+import { isEssai } from "@/lib/essai";
 import { prisma } from "@/lib/prisma";
 
 const DAY = 86_400_000;
@@ -59,7 +60,7 @@ export async function loadMetrics() {
   const d60 = new Date(now.getTime() - 60 * DAY);
   const in7 = new Date(now.getTime() + 7 * DAY);
 
-  const [users, reservations, gitesCount, guesthousesCount, roomsCount, icalGite, icalRoom] = await Promise.all([
+  const [users, allReservations, gitesCount, guesthousesCount, roomsCount, icalGite, icalRoom] = await Promise.all([
     prisma.user.findMany({
       orderBy: { createdAt: "desc" },
       select: {
@@ -71,7 +72,7 @@ export async function loadMetrics() {
     }),
     prisma.reservation.findMany({
       select: {
-        id: true, createdAt: true, status: true, checkIn: true, checkOut: true, rent: true, deposit: true,
+        id: true, createdAt: true, status: true, checkIn: true, checkOut: true, rent: true, deposit: true, notes: true,
         gite: { select: { id: true, name: true, city: true, userId: true, deletedAt: true } },
         guesthouse: { select: { id: true, name: true, city: true, userId: true, deletedAt: true } },
         contract: {
@@ -88,6 +89,16 @@ export async function loadMetrics() {
     prisma.icalFeed.findMany({ where: { gite: { deletedAt: null } }, select: { syncedAt: true } }),
     prisma.guesthouseIcalFeed.findMany({ where: { room: { guesthouse: { deletedAt: null } } }, select: { syncedAt: true } }),
   ]);
+
+  // Les réservations d'essai (« Essayer sur moi-même ») faussent revenus et volumes : comptées à part.
+  const essais = allReservations.filter(r => isEssai(r.notes));
+  const reservations = allReservations.filter(r => !isEssai(r.notes));
+  const essaiStats = {
+    created: essais.length,
+    accounts: new Set(essais.map(r => r.gite?.userId).filter(Boolean)).size,
+    sent: essais.filter(r => r.contract?.emailSentAt).length,
+    signed: essais.filter(r => r.contract?.signedAt).length,
+  };
 
   // ── Par utilisateur ───────────────────────────────────────────────────────
   type U = (typeof users)[number] & {
@@ -261,6 +272,7 @@ export async function loadMetrics() {
     ],
     activation: {
       ttvHours, cohort: cohort.length, activatedIn7, activation7: pct(activatedIn7, cohort.length),
+      essais: essaiStats,
       active7, active30, atRisk: atRisk.map(u => ({ email: u.email, name: u.name, last: u.lastActivity ?? null })),
     },
     park: { gites: gitesCount, guesthouses: guesthousesCount, rooms: roomsCount, feeds: feeds.length, staleFeeds },

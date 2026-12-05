@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback } from "react";
 import { Check, FileText, Download, Mail, ChevronDown, Send, Wallet, Bell, Loader2, PartyPopper } from "lucide-react";
+import EssaiGuide from "@/app/dashboard/_ui/EssaiGuide";
 
 interface Props {
   reservationId: string;
@@ -14,6 +15,7 @@ interface Props {
   createdAt: string;
   reminderCount: number;
   lastReminderAt: Date | null;
+  essai?: { email: string; footer?: React.ReactNode };
 }
 
 type StepState = 'done' | 'current' | 'pending';
@@ -78,6 +80,7 @@ export default function ContractActions({
   createdAt,
   reminderCount,
   lastReminderAt,
+  essai,
 }: Props) {
   const [status, setStatus] = useState(contractStatus);
   const [mailStatus, setMailStatus] = useState(emailStatus);
@@ -246,6 +249,14 @@ export default function ContractActions({
   const busy = loading !== null;
 
   return (
+    <>
+    {essai && (
+      <EssaiGuide
+        stage={depositReceived ? 'done' : isSigned ? 'deposit' : isSent ? 'sign' : 'send'}
+        email={essai.email}
+        footer={essai.footer}
+      />
+    )}
     <section className="ca" aria-label="Contrat">
       <div className="ca-head">
         <div className="ca-title"><FileText size={16} strokeWidth={1.8} />Contrat</div>
@@ -332,5 +343,6 @@ export default function ContractActions({
 
       {toast && <div className="ca-toast" role="status"><Check size={15} strokeWidth={2.6} />{toast}</div>}
     </section>
+    </>
   );
 }

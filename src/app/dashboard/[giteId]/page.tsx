@@ -7,6 +7,9 @@ import { type GiteCalendarData } from "@/app/dashboard/CalendarView";
 import CopyBookingUrlButton from "@/app/dashboard/CopyBookingUrlButton";
 import DashboardMain from "@/app/dashboard/DashboardMain";
 import { Plus, Info, CalendarDays, FileText, Check, Clock } from "lucide-react";
+import { cookies } from "next/headers";
+import GettingStarted, { type GettingStartedProps } from "@/app/dashboard/_ui/GettingStarted";
+import { ESSAI_MARKER, GS_COOKIE_HIDE, GS_COOKIE_SEEN, GS_COOKIE_SKIP_ICAL } from "@/lib/essai";
 
 const GITE_COLORS = ['#7F77DD', '#689D71', '#E08B4A'];
 
@@ -16,9 +19,13 @@ export default async function DashboardPage({ params }: { params: Promise<{ gite
   if (!userId) redirect("/sign-in");
 
   let firstName = 'vous';
+  let clerkLastName = '';
+  let clerkEmail = '';
   try {
     const user = await currentUser();
     firstName = user?.firstName ?? 'vous';
+    clerkLastName = user?.lastName ?? '';
+    clerkEmail = user?.primaryEmailAddress?.emailAddress ?? user?.emailAddresses?.[0]?.emailAddress ?? '';
   } catch { /* Clerk API error on fresh session */ }
 
   const today = new Date();
@@ -82,6 +89,39 @@ export default async function DashboardPage({ params }: { params: Promise<{ gite
 
   const fmt = (d: Date) => new Date(d).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
 
+  let gettingStarted: GettingStartedProps | null = null;
+  try {
+    const jar = await cookies();
+    if (!jar.get(GS_COOKIE_HIDE)) {
+      const [sentCount, icalCount, essai] = await Promise.all([
+        prisma.contract.count({ where: { emailSentAt: { not: null }, reservation: { gite: { userId: dbUser.id } } } }),
+        prisma.icalFeed.count({ where: { giteId } }),
+        prisma.reservation.findFirst({
+          where: { giteId, notes: { startsWith: ESSAI_MARKER }, OR: [{ contract: null }, { contract: { emailSentAt: null } }] },
+          orderBy: { createdAt: 'desc' }, select: { id: true },
+        }),
+      ]);
+      const done = {
+        logo: !!gite.logoUrl,
+        contract: !!gite.contractTemplateGeneral || sentCount > 0,
+        send: sentCount > 0,
+        ical: icalCount > 0,
+      };
+      const skipIcal = !!jar.get(GS_COOKIE_SKIP_ICAL);
+      const allDone = done.logo && done.contract && done.send && (done.ical || skipIcal);
+      const accountDays = (today.getTime() - dbUser.createdAt.getTime()) / 86_400_000;
+      const eligible = accountDays < 60 || !done.send;
+      const mode = !allDone ? 'progress' : jar.get(GS_COOKIE_SEEN) ? 'celebrate' : null;
+      if (eligible && mode) {
+        gettingStarted = {
+          giteId, mode, done, skipIcal, essaiId: essai?.id ?? null,
+          me: { firstName: firstName === 'vous' ? '' : firstName, lastName: clerkLastName, email: clerkEmail || dbUser.email, phone: gite.phone ?? '' },
+          fees: { cleaningFee: gite.cleaningFee, touristTax: gite.touristTax },
+        };
+      }
+    }
+  } catch { /* la carte est facultative */ }
+
   return (
     <>
       <div className="topbar">
@@ -105,6 +145,8 @@ export default async function DashboardPage({ params }: { params: Promise<{ gite
             </Link>
           </div>
         </div>
+
+        {gettingStarted && <GettingStarted {...gettingStarted} />}
 
         {pendingReservations.length > 0 && (
           <div className="pending-banner">
