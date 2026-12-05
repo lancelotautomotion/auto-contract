@@ -2273,24 +2273,26 @@ html.dark .ca-badge.wait { color: var(--k-warning); }
 }
 
 @media (max-width: 640px) {
-  .a-table { min-width: 0 !important; }
+  .a-table, .a-table tbody { display: block; width: 100%; min-width: 0 !important; }
   .a-table thead { display: none; }
   .a-table tbody tr {
-    display: grid; grid-template-columns: auto 1fr auto; align-items: center;
-    grid-template-areas: "who who rent" "in out dl"; gap: 6px 10px; padding: 14px 16px;
-    border-bottom: 1px solid var(--k-line);
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 14px 16px;
+    border-bottom: 1px solid var(--k-line); min-width: 0;
   }
   .a-table tbody tr:last-child { border-bottom: none; }
-  .a-table tbody td { padding: 0 !important; border: none !important; font-size: 12.5px; color: var(--k-ink-2); }
-  .a-table tbody td:nth-child(1) { grid-area: who; }
-  .a-table tbody td:nth-child(2) { grid-area: in; padding-left: 46px !important; }
+  .a-table tbody td { display: block; padding: 0 !important; border: none !important; font-size: 12.5px; color: var(--k-ink-2); min-width: 0; }
+  .a-table tbody td:nth-child(1) { order: 1; flex: 1 1 calc(100% - 120px); }
+  .a-table tbody td:nth-child(4) { order: 2; flex: 0 0 auto; max-width: 110px; text-align: right; }
+  .a-table tbody td:nth-child(4) .loyer { white-space: nowrap; }
+  .a-table tbody td:nth-child(2) { order: 3; padding-left: 46px !important; white-space: nowrap; }
   .a-table tbody td:nth-child(2)::after { content: ' →'; color: var(--k-ink-3); }
-  .a-table tbody td:nth-child(3) { grid-area: out; white-space: nowrap; }
-  .a-table tbody td:nth-child(2) { white-space: nowrap; }
-  .a-table tbody td:nth-child(4) { grid-area: rent; text-align: right; }
-  .a-table tbody td:nth-child(5) { grid-area: dl; justify-self: end; }
-  .a-table tbody td[colspan] { grid-column: 1 / -1; grid-row: 1 / -1; padding: 40px 16px !important; }
-  .a-table tbody tr:has(td[colspan]) { display: block; }
+  .a-table tbody td:nth-child(3) { order: 4; white-space: nowrap; }
+  .a-table tbody td:nth-child(5) { order: 5; margin-left: auto; }
+  .a-table .loc-cell { min-width: 0; }
+  .a-table .loc-cell > div:last-child { min-width: 0; }
+  .a-table .loc-name, .a-table .loc-signed { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .a-table tbody td[colspan] { flex: 1 1 100%; padding: 40px 16px !important; text-align: center; }
+  .a-table tbody td[colspan]::after { content: none; }
 }
 
 /* ═══ RÉACTIVITÉ : chargement et retour au toucher ═══ */
