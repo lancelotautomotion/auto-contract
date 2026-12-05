@@ -263,7 +263,7 @@ export default function ContractActions({
       </ol>
 
       <div className={`ca-hero ${headline.tone}`} key={headline.title}>
-        {headline.tone === 'success' && <span className="ca-hero-icon"><PartyPopper size={20} strokeWidth={1.8} /></span>}
+        {headline.tone === 'success' && <span className="ca-hero-icon"><PartyPopper size={24} strokeWidth={1.8} /></span>}
         <div>
           <div className="ca-hero-title">{headline.title}</div>
           <p className="ca-hero-text">{headline.text}</p>

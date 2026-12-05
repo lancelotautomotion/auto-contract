@@ -1966,7 +1966,13 @@ html.dark .ca-badge.wait { color: var(--k-warning); }
 .ca-hero.brand { background: var(--k-brand-tint); }
 .ca-hero.wait { background: var(--k-surface-2); }
 .ca-hero.success { background: var(--k-success-tint); }
-.ca-hero-icon { color: var(--k-success-text); flex-shrink: 0; margin-top: 1px; animation: k-pop 500ms var(--k-ease) both 200ms; }
+.ca-hero:has(.ca-hero-icon) { align-items: center; }
+.ca-hero-icon {
+  width: 44px; height: 44px; border-radius: 12px; flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: color-mix(in srgb, var(--k-success) 14%, transparent); color: var(--k-success-text);
+  animation: k-pop 500ms var(--k-ease) both 200ms;
+}
 .ca-hero-title { font-size: 15px; font-weight: 700; color: var(--k-ink); }
 .ca-hero-text { font-size: 13px; color: var(--k-ink-2); margin: 3px 0 0; line-height: 1.5; }
 
