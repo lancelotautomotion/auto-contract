@@ -1,7 +1,7 @@
 import { auth, currentUser } from "@clerk/nextjs/server";
 import { cookies } from "next/headers";
 import GettingStarted, { type GettingStartedProps } from "@/app/dashboard/_ui/GettingStarted";
-import { ESSAI_MARKER, GS_COOKIE_HIDE, GS_COOKIE_SEEN, GS_COOKIE_SKIP_ICAL } from "@/lib/essai";
+import { ESSAI_MARKER, GS_COOKIE_HIDE, GS_COOKIE_SEEN, GS_COOKIE_SKIP_ICAL, GS_COOKIE_SKIP_LOGO } from "@/lib/essai";
 import { redirect, notFound } from "next/navigation";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
@@ -84,7 +84,8 @@ export default async function GuesthouseDashboardPage({
         ical: icalCount > 0,
       };
       const skipIcal = !!jar.get(GS_COOKIE_SKIP_ICAL);
-      const allDone = done.rooms && done.logo && done.contract && done.send && (done.ical || skipIcal);
+      const skipLogo = !!jar.get(GS_COOKIE_SKIP_LOGO);
+      const allDone = done.rooms && (done.logo || skipLogo) && done.contract && done.send && (done.ical || skipIcal);
       const eligible = (now.getTime() - dbUser.createdAt.getTime()) / 86_400_000 < 60 || !done.send;
       const mode = !allDone ? "progress" : jar.get(GS_COOKIE_SEEN) ? "celebrate" : null;
       if (eligible && mode) {
@@ -92,7 +93,7 @@ export default async function GuesthouseDashboardPage({
         const room = rooms[0];
         const rent = room ? Math.round(room.basePrice * 3) : 0;
         gettingStarted = {
-          kind: "guesthouse", mode, done, skipIcal, essaiId: essai?.id ?? null, email,
+          kind: "guesthouse", mode, done, skipIcal, skipLogo, essaiId: essai?.id ?? null, email,
           links: { etab: `/dashboard/maisons-hotes/${id}/hebergement`, newResa: `/dashboard/maisons-hotes/${id}/reservations/new`, resaBase: `/dashboard/maisons-hotes/${id}/reservations` },
           essaiPayload: room ? {
             guesthouseId: id, roomIds: [room.id], adultsCount: Math.min(2, Math.max(1, room.capacity)), meals: [],

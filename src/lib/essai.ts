@@ -9,4 +9,5 @@ export function isEssai(notes: string | null | undefined): boolean {
 
 export const GS_COOKIE_HIDE = "kordia_gs_hide";
 export const GS_COOKIE_SKIP_ICAL = "kordia_gs_skip_ical";
+export const GS_COOKIE_SKIP_LOGO = "kordia_gs_skip_logo";
 export const GS_COOKIE_SEEN = "kordia_gs_seen";
