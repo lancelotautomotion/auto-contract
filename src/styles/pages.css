@@ -1,8 +1,8 @@
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
   --green:#689D71;--green-light:#EEF5EF;--green-dark:#4A7353;
-  --violet:#7F77DD;--violet-light:#EFEEF9;--violet-dark:#5B52B5;
-  --cream:#FCFFF2;--ink:#2C2C2A;--ink-soft:#71716E;--ink-lighter:#A3A3A0;
+  --violet:#6B63D0;--violet-light:#EFEEF9;--violet-dark:#5B52B5;
+  --cream:#FCFFF2;--ink:#2C2C2A;--ink-soft:#5E5E5B;--ink-lighter:#6E6D69;
   --line:#E8E6E1;--line-light:#F3F2EE;--white:#FFFFFF;
   --ff:'Plus Jakarta Sans',system-ui,sans-serif;--max:1140px;
 }
@@ -26,7 +26,7 @@ body{font-family:var(--ff);color:var(--ink);background:var(--white);-webkit-font
 .btn{font-family:var(--ff);font-size:14px;font-weight:600;cursor:pointer;border:none;border-radius:10px;padding:10px 22px;transition:all .25s ease;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .btn-ghost{background:transparent;color:var(--ink);padding:10px 16px}.btn-ghost:hover{background:var(--line-light)}
 .btn-violet{background:var(--violet);color:#fff}.btn-violet:hover{background:var(--violet-dark);transform:translateY(-1px);box-shadow:0 4px 16px rgba(127,119,221,.3)}
-.btn-green{background:var(--green);color:#fff}.btn-green:hover{background:var(--green-dark);transform:translateY(-1px);box-shadow:0 4px 16px rgba(104,157,113,.3)}
+.btn-green{background:#4A7F53;color:#fff}.btn-green:hover{background:#3F6E47;transform:translateY(-1px);box-shadow:0 4px 16px rgba(104,157,113,.3)}
 .btn-lg{font-size:15px;padding:13px 28px;border-radius:12px}
 .btn-full{width:100%}
 .btn-white{background:#fff;color:var(--violet-dark);font-family:var(--ff);font-size:16px;font-weight:700;padding:14px 30px;border-radius:12px;border:none;cursor:pointer;transition:all .25s;box-shadow:0 4px 16px rgba(0,0,0,.12);text-decoration:none;display:inline-flex;align-items:center;gap:6px}
@@ -244,3 +244,5 @@ footer{background:var(--ink);color:rgba(255,255,255,.5);padding:56px 28px 28px}
 @media(max-width:360px){
   .auth-form-panel{padding:24px 14px}
 }
+
+:where(a,button,input,select,textarea,summary,[tabindex]):focus-visible{outline:2px solid var(--violet);outline-offset:2px}
