@@ -49,7 +49,7 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
       signedAt: reservation.contract.signedAt ?? new Date(),
       signedByIp: reservation.contract.signedByIp ?? "inconnue",
       reservationId: reservation.id,
-      managerName: property.user?.name?.trim() || property.name,
+      managerName: property.name,
       managerSignedAt: reservation.contract.createdAt,
     });
 
