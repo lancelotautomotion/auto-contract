@@ -6,7 +6,7 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { getTrialInfo } from "@/lib/trial";
 import Image from "next/image";
-import { Plus_Jakarta_Sans } from "next/font/google";
+import { jakarta } from "@/lib/fonts";
 import SubscribeButton from "./SubscribeButton";
 import "@/styles/upgrade.css";
 import { IcoChevronLeft, IcoInfo } from "@/components/icons";
@@ -16,11 +16,7 @@ export const metadata: Metadata = {
   description: "Choisissez votre formule Kordia : Essentiel ou Multi-hébergement. Contrats illimités, signature eIDAS, envoi automatisé.",
 };
 
-const font = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  weight: ["400", "600", "700", "800"],
-  display: "swap",
-});
+const font = jakarta;
 
 const essentialFeatures = [
   "Contrats de location illimités",

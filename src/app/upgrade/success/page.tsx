@@ -1,15 +1,11 @@
 import { auth } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { Plus_Jakarta_Sans } from "next/font/google";
+import { jakarta } from "@/lib/fonts";
 import { prisma } from "@/lib/prisma";
 import { stripe } from "@/lib/stripe";
 
-const font = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  weight: ["400", "600", "700", "800"],
-  display: "swap",
-});
+const font = jakarta;
 
 /**
  * Fallback if the webhook is slower than the browser redirect — we read the
