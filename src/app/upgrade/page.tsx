@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { auth } from "@clerk/nextjs/server";
 import { currentUser } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
+import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { getTrialInfo } from "@/lib/trial";
 import Image from "next/image";
@@ -133,7 +134,7 @@ export default async function UpgradePage({ searchParams }: { searchParams: Prom
           <div style={{ maxWidth: '960px', margin: '0 auto 28px', padding: '14px 20px', backgroundColor: 'rgba(104,157,113,.1)', border: '1.5px solid rgba(104,157,113,.3)', borderRadius: '12px' }}>
             <p style={{ fontSize: '14px', color: '#3F6B4A', margin: 0, lineHeight: 1.6, fontWeight: 600 }}>
               ✓ Votre abonnement est actif. Gérez-le depuis{' '}
-              <a href="/dashboard/compte" style={{ color: '#3F6B4A', fontWeight: 700 }}>Mon compte</a>.
+              <Link href="/dashboard/compte" style={{ color: '#3F6B4A', fontWeight: 700 }}>Mon compte</Link>.
             </p>
           </div>
         )}
@@ -263,7 +264,7 @@ export default async function UpgradePage({ searchParams }: { searchParams: Prom
 
         {/* Back link */}
         <div style={{ textAlign: 'center', marginTop: '16px' }}>
-          <a
+          <Link
             href="/dashboard"
             style={{
               display: 'inline-flex', alignItems: 'center', gap: '8px',
@@ -278,7 +279,7 @@ export default async function UpgradePage({ searchParams }: { searchParams: Prom
           >
             <IcoChevronLeft size={14} strokeWidth={1.5} />
             Retour au tableau de bord
-          </a>
+          </Link>
         </div>
       </main>
     </div>

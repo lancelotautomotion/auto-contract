@@ -1,5 +1,6 @@
 import { auth } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
+import Link from "next/link";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import { prisma } from "@/lib/prisma";
 import { stripe } from "@/lib/stripe";
@@ -73,7 +74,7 @@ export default async function UpgradeSuccessPage({
             <p style={{ fontSize: "14px", color: "#71716E", lineHeight: 1.6, margin: "0 0 28px" }}>
               Votre abonnement Kordia est actif. Un reçu vient de vous être envoyé par email.
             </p>
-            <a
+            <Link
               href="/dashboard"
               style={{
                 display: "inline-block",
@@ -89,7 +90,7 @@ export default async function UpgradeSuccessPage({
               }}
             >
               Aller au tableau de bord →
-            </a>
+            </Link>
           </div>
         </div>
       </main>
