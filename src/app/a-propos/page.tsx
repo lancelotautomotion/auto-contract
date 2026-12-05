@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Plus_Jakarta_Sans } from 'next/font/google';
+import { jakartaWithItalic } from "@/lib/fonts";
 import Link from 'next/link';
 
 import '@/styles/pages.css';
@@ -15,12 +15,7 @@ export const metadata: Metadata = {
   description: "L'histoire derrière Kordia : un outil né d'un gîte familial, pour libérer les propriétaires indépendants de la paperasse.",
 };
 
-const font = Plus_Jakarta_Sans({
-  subsets: ['latin'],
-  weight: ['300', '400', '500', '600', '700', '800'],
-  style: ['normal', 'italic'],
-  display: 'swap',
-});
+const font = jakartaWithItalic;
 
 export default function AProposPage() {
   return (

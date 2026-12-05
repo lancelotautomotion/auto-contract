@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { Suspense } from 'react';
 import { IcoChevronLeft, IcoPlus, IcoFileCheck, IcoCalendarDays, IcoClock } from '@/components/icons';
 
-import { Plus_Jakarta_Sans } from 'next/font/google';
+import { jakarta } from "@/lib/fonts";
 import '@/styles/pages.css';
 
 export const metadata: Metadata = {
@@ -13,11 +13,7 @@ export const metadata: Metadata = {
 };
 import PlanIntentSetter from '../PlanIntentSetter';
 
-const font = Plus_Jakarta_Sans({
-  subsets: ['latin'],
-  weight: ['300', '400', '500', '600', '700', '800'],
-  display: 'swap',
-});
+const font = jakarta;
 
 const clerkAppearance = {
   variables: {

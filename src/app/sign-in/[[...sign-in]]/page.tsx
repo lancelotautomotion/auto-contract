@@ -3,7 +3,7 @@ import { SignIn } from '@clerk/nextjs';
 import Link from 'next/link';
 import { IcoChevronLeft, IcoPlus, IcoFileCheck, IcoCalendarDays, IcoClock } from '@/components/icons';
 
-import { Plus_Jakarta_Sans } from 'next/font/google';
+import { jakarta } from "@/lib/fonts";
 
 import '@/styles/pages.css';
 
@@ -12,11 +12,7 @@ export const metadata: Metadata = {
   description: "Connectez-vous à votre espace Kordia pour gérer vos réservations, contrats de location et acomptes.",
 };
 
-const font = Plus_Jakarta_Sans({
-  subsets: ['latin'],
-  weight: ['300', '400', '500', '600', '700', '800'],
-  display: 'swap',
-});
+const font = jakarta;
 
 const clerkAppearance = {
   variables: {

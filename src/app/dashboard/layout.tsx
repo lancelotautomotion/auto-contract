@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { auth } from "@clerk/nextjs/server";
-import { Plus_Jakarta_Sans } from 'next/font/google';
+import { jakarta } from "@/lib/fonts";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import '@/styles/dashboard.css';
@@ -9,11 +9,7 @@ import SentryUserContext from "./SentryUserContext";
 export const metadata: Metadata = { title: { absolute: "Tableau de bord — Kordia" } };
 export const dynamic = 'force-dynamic';
 
-const font = Plus_Jakarta_Sans({
-  subsets: ['latin'],
-  weight: ['300', '400', '500', '600', '700', '800'],
-  display: 'swap',
-});
+const font = jakarta;
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const { userId: clerkId } = await auth();
