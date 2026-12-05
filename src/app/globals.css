@@ -55,6 +55,13 @@ html, body {
   --k-danger-tint:   #FCEBEB;
   --k-danger-text:   #B03332;
 
+  /* Reservation status (calendar, badges) */
+  --k-st-signed-bg:    #D1EDD4; --k-st-signed:    #2D6A31;
+  --k-st-sent-bg:      #DAD7F0; --k-st-sent:      #5B52B5;
+  --k-st-waiting-bg:   #FCE3B0; --k-st-waiting:   #7A5C00;
+  --k-st-confirmed-bg: #DCFCE7; --k-st-confirmed: #166534;
+  --k-st-ical-bg:      #E4E2DE; --k-st-ical:      #5E5E5B;
+
   /* Shape & depth */
   --k-radius-xs: 6px;
   --k-radius-sm: 10px;
@@ -116,6 +123,12 @@ html.dark body:has(.k-themed) {
 
   --k-danger-tint:   rgba(226, 75, 74, .16);
   --k-danger-text:   #F07170;
+
+  --k-st-signed-bg:    rgba(104, 157, 113, .28); --k-st-signed:    #A6D6AD;
+  --k-st-sent-bg:      rgba(127, 119, 221, .30); --k-st-sent:      #C7C2F5;
+  --k-st-waiting-bg:   rgba(255, 189, 46, .22);  --k-st-waiting:   #F5CF73;
+  --k-st-confirmed-bg: rgba(34, 197, 94, .22);   --k-st-confirmed: #86EFAC;
+  --k-st-ical-bg:      rgba(255, 255, 255, .08); --k-st-ical:      #BDBCB7;
 
   --k-shadow-1: 0 1px 2px rgba(0, 0, 0, .4);
   --k-shadow-2: 0 4px 16px rgba(0, 0, 0, .35);

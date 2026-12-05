@@ -15,7 +15,7 @@ interface Props {
 }
 
 export default function SettingsForm({ giteId, notificationEmail, notifNewReservation, notifContractSigned, notifPrysmNews }: Props) {
-  const { dark, toggle } = useTheme();
+  const { dark, mode, setMode } = useTheme();
   const [notifEmail, setNotifEmail] = useState(notificationEmail);
   const [newRes, setNewRes] = useState(notifNewReservation);
   const [contractSigned, setContractSigned] = useState(notifContractSigned);
@@ -182,41 +182,27 @@ export default function SettingsForm({ giteId, notificationEmail, notifNewReserv
           Apparence
         </div>
         <div className="fs-divider" />
-        <div className="form-card" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', padding: '18px 24px' }}>
+        <div className="form-card theme-card">
           <div style={{ minWidth: 0 }}>
-            <div style={{ fontSize: '14px', fontWeight: 600, color: 'var(--ink)', marginBottom: '2px' }}>Mode nuit</div>
+            <div style={{ fontSize: '14px', fontWeight: 600, color: 'var(--ink)', marginBottom: '2px' }}>Thème</div>
             <div style={{ fontSize: '12px', color: 'var(--ink-soft)' }}>
-              {dark ? 'Activé — interface sombre' : 'Désactivé — interface claire'}
+              {mode === 'system' ? `Suit votre appareil (actuellement ${dark ? 'sombre' : 'clair'})` : mode === 'dark' ? 'Interface sombre' : 'Interface claire'}
             </div>
           </div>
-          <button
-            type="button"
-            onClick={toggle}
-            aria-label="Basculer le mode nuit"
-            aria-pressed={dark}
-            style={{
-              width: '48px', height: '26px',
-              borderRadius: '13px',
-              border: 'none',
-              cursor: 'pointer',
-              backgroundColor: dark ? 'var(--violet)' : 'var(--line)',
-              position: 'relative',
-              transition: 'background-color 0.2s ease',
-              flexShrink: 0,
-            }}
-          >
-            <span style={{
-              position: 'absolute',
-              top: '3px',
-              left: dark ? '25px' : '3px',
-              width: '20px', height: '20px',
-              borderRadius: '50%',
-              backgroundColor: 'var(--k-surface)',
-              boxShadow: '0 1px 3px rgba(0,0,0,.15)',
-              transition: 'left 0.2s ease',
-              display: 'block',
-            }} />
-          </button>
+          <div className="segmented" role="radiogroup" aria-label="Thème de l'interface">
+            {([['system', 'Auto'], ['light', 'Clair'], ['dark', 'Sombre']] as const).map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                role="radio"
+                aria-checked={mode === value}
+                className={`segmented-item${mode === value ? ' active' : ''}`}
+                onClick={() => setMode(value)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 

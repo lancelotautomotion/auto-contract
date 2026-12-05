@@ -31,10 +31,10 @@ export interface GiteCalendarData {
   icalBlocked: IcalBlock[];
 }
 
-const SIGNED_BG   = '#D1EDD4'; const SIGNED_TEXT   = '#2D6A31';
-const SENT_BG     = '#DAD7F0'; const SENT_TEXT     = '#5B52B5';
-const WAITING_BG  = '#FCE3B0'; const WAITING_TEXT  = '#8C6A00';
-const ICAL_BG     = '#E4E2DE'; const ICAL_TEXT     = '#71716E';
+const SIGNED_BG   = 'var(--k-st-signed-bg)';    const SIGNED_TEXT   = 'var(--k-st-signed)';
+const SENT_BG     = 'var(--k-st-sent-bg)';      const SENT_TEXT     = 'var(--k-st-sent)';
+const WAITING_BG  = 'var(--k-st-waiting-bg)';   const WAITING_TEXT  = 'var(--k-st-waiting)';
+const ICAL_BG     = 'var(--k-st-ical-bg)';      const ICAL_TEXT     = 'var(--k-st-ical)';
 
 const PLATFORM_COLORS: Record<string, string> = {
   airbnb: "#FF385C", abritel: "#1B6BCD", booking: "#003580",
@@ -75,7 +75,7 @@ function toDateStr(year: number, month: number, day: number): string {
 const MONTHS = ['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
 const DAYS   = ['Lu','Ma','Me','Je','Ve','Sa','Di'];
 
-const CONFIRMED_BG = '#DCFCE7'; const CONFIRMED_TEXT = '#166534';
+const CONFIRMED_BG = 'var(--k-st-confirmed-bg)'; const CONFIRMED_TEXT = 'var(--k-st-confirmed)';
 
 function getStatusLabel(r: Reservation): { label: string; bg: string; color: string } {
   if (r.depositReceived) return { label: 'Confirmé', bg: CONFIRMED_BG, color: CONFIRMED_TEXT };
@@ -326,9 +326,9 @@ export default function CalendarView({
             onClick={() => setActiveView('all')}
             style={{
               padding: '5px 12px', borderRadius: '20px', fontSize: '12px', fontWeight: 600,
-              border: activeView === 'all' ? '1.5px solid #2C2C2A' : '1.5px solid #E8E6E1',
-              background: activeView === 'all' ? '#2C2C2A' : '#fff',
-              color: activeView === 'all' ? '#fff' : '#71716E',
+              border: activeView === 'all' ? '1.5px solid var(--k-ink)' : '1.5px solid var(--k-line)',
+              background: activeView === 'all' ? 'var(--k-inverse)' : 'var(--k-surface)',
+              color: activeView === 'all' ? 'var(--k-on-inverse)' : 'var(--k-ink-2)',
               cursor: 'pointer', fontFamily: 'inherit', transition: 'all .15s',
             }}
           >
@@ -340,9 +340,9 @@ export default function CalendarView({
               onClick={() => setActiveView(g.id)}
               style={{
                 padding: '5px 12px', borderRadius: '20px', fontSize: '12px', fontWeight: 600,
-                border: activeView === g.id ? `1.5px solid ${g.color}` : '1.5px solid #E8E6E1',
-                background: activeView === g.id ? g.color : '#fff',
-                color: activeView === g.id ? '#fff' : '#71716E',
+                border: activeView === g.id ? `1.5px solid ${g.color}` : '1.5px solid var(--k-line)',
+                background: activeView === g.id ? g.color : 'var(--k-surface)',
+                color: activeView === g.id ? '#fff' : 'var(--k-ink-2)',
                 cursor: 'pointer', fontFamily: 'inherit', transition: 'all .15s',
                 display: 'flex', alignItems: 'center', gap: '6px',
               }}
@@ -397,7 +397,7 @@ export default function CalendarView({
                   style={{
                     borderRadius: '6px',
                     background: 'var(--k-surface)',
-                    border: isToday ? '1.5px solid #2C2C2A' : '1.5px solid transparent',
+                    border: isToday ? '1.5px solid var(--k-ink)' : '1.5px solid transparent',
                     cursor: hasEntries ? 'pointer' : 'default',
                     padding: '4px 4px 6px',
                     minHeight: '46px',
@@ -409,7 +409,7 @@ export default function CalendarView({
                 >
                   <div style={{
                     textAlign: 'center', fontSize: '11px',
-                    color: isToday ? '#1C1C1A' : '#7A7570',
+                    color: isToday ? 'var(--k-ink)' : 'var(--k-ink-2)',
                     fontWeight: isToday ? 700 : 400,
                     marginBottom: entries.length > 0 ? '3px' : 0,
                   }}>{day}</div>
@@ -447,10 +447,10 @@ export default function CalendarView({
                   borderRadius: '6px', minHeight: '46px',
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
                   backgroundColor: color?.bg ?? 'transparent',
-                  color: color?.text ?? (isToday ? '#1C1C1A' : '#7A7570'),
+                  color: color?.text ?? (isToday ? 'var(--k-ink)' : 'var(--k-ink-2)'),
                   fontWeight: isToday ? 700 : 400,
                   cursor: reservation ? 'pointer' : 'default',
-                  border: isToday && !color ? '1.5px solid #1C1C1A' : '1.5px solid transparent',
+                  border: isToday && !color ? '1.5px solid var(--k-ink)' : '1.5px solid transparent',
                   opacity: icalBlock ? 0.8 : 1,
                 }}
               >{day}</div>

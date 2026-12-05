@@ -1579,3 +1579,59 @@ html.dark body:has(.app) .k-logo-adaptive { filter: brightness(0) invert(1); }
   .dash-greeting, .page-title h1, .page-header h1 { font-size: 28px; }
   .btn { min-height: 44px; }
 }
+
+/* ═══ SEGMENTED CONTROL (iOS) ═══ */
+.theme-card { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 24px; flex-wrap: wrap; }
+.segmented {
+  display: inline-flex; padding: 3px; gap: 2px;
+  background: var(--k-surface-3); border-radius: var(--k-radius-sm);
+}
+.segmented-item {
+  border: none; background: transparent; cursor: pointer;
+  font-family: var(--ff); font-size: 13px; font-weight: 600; color: var(--k-ink-2);
+  padding: 6px 14px; min-height: 32px; border-radius: 8px;
+  transition: background var(--k-dur-2) var(--k-ease), color var(--k-dur-1), box-shadow var(--k-dur-2);
+}
+.segmented-item.active { background: var(--k-surface); color: var(--k-ink); box-shadow: var(--k-shadow-1); }
+html.dark .segmented-item.active { background: var(--k-surface-2); }
+
+/* ═══ RESERVATIONS LIST — cards on phones ═══ */
+.c-lbl { display: none; }
+@media (max-width: 640px) {
+  .view-tabs { overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; flex-wrap: nowrap; }
+  .view-tabs::-webkit-scrollbar { display: none; }
+  .view-tab { flex-shrink: 0; }
+  .table-card { overflow: hidden !important; }
+  .r-table { min-width: 0 !important; }
+  .r-table thead { display: none; }
+  .r-table, .r-table tbody { display: block; }
+  .r-table tbody tr {
+    display: grid;
+    grid-template-columns: auto auto 1fr;
+    grid-template-areas: "client client status" "in out amount";
+    column-gap: 14px; row-gap: 8px;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--k-line-soft);
+  }
+  .r-table tbody tr:last-child { border-bottom: none; }
+  .r-table tbody tr:active { background: var(--k-surface-2); }
+  .r-table tbody td { display: block; padding: 0 !important; border: none !important; }
+  .r-table tbody td[colspan] { grid-column: 1 / -1; padding: 32px 0 !important; }
+  .r-table .c-client { grid-area: client; min-width: 0; }
+  .r-table .c-status { grid-area: status; justify-self: end; align-self: center; }
+  .r-table .c-in { grid-area: in; font-size: 12px; color: var(--k-ink-2); padding-left: 46px !important; }
+  .r-table .c-out { grid-area: out; font-size: 12px; color: var(--k-ink-2); }
+  .r-table .c-amount { grid-area: amount; justify-self: end; font-weight: 700; }
+  .r-table .c-actions { display: none !important; }
+  .c-lbl { display: inline; color: var(--k-ink-3); }
+  .cl-email { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 52vw; }
+}
+.pill { white-space: nowrap; }
+@media (max-width: 640px) {
+  .stats-row, .stats-row-3 { gap: 10px; margin-bottom: 18px; }
+  .stat-card { padding: 14px 16px; border-radius: var(--k-radius-md); }
+  .sc-top { margin-bottom: 8px; }
+  .sc-label { font-size: 12px; }
+  .sc-num { font-size: 26px; }
+  .sc-icon { width: 28px; height: 28px; }
+}
