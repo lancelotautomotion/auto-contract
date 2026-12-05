@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { CalendarDays, ChevronLeft, ChevronRight, X } from "lucide-react";
 
@@ -413,7 +414,7 @@ export default function CalendarView({
         </div>
       )}
 
-      {sheet && (
+      {sheet && createPortal(
         <div className="kcal-sheet-wrap" onClick={() => setSheet(null)}>
           <div className="kcal-sheet" role="dialog" aria-modal="true" aria-label={sheet.label} onClick={e => e.stopPropagation()}>
             <div className="kcal-grabber" />
@@ -425,7 +426,8 @@ export default function CalendarView({
               </button>
             )}
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
     </div>
   );
