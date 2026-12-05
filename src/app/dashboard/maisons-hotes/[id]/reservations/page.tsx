@@ -1,3 +1,4 @@
+import { isEssai } from "@/lib/essai";
 import { auth } from "@clerk/nextjs/server";
 import { redirect, notFound } from "next/navigation";
 import Link from "next/link";
@@ -53,6 +54,7 @@ export default async function GuesthouseReservationsPage({ params }: { params: P
     rent: r.rent,
     contractStatus: r.contract?.status ?? null,
     emailStatus: r.contract?.emailStatus ?? null,
+    essai: isEssai(r.notes),
   }));
 
   return (

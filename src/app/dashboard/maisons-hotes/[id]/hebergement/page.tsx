@@ -6,8 +6,9 @@ import EtablissementForm from "@/app/dashboard/etablissement/EtablissementForm";
 
 export const dynamic = "force-dynamic";
 
-export default async function GuesthouseHebergementPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function GuesthouseHebergementPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ onglet?: string }> }) {
   const { id } = await params;
+  const { onglet } = await searchParams;
   const { userId } = await auth();
   if (!userId) redirect("/sign-in");
 
@@ -38,7 +39,7 @@ export default async function GuesthouseHebergementPage({ params }: { params: Pr
           <div className="sub">Gérez les informations de votre maison d&apos;hôtes</div>
         </div>
 
-        <EtablissementForm guesthouse={{
+        <EtablissementForm initialTab={onglet} guesthouse={{
           id: guesthouse.id,
           slug: guesthouse.slug ?? null,
           name: guesthouse.name,
