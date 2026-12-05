@@ -15,7 +15,7 @@ interface Props {
 }
 
 export default function SettingsForm({ giteId, notificationEmail, notifNewReservation, notifContractSigned, notifPrysmNews }: Props) {
-  const { dark, toggle } = useTheme();
+  const { dark, mode, setMode } = useTheme();
   const [notifEmail, setNotifEmail] = useState(notificationEmail);
   const [newRes, setNewRes] = useState(notifNewReservation);
   const [contractSigned, setContractSigned] = useState(notifContractSigned);
@@ -182,41 +182,27 @@ export default function SettingsForm({ giteId, notificationEmail, notifNewReserv
           Apparence
         </div>
         <div className="fs-divider" />
-        <div className="form-card" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', padding: '18px 24px' }}>
+        <div className="form-card theme-card">
           <div style={{ minWidth: 0 }}>
-            <div style={{ fontSize: '14px', fontWeight: 600, color: 'var(--ink)', marginBottom: '2px' }}>Mode nuit</div>
+            <div style={{ fontSize: '14px', fontWeight: 600, color: 'var(--ink)', marginBottom: '2px' }}>Thème</div>
             <div style={{ fontSize: '12px', color: 'var(--ink-soft)' }}>
-              {dark ? 'Activé — interface sombre' : 'Désactivé — interface claire'}
+              {mode === 'system' ? `Suit votre appareil (actuellement ${dark ? 'sombre' : 'clair'})` : mode === 'dark' ? 'Interface sombre' : 'Interface claire'}
             </div>
           </div>
-          <button
-            type="button"
-            onClick={toggle}
-            aria-label="Basculer le mode nuit"
-            aria-pressed={dark}
-            style={{
-              width: '48px', height: '26px',
-              borderRadius: '13px',
-              border: 'none',
-              cursor: 'pointer',
-              backgroundColor: dark ? 'var(--violet)' : 'var(--line)',
-              position: 'relative',
-              transition: 'background-color 0.2s ease',
-              flexShrink: 0,
-            }}
-          >
-            <span style={{
-              position: 'absolute',
-              top: '3px',
-              left: dark ? '25px' : '3px',
-              width: '20px', height: '20px',
-              borderRadius: '50%',
-              backgroundColor: '#fff',
-              boxShadow: '0 1px 3px rgba(0,0,0,.15)',
-              transition: 'left 0.2s ease',
-              display: 'block',
-            }} />
-          </button>
+          <div className="segmented" role="radiogroup" aria-label="Thème de l'interface">
+            {([['system', 'Auto'], ['light', 'Clair'], ['dark', 'Sombre']] as const).map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                role="radio"
+                aria-checked={mode === value}
+                className={`segmented-item${mode === value ? ' active' : ''}`}
+                onClick={() => setMode(value)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -246,15 +232,15 @@ export default function SettingsForm({ giteId, notificationEmail, notifNewReserv
 
       {/* ZONE DE DANGER */}
       <div className="form-section" style={{ marginBottom: 0 }}>
-        <div className="fs-title" style={{ color: '#b91c1c' }}>
+        <div className="fs-title" style={{ color: 'var(--k-danger-text)' }}>
           <AlertTriangle size={14} strokeWidth={1.4} />
           Zone de danger
         </div>
         <div className="fs-divider" style={{ background: '#FCA5A5' }} />
-        <div style={{ background: '#FEF2F2', border: '1px solid #FCA5A5', borderRadius: '14px', padding: '22px' }}>
+        <div style={{ background: 'var(--k-danger-tint)', border: '1px solid #FCA5A5', borderRadius: '14px', padding: '22px' }}>
           <div style={{ marginBottom: '16px' }}>
             <div style={{ fontSize: '14px', fontWeight: 600, color: '#7f1d1d', marginBottom: '4px' }}>Supprimer mon compte</div>
-            <div style={{ fontSize: '13px', color: '#b91c1c', lineHeight: 1.6 }}>
+            <div style={{ fontSize: '13px', color: 'var(--k-danger-text)', lineHeight: 1.6 }}>
               Cette action est <strong>irréversible</strong>. Toutes vos données (gîte, réservations, contrats) seront définitivement supprimées et votre abonnement Stripe sera résilié immédiatement.
             </div>
           </div>
@@ -264,8 +250,8 @@ export default function SettingsForm({ giteId, notificationEmail, notifNewReserv
             style={{
               fontFamily: 'var(--ff)', fontSize: '13px', fontWeight: 600,
               padding: '9px 18px', borderRadius: '10px', cursor: 'pointer',
-              border: '1.5px solid #FCA5A5', background: '#fff',
-              color: '#b91c1c', transition: 'all .2s',
+              border: '1.5px solid #FCA5A5', background: 'var(--k-surface)',
+              color: 'var(--k-danger-text)', transition: 'all .2s',
             }}
             onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.background = '#FEE2E2'; }}
             onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.background = '#fff'; }}
@@ -289,24 +275,24 @@ export default function SettingsForm({ giteId, notificationEmail, notifNewReserv
         }}
       >
         <div style={{
-          background: '#ffffff', borderRadius: '16px', padding: '32px',
+          background: 'var(--k-surface)', borderRadius: '16px', padding: '32px',
           width: '100%', maxWidth: '420px', boxShadow: '0 20px 60px rgba(0,0,0,.2)',
           fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
         }}>
-          <div style={{ width: '48px', height: '48px', borderRadius: '50%', background: '#FEF2F2', border: '1px solid #FCA5A5', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '16px' }}>
+          <div style={{ width: '48px', height: '48px', borderRadius: '50%', background: 'var(--k-danger-tint)', border: '1px solid #FCA5A5', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '16px' }}>
             <AlertTriangle size={22} strokeWidth={1.5} color="#b91c1c" />
           </div>
 
-          <h2 style={{ fontSize: '18px', fontWeight: 800, color: '#2C2C2A', letterSpacing: '-0.02em', marginBottom: '8px', fontFamily: 'inherit' }}>
+          <h2 style={{ fontSize: '18px', fontWeight: 800, color: 'var(--k-ink)', letterSpacing: '-0.02em', marginBottom: '8px', fontFamily: 'inherit' }}>
             Supprimer votre compte ?
           </h2>
-          <p style={{ fontSize: '13px', color: '#71716E', lineHeight: 1.6, marginBottom: '20px', margin: '0 0 20px' }}>
-            Toutes vos données seront supprimées définitivement — gîte, réservations, contrats, documents. Cette action est <strong style={{ color: '#2C2C2A' }}>irréversible</strong>.
+          <p style={{ fontSize: '13px', color: 'var(--k-ink-2)', lineHeight: 1.6, marginBottom: '20px', margin: '0 0 20px' }}>
+            Toutes vos données seront supprimées définitivement — gîte, réservations, contrats, documents. Cette action est <strong style={{ color: 'var(--k-ink)' }}>irréversible</strong>.
           </p>
 
           <div style={{ marginBottom: '20px' }}>
-            <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#71716E', textTransform: 'uppercase', letterSpacing: '.05em', marginBottom: '8px' }}>
-              Tapez <strong style={{ color: '#b91c1c', fontFamily: 'monospace', letterSpacing: '.05em' }}>SUPPRIMER</strong> pour confirmer
+            <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--k-ink-2)', textTransform: 'uppercase', letterSpacing: '.05em', marginBottom: '8px' }}>
+              Tapez <strong style={{ color: 'var(--k-danger-text)', fontFamily: 'monospace', letterSpacing: '.05em' }}>SUPPRIMER</strong> pour confirmer
             </label>
             <input
               ref={deleteInputRef}
@@ -320,12 +306,12 @@ export default function SettingsForm({ giteId, notificationEmail, notifNewReserv
                 fontFamily: 'monospace', fontSize: '15px', fontWeight: 600,
                 padding: '11px 13px', borderRadius: '10px', outline: 'none',
                 border: `1.5px solid ${deleteInput === 'SUPPRIMER' ? '#b91c1c' : '#E8E6E1'}`,
-                color: '#b91c1c', background: '#ffffff',
+                color: 'var(--k-danger-text)', background: 'var(--k-surface)',
                 transition: 'border-color .2s',
               }}
             />
             {deleteError && (
-              <p style={{ fontSize: '12px', color: '#b91c1c', marginTop: '6px' }}>{deleteError}</p>
+              <p style={{ fontSize: '12px', color: 'var(--k-danger-text)', marginTop: '6px' }}>{deleteError}</p>
             )}
           </div>
 
@@ -336,7 +322,7 @@ export default function SettingsForm({ giteId, notificationEmail, notifNewReserv
               style={{
                 flex: 1, fontFamily: 'inherit', fontSize: '14px', fontWeight: 600,
                 padding: '11px', borderRadius: '10px', cursor: 'pointer',
-                border: '1.5px solid #E8E6E1', background: '#ffffff', color: '#2C2C2A',
+                border: '1.5px solid var(--k-line)', background: 'var(--k-surface)', color: 'var(--k-ink)',
                 transition: 'border-color .2s',
               }}
             >

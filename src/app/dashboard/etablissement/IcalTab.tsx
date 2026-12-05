@@ -43,51 +43,51 @@ const STATUS_DOT: Record<string, { bg: string; text: string }> = {
 
 const s = {
   card: {
-    background: '#fff', border: '1px solid #E8E6E1', borderRadius: '14px',
+    background: 'var(--k-surface)', border: '1px solid var(--k-line)', borderRadius: '14px',
     padding: '24px', marginBottom: '20px',
   } as React.CSSProperties,
   title: {
     display: 'flex', alignItems: 'center', gap: '8px',
     fontSize: '11px', fontWeight: 700, letterSpacing: '0.08em',
-    textTransform: 'uppercase' as const, color: '#7F77DD', marginBottom: '16px',
+    textTransform: 'uppercase' as const, color: 'var(--k-brand-text)', marginBottom: '16px',
   },
-  desc: { fontSize: '13px', color: '#71716E', lineHeight: 1.6, margin: '0 0 20px' },
-  label: { display: 'block', fontSize: '12px', fontWeight: 600, color: '#2C2C2A', marginBottom: '6px' },
+  desc: { fontSize: '13px', color: 'var(--k-ink-2)', lineHeight: 1.6, margin: '0 0 20px' },
+  label: { display: 'block', fontSize: '12px', fontWeight: 600, color: 'var(--k-ink)', marginBottom: '6px' },
   input: {
     width: '100%', height: '40px', border: '1px solid #D9D7D0',
     borderRadius: '10px', padding: '0 12px', fontSize: '13px',
-    color: '#2C2C2A', background: '#fff', outline: 'none', boxSizing: 'border-box' as const,
+    color: 'var(--k-ink)', background: 'var(--k-surface)', outline: 'none', boxSizing: 'border-box' as const,
     fontFamily: 'inherit',
   } as React.CSSProperties,
   select: {
     width: '100%', height: '40px', border: '1px solid #D9D7D0',
     borderRadius: '10px', padding: '0 12px', fontSize: '13px',
-    color: '#2C2C2A', background: '#fff', outline: 'none', boxSizing: 'border-box' as const,
+    color: 'var(--k-ink)', background: 'var(--k-surface)', outline: 'none', boxSizing: 'border-box' as const,
     fontFamily: 'inherit', cursor: 'pointer',
   } as React.CSSProperties,
   btnViolet: {
     height: '38px', padding: '0 18px', borderRadius: '10px',
-    background: '#7F77DD', color: '#fff', border: 'none',
+    background: 'var(--k-brand)', color: '#fff', border: 'none',
     fontSize: '13px', fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit',
   } as React.CSSProperties,
   btnOutline: {
     height: '38px', padding: '0 18px', borderRadius: '10px',
-    background: '#fff', color: '#2C2C2A', border: '1px solid #D9D7D0',
+    background: 'var(--k-surface)', color: 'var(--k-ink)', border: '1px solid #D9D7D0',
     fontSize: '13px', fontWeight: 500, cursor: 'pointer', fontFamily: 'inherit',
   } as React.CSSProperties,
-  hint: { fontSize: '11px', color: '#71716E', marginTop: '4px' },
+  hint: { fontSize: '11px', color: 'var(--k-ink-2)', marginTop: '4px' },
   feedRow: {
     display: 'flex', alignItems: 'center', gap: '12px',
-    background: '#F7F4F0', borderRadius: '10px', padding: '12px 14px',
-    border: '1px solid #E8E6E1', marginBottom: '10px',
+    background: 'var(--k-surface-2)', borderRadius: '10px', padding: '12px 14px',
+    border: '1px solid var(--k-line)', marginBottom: '10px',
   } as React.CSSProperties,
   emptyBox: {
-    background: '#F7F4F0', borderRadius: '10px', padding: '28px 24px',
+    background: 'var(--k-surface-2)', borderRadius: '10px', padding: '28px 24px',
     textAlign: 'center' as const, marginBottom: '16px',
   },
   formBox: {
-    background: '#F7F4F0', borderRadius: '12px', padding: '20px',
-    border: '1px solid #E8E6E1', marginTop: '4px',
+    background: 'var(--k-surface-2)', borderRadius: '12px', padding: '20px',
+    border: '1px solid var(--k-line)', marginTop: '4px',
   },
 };
 
@@ -185,10 +185,10 @@ export default function IcalTab({ giteId, guesthouseId, rooms = [] }: { giteId?:
 
         {/* Liste */}
         {loading ? (
-          <p style={{ fontSize: '13px', color: '#71716E' }}>Chargement…</p>
+          <p style={{ fontSize: '13px', color: 'var(--k-ink-2)' }}>Chargement…</p>
         ) : feeds.length === 0 && !showForm ? (
           <div style={s.emptyBox}>
-            <p style={{ fontSize: '13px', color: '#71716E', margin: '0 0 14px' }}>Aucun calendrier connecté.</p>
+            <p style={{ fontSize: '13px', color: 'var(--k-ink-2)', margin: '0 0 14px' }}>Aucun calendrier connecté.</p>
             <button type="button" style={s.btnOutline} onClick={() => setShowForm(true)}>
               + Ajouter un calendrier
             </button>
@@ -196,7 +196,7 @@ export default function IcalTab({ giteId, guesthouseId, rooms = [] }: { giteId?:
         ) : (
           <>
             {/* En-tête tableau */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 140px 80px', gap: '8px', padding: '6px 14px', fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#A3A3A0', marginBottom: '4px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 140px 80px', gap: '8px', padding: '6px 14px', fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--k-ink-3)', marginBottom: '4px' }}>
               <span>Plateforme {mode === "guesthouse" ? "· Chambre" : ""}</span>
               <span>Dernière synchro</span>
               <span />
@@ -214,11 +214,11 @@ export default function IcalTab({ giteId, guesthouseId, rooms = [] }: { giteId?:
                       <CalendarDays size={13} strokeWidth={1.4} color="#fff" />
                     </div>
                     <div style={{ minWidth: 0 }}>
-                      <div style={{ fontSize: '13px', fontWeight: 600, color: '#2C2C2A', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                      <div style={{ fontSize: '13px', fontWeight: 600, color: 'var(--k-ink)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                         {feed.platform === 'autre' ? feed.label : platformLabel(feed.platform)}
                       </div>
                       {mode === "guesthouse" && feed.roomId && (
-                        <div style={{ fontSize: '11px', color: '#5B52B5', marginTop: '1px', fontWeight: 500 }}>{roomNameFor(feed.roomId)}</div>
+                        <div style={{ fontSize: '11px', color: 'var(--k-brand-text)', marginTop: '1px', fontWeight: 500 }}>{roomNameFor(feed.roomId)}</div>
                       )}
                     </div>
                   </div>
@@ -233,14 +233,14 @@ export default function IcalTab({ giteId, guesthouseId, rooms = [] }: { giteId?:
 
                   {/* Sync */}
                   <button type="button" onClick={() => handleSync(feed.id)} disabled={syncing === feed.id}
-                    style={{ background: '#fff', border: '1px solid #D9D7D0', borderRadius: '8px', padding: '6px 12px', cursor: 'pointer', fontSize: '12px', color: '#71716E', display: 'flex', alignItems: 'center', gap: '5px', fontFamily: 'inherit', justifyContent: 'center' }}>
+                    style={{ background: 'var(--k-surface)', border: '1px solid #D9D7D0', borderRadius: '8px', padding: '6px 12px', cursor: 'pointer', fontSize: '12px', color: 'var(--k-ink-2)', display: 'flex', alignItems: 'center', gap: '5px', fontFamily: 'inherit', justifyContent: 'center' }}>
                     <RefreshCw size={12} strokeWidth={1.4} style={{ animation: syncing === feed.id ? 'ical-spin 1s linear infinite' : 'none' }} />
                     {syncing === feed.id ? 'Sync…' : 'Synchroniser'}
                   </button>
 
                   {/* Supprimer */}
                   <button type="button" onClick={() => handleDelete(feed.id)} disabled={deleting === feed.id}
-                    style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#C0392B', padding: '4px', display: 'flex', alignItems: 'center', gap: '4px', fontSize: '11.5px', fontFamily: 'inherit', justifyContent: 'center' }}>
+                    style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--k-danger-text)', padding: '4px', display: 'flex', alignItems: 'center', gap: '4px', fontSize: '11.5px', fontFamily: 'inherit', justifyContent: 'center' }}>
                     <Trash2 size={13} strokeWidth={1.4} />
                     Supprimer
                   </button>
@@ -259,7 +259,7 @@ export default function IcalTab({ giteId, guesthouseId, rooms = [] }: { giteId?:
         {/* Formulaire d'ajout — div, pas form (évite le form imbriqué) */}
         {showForm && (
           <div style={s.formBox}>
-            <p style={{ fontSize: '13px', fontWeight: 700, color: '#2C2C2A', margin: '0 0 16px' }}>Nouveau calendrier iCal</p>
+            <p style={{ fontSize: '13px', fontWeight: 700, color: 'var(--k-ink)', margin: '0 0 16px' }}>Nouveau calendrier iCal</p>
 
             {mode === "guesthouse" && (
               <div style={{ marginBottom: '14px' }}>
@@ -294,7 +294,7 @@ export default function IcalTab({ giteId, guesthouseId, rooms = [] }: { giteId?:
               {selectedPlat && <p style={s.hint}>💡 {selectedPlat.hint}</p>}
             </div>
 
-            {addError && <p style={{ fontSize: '12px', color: '#C0392B', margin: '8px 0 0' }}>{addError}</p>}
+            {addError && <p style={{ fontSize: '12px', color: 'var(--k-danger-text)', margin: '8px 0 0' }}>{addError}</p>}
 
             <div style={{ display: 'flex', gap: '8px', marginTop: '16px' }}>
               <button type="button" style={{ ...s.btnViolet, opacity: adding ? 0.7 : 1 }}

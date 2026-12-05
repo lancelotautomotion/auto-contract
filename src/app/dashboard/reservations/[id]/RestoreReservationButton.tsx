@@ -23,7 +23,7 @@ export default function RestoreReservationButton({ reservationId }: { reservatio
 
   return (
     <>
-      {error && <p style={{ fontSize: 12, color: '#b91c1c', margin: '4px 0 0' }}>{error}</p>}
+      {error && <p style={{ fontSize: 12, color: 'var(--k-danger-text)', margin: '4px 0 0' }}>{error}</p>}
       <button className="btn btn-outline-green" onClick={handleRestore} disabled={loading}>
         <RefreshCw size={14} strokeWidth={1.4} />
         {loading ? "Restauration..." : "Repasser en attente"}

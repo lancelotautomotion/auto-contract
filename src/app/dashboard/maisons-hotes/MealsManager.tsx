@@ -174,7 +174,7 @@ export default function MealsManager({
       {meals.length === 0 ? (
         <div style={{
           marginTop: "16px", padding: "32px 16px",
-          background: "#F8F6F1", borderRadius: "12px",
+          background: "var(--k-surface-2)", borderRadius: "12px",
           textAlign: "center", fontSize: "13px", color: "var(--ink-lighter)",
         }}>
           Aucune formule pour le moment. Cliquez sur <strong>Nouvelle formule</strong> pour démarrer.
@@ -188,12 +188,12 @@ export default function MealsManager({
               <section key={s.value}>
                 <div style={{
                   display: "flex", alignItems: "center", gap: "8px",
-                  fontSize: "11px", fontWeight: 700, color: "#5B52B5",
+                  fontSize: "11px", fontWeight: 700, color: "var(--k-brand-text)",
                   textTransform: "uppercase", letterSpacing: "0.08em",
                   marginBottom: "10px",
                 }}>
-                  <span style={{ color: "#5B52B5" }}>{s.icon}</span>
-                  {s.label} <span style={{ color: "#A3A3A0", fontWeight: 600 }}>· {items.length}</span>
+                  <span style={{ color: "var(--k-brand-text)" }}>{s.icon}</span>
+                  {s.label} <span style={{ color: "var(--k-ink-3)", fontWeight: 600 }}>· {items.length}</span>
                 </div>
 
                 <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
@@ -201,7 +201,7 @@ export default function MealsManager({
                     <div
                       key={meal.id}
                       style={{
-                        border: "1px solid #EFEDE8",
+                        border: "1px solid var(--k-line-soft)",
                         borderRadius: "12px",
                         padding: "14px 16px",
                         background: meal.active ? "#FFFFFF" : "#FAF9F6",
@@ -214,7 +214,7 @@ export default function MealsManager({
                           <span style={{ fontSize: "14px", fontWeight: 700, color: "var(--ink)" }}>{meal.name}</span>
                           {(meal.tags ?? []).map((t) => <MealTagBadge key={t} tag={t} />)}
                           {!meal.active && (
-                            <span style={{ fontSize: "10.5px", fontWeight: 700, color: "#71716E", background: "#EFEDE8", padding: "2px 8px", borderRadius: "20px" }}>
+                            <span style={{ fontSize: "10.5px", fontWeight: 700, color: "var(--k-ink-2)", background: "var(--k-surface-2)", padding: "2px 8px", borderRadius: "20px" }}>
                               Inactif
                             </span>
                           )}
@@ -225,7 +225,7 @@ export default function MealsManager({
                           </p>
                         )}
                       </div>
-                      <div style={{ fontSize: "14px", fontWeight: 700, color: "#689D71", flexShrink: 0, alignSelf: "center" }}>
+                      <div style={{ fontSize: "14px", fontWeight: 700, color: "var(--k-success-text)", flexShrink: 0, alignSelf: "center" }}>
                         {meal.price.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €
                       </div>
                       <div style={{ display: "flex", gap: "6px", flexShrink: 0, alignSelf: "center" }}>
@@ -253,7 +253,7 @@ export default function MealsManager({
         </div>
       )}
 
-      {error && <p style={{ fontSize: "12px", color: "#b91c1c", marginTop: "10px" }}>{error}</p>}
+      {error && <p style={{ fontSize: "12px", color: "var(--k-danger-text)", marginTop: "10px" }}>{error}</p>}
 
       <MealFormModal
         open={modalOpen}

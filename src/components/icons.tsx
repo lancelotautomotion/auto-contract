@@ -8,18 +8,6 @@ interface IconProps {
   className?: string;
 }
 
-const ico = (paths: React.ReactNode, vb = "0 0 20 20") =>
-  ({ size = 20, color, strokeWidth = 1.4, style, className }: IconProps) => (
-    <svg
-      width={size} height={size} viewBox={vb} fill="none"
-      style={{ color, flexShrink: 0, ...style }}
-      className={className}
-      aria-hidden="true"
-    >
-      {typeof paths === "function" ? (paths as (sw: number) => React.ReactNode)(strokeWidth) : paths}
-    </svg>
-  );
-
 export const IcoFileText = ({ size = 20, color, strokeWidth = 1.4, style }: IconProps) => (
   <svg width={size} height={size} viewBox="0 0 20 20" fill="none" style={{ color, flexShrink: 0, ...style }} aria-hidden>
     <path d="M5 2.5h7l3.5 3.5V17a.5.5 0 01-.5.5H5a.5.5 0 01-.5-.5V3a.5.5 0 01.5-.5z" stroke="currentColor" strokeWidth={strokeWidth} strokeLinejoin="round"/>

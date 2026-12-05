@@ -304,7 +304,7 @@ export default function ContractActions({
                   <span className="cc-btn-label">{loading === 'generate' ? 'Téléchargement...' : 'Télécharger le contrat signé'}</span>
                   <span className="cc-btn-desc">PDF officiel avec la preuve de signature électronique</span>
                 </div>
-                <ChevronRight size={16} strokeWidth={1.4} style={{ flexShrink: 0, color: '#4A7353', opacity: 0.5 }} />
+                <ChevronRight size={16} strokeWidth={1.4} style={{ flexShrink: 0, color: 'var(--k-success-text)', opacity: 0.5 }} />
               </button>
             </>
           ) : (
@@ -322,7 +322,7 @@ export default function ContractActions({
                   <span className="cc-btn-label">{loading === 'generate' ? 'Génération...' : 'Télécharger l\'aperçu du contrat avant envoi'}</span>
                   <span className="cc-btn-desc">Vérifiez le rendu du contrat avant de l&apos;envoyer au locataire</span>
                 </div>
-                <ChevronRight size={16} strokeWidth={1.4} style={{ flexShrink: 0, color: '#4A7353', opacity: 0.5 }} />
+                <ChevronRight size={16} strokeWidth={1.4} style={{ flexShrink: 0, color: 'var(--k-success-text)', opacity: 0.5 }} />
               </button>
               {/* Second: send for signature */}
               <button
@@ -342,7 +342,7 @@ export default function ContractActions({
                     {mailStatus === 'SENT' ? 'Un lien a déjà été envoyé — vous pouvez le renvoyer' : 'Le locataire reçoit un email avec le lien pour signer en ligne'}
                   </span>
                 </div>
-                <ChevronRight size={16} strokeWidth={1.4} style={{ flexShrink: 0, color: '#5B52B5', opacity: 0.5 }} />
+                <ChevronRight size={16} strokeWidth={1.4} style={{ flexShrink: 0, color: 'var(--k-brand-text)', opacity: 0.5 }} />
               </button>
             </>
           )}

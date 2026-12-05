@@ -120,7 +120,7 @@ export default function BookingForm({ giteSlug, giteName, giteCity, giteLogoUrl,
             <div className="bss-num">3</div>
             <div className="bss-body">
               <strong>Séjour confirmé</strong>
-              <span>Après signature et réception de l'acompte, vos dates sont bloquées.</span>
+              <span>Après signature et réception de l&apos;acompte, vos dates sont bloquées.</span>
             </div>
           </div>
         </div>
@@ -154,6 +154,64 @@ export default function BookingForm({ giteSlug, giteName, giteCity, giteLogoUrl,
 
         {/* ── COLONNE FORMULAIRE ── */}
         <div className="book-form-col">
+
+          {/* Dates */}
+          <div className="book-fs">
+            <div className="book-fs-title">
+              <CalendarDays size={14} strokeWidth={1.4} />
+              Dates souhaitées
+            </div>
+            <div className="book-fs-divider"/>
+            <div className="book-card">
+              <div className="book-row">
+                <div className="book-group">
+                  <label className="book-label">Arrivée <span className="req">*</span></label>
+                  <input
+                    className="book-date" type="date" required
+                    min={today} value={form.checkIn}
+                    onChange={e => {
+                      set('checkIn', e.target.value);
+                      if (form.checkOut && e.target.value >= form.checkOut) set('checkOut', '');
+                    }}
+                  />
+                </div>
+                <div className="book-group">
+                  <label className="book-label">Départ <span className="req">*</span></label>
+                  <input
+                    className="book-date" type="date" required
+                    min={form.checkIn ? new Date(new Date(form.checkIn).getTime() + 86400000).toISOString().slice(0, 10) : today} value={form.checkOut}
+                    onChange={e => set('checkOut', e.target.value)}
+                  />
+                </div>
+              </div>
+              {nights > 0 && (
+                <div className="book-nights-badge">
+                  <Moon size={12} strokeWidth={1.4} color="#7F77DD" />
+                  {nights} nuit{nights > 1 ? 's' : ''}
+                </div>
+              )}
+              {icalConflicts.length > 0 && (
+                <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', background: '#FFF8E6', border: '1px solid #F5C842', borderRadius: '10px', padding: '12px 14px', marginTop: '10px' }}>
+                  <AlertTriangle size={16} strokeWidth={1.4} style={{ flexShrink: 0, color: '#B7791F', marginTop: '1px' }} />
+                  <div>
+                    <div style={{ fontSize: '12px', fontWeight: 700, color: '#7B4F0A', marginBottom: '2px' }}>Ces dates sont peut-être déjà prises</div>
+                    <div style={{ fontSize: '11.5px', color: '#92610E', lineHeight: 1.5 }}>
+                      Le gérant a des réservations sur cette période via une autre plateforme. Vous pouvez tout de même envoyer votre demande — il vous confirmera la disponibilité.
+                    </div>
+                  </div>
+                </div>
+              )}
+              <div className="book-group" style={{ marginTop: '14px' }}>
+                <label className="book-label">Nombre de personnes <span className="req">*</span></label>
+                <input
+                  className="book-input" type="number" min="1" max="50" required
+                  placeholder="2"
+                  value={form.guestCount}
+                  onChange={e => set('guestCount', e.target.value)}
+                />
+              </div>
+            </div>
+          </div>
 
           {/* Informations personnelles */}
           <div className="book-fs">
@@ -196,64 +254,6 @@ export default function BookingForm({ giteSlug, giteName, giteCity, giteLogoUrl,
                   <label className="book-label">Code postal <span className="req">*</span></label>
                   <input className="book-input" type="text" placeholder="75001" required value={form.zipCode} onChange={e => set('zipCode', e.target.value)}/>
                 </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Dates */}
-          <div className="book-fs">
-            <div className="book-fs-title">
-              <CalendarDays size={14} strokeWidth={1.4} />
-              Dates souhaitées
-            </div>
-            <div className="book-fs-divider"/>
-            <div className="book-card">
-              <div className="book-row">
-                <div className="book-group">
-                  <label className="book-label">Arrivée <span className="req">*</span></label>
-                  <input
-                    className="book-date" type="date" required
-                    min={today} value={form.checkIn}
-                    onChange={e => {
-                      set('checkIn', e.target.value);
-                      if (form.checkOut && e.target.value >= form.checkOut) set('checkOut', '');
-                    }}
-                  />
-                </div>
-                <div className="book-group">
-                  <label className="book-label">Départ <span className="req">*</span></label>
-                  <input
-                    className="book-date" type="date" required
-                    min={form.checkIn ? new Date(new Date(form.checkIn).getTime() + 86400000).toISOString().slice(0, 10) : today} value={form.checkOut}
-                    onChange={e => set('checkOut', e.target.value)}
-                  />
-                </div>
-              </div>
-              {nights > 0 && (
-                <div className="book-nights-badge">
-                  <Moon size={12} strokeWidth={1.4} color="#7F77DD" />
-                  {nights} nuit{nights > 1 ? 's' : ''}
-                </div>
-              )}
-              {icalConflicts.length > 0 && (
-                <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', background: '#FEF3CD', border: '1px solid #F5C842', borderRadius: '10px', padding: '12px 14px', marginTop: '10px' }}>
-                  <AlertTriangle size={16} strokeWidth={1.4} style={{ flexShrink: 0, color: '#B7791F', marginTop: '1px' }} />
-                  <div>
-                    <div style={{ fontSize: '12px', fontWeight: 700, color: '#7B4F0A', marginBottom: '2px' }}>Ces dates sont peut-être déjà prises</div>
-                    <div style={{ fontSize: '11.5px', color: '#92610E', lineHeight: 1.5 }}>
-                      Le gérant a des réservations sur cette période via une autre plateforme. Vous pouvez tout de même envoyer votre demande — il vous confirmera la disponibilité.
-                    </div>
-                  </div>
-                </div>
-              )}
-              <div className="book-group" style={{ marginTop: '14px' }}>
-                <label className="book-label">Nombre de personnes <span className="req">*</span></label>
-                <input
-                  className="book-input" type="number" min="1" max="50" required
-                  placeholder="2"
-                  value={form.guestCount}
-                  onChange={e => set('guestCount', e.target.value)}
-                />
               </div>
             </div>
           </div>

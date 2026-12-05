@@ -28,7 +28,7 @@ export default function DeleteReservationButton({ reservationId, clientName, red
 
   return (
     <>
-      {error && <p style={{ fontSize: 12, color: '#b91c1c', margin: '4px 0 0' }}>{error}</p>}
+      {error && <p style={{ fontSize: 12, color: 'var(--k-danger-text)', margin: '4px 0 0' }}>{error}</p>}
       <button
         onClick={handleDelete}
         disabled={loading}

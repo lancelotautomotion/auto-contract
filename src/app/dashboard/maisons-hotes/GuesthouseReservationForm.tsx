@@ -177,7 +177,7 @@ export default function GuesthouseReservationForm({
               )}
             </div>
             {overCapacity && (
-              <p style={{ fontSize: "12.5px", color: "#B7791F", marginTop: "8px" }}>
+              <p style={{ fontSize: "12.5px", color: "var(--k-warning-text)", marginTop: "8px" }}>
                 Attention : {adults} adultes pour une capacité sélectionnée de {selectedCapacity} personnes.
               </p>
             )}
@@ -224,7 +224,7 @@ export default function GuesthouseReservationForm({
                 <textarea className="form-textarea" placeholder="Allergies, intolérances, régimes (végétarien, sans gluten...)..." value={form.dietaryNotes} onChange={(e) => set("dietaryNotes", e.target.value)} />
               </div>
               {form.dietaryNotes.trim() && (
-                <div style={{ display: "inline-flex", alignItems: "center", gap: "6px", marginTop: "8px", background: "#FDECEC", border: "1px solid #F5B5B5", color: "#B91C1C", fontSize: "12px", fontWeight: 700, borderRadius: "20px", padding: "4px 12px" }}>
+                <div style={{ display: "inline-flex", alignItems: "center", gap: "6px", marginTop: "8px", background: "var(--k-danger-tint)", border: "1px solid #F5B5B5", color: "var(--k-danger-text)", fontSize: "12px", fontWeight: 700, borderRadius: "20px", padding: "4px 12px" }}>
                   <AlertTriangle size={12} strokeWidth={1.4} />
                   Allergies / régime signalé
                 </div>
@@ -265,7 +265,7 @@ export default function GuesthouseReservationForm({
               <div className="sg-item"><div className="sg-label">Taxe de séjour</div><div className="sg-value">{fmtMoney(touristTax)}</div></div>
               <div className="sg-item"><div className="sg-label">Total</div><div className="sg-value green">{fmtMoney(total)}</div></div>
             </div>
-            {error && <p style={{ fontSize: "12px", color: "#b91c1c", margin: "0 0 10px" }}>{error}</p>}
+            {error && <p style={{ fontSize: "12px", color: "var(--k-danger-text)", margin: "0 0 10px" }}>{error}</p>}
             <button type="submit" disabled={loading} className="btn btn-green" style={{ width: "100%", padding: "12px 24px", borderRadius: "10px" }}>
               {loading ? "Enregistrement…" : "Enregistrer la réservation"}
             </button>

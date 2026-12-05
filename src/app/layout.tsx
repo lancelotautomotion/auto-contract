@@ -38,9 +38,10 @@ export default function RootLayout({
         <head>
           <link rel="icon" type="image/svg+xml" href="/KORDIA.svg" />
           <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-          <meta name="theme-color" content="#689D71" />
+          <meta name="theme-color" content="#F5F4F0" media="(prefers-color-scheme: light)" />
+          <meta name="theme-color" content="#121211" media="(prefers-color-scheme: dark)" />
           {/* eslint-disable-next-line @next/next/no-sync-scripts */}
-          <script dangerouslySetInnerHTML={{__html:`(function(){try{var t=localStorage.getItem('theme');if(t==='dark')document.documentElement.classList.add('dark');}catch(e){}})();`}} />
+          <script dangerouslySetInnerHTML={{__html:`(function(){try{var t=localStorage.getItem('theme');var d=t==='dark'||(t!=='light'&&window.matchMedia('(prefers-color-scheme: dark)').matches);if(d)document.documentElement.classList.add('dark');}catch(e){}})();`}} />
         </head>
         <body className="min-h-full">
           <ThemeProvider>

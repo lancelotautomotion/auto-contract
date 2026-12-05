@@ -1,8 +1,8 @@
-export interface IcalEvent {
+export type IcalEvent = {
   start: string; // "YYYY-MM-DD"
   end: string;   // "YYYY-MM-DD"
   summary?: string;
-}
+};
 
 function parseIcalDate(raw: string): string {
   // Handles: 20260501, 20260501T120000Z, 20260501T120000

@@ -26,7 +26,7 @@ export async function POST(req: NextRequest) {
       : undefined,
   };
 
-  let gite = await prisma.gite.update({ where: { id: ctx.giteId }, data: giteData });
+  const gite = await prisma.gite.update({ where: { id: ctx.giteId }, data: giteData });
 
   if (Array.isArray(body.options)) {
     await prisma.giteOption.deleteMany({ where: { giteId: ctx.giteId } });

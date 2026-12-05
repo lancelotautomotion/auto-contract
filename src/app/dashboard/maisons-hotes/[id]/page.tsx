@@ -273,15 +273,15 @@ export default async function GuesthouseDashboardPage({
                       <Link
                         key={r.id}
                         href={`/dashboard/maisons-hotes/${id}/reservations/${r.id}`}
-                        style={{ display: "flex", gap: "8px", padding: "8px 10px", border: "1px solid #EFEDE8", borderRadius: "10px", textDecoration: "none", color: "inherit", alignItems: "center" }}
+                        style={{ display: "flex", gap: "8px", padding: "8px 10px", border: "1px solid var(--k-line-soft)", borderRadius: "10px", textDecoration: "none", color: "inherit", alignItems: "center" }}
                       >
                         <div style={{ flex: 1, minWidth: 0 }}>
                           <div style={{ fontSize: "13px", fontWeight: 700, color: "var(--ink)" }}>{r.clientFirstName} {r.clientLastName}</div>
                           <div style={{ fontSize: "11px", color: "var(--ink-lighter)" }}>{fmt(r.checkIn)} → {fmt(r.checkOut)} · {r.reservationRooms.map((rr) => rr.room?.name ?? rr.roomName).join(", ") || "—"}</div>
                         </div>
                         <div style={{ display: "flex", gap: "4px" }}>
-                          {hasMeals && <span style={{ fontSize: "10px", fontWeight: 700, background: "#E6F0E8", color: "#3E7A48", padding: "2px 7px", borderRadius: "20px" }}>Repas</span>}
-                          {hasAllergies && <span style={{ fontSize: "10px", fontWeight: 700, background: "#FDECEC", color: "#B91C1C", padding: "2px 7px", borderRadius: "20px" }}>Allergies</span>}
+                          {hasMeals && <span style={{ fontSize: "10px", fontWeight: 700, background: "#E6F0E8", color: "var(--k-success-text)", padding: "2px 7px", borderRadius: "20px" }}>Repas</span>}
+                          {hasAllergies && <span style={{ fontSize: "10px", fontWeight: 700, background: "var(--k-danger-tint)", color: "var(--k-danger-text)", padding: "2px 7px", borderRadius: "20px" }}>Allergies</span>}
                         </div>
                       </Link>
                     );
@@ -304,9 +304,9 @@ export default async function GuesthouseDashboardPage({
           ) : (
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: "10px" }}>
               {kitchenRows.map((row) => (
-                <div key={row.service} style={{ padding: "12px 14px", background: "#F8F6F1", borderRadius: "10px" }}>
+                <div key={row.service} style={{ padding: "12px 14px", background: "var(--k-surface-2)", borderRadius: "10px" }}>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "4px" }}>
-                    <span style={{ fontSize: "11px", fontWeight: 700, color: "#5B52B5", textTransform: "uppercase", letterSpacing: "0.5px" }}>
+                    <span style={{ fontSize: "11px", fontWeight: 700, color: "var(--k-brand-text)", textTransform: "uppercase", letterSpacing: "0.5px" }}>
                       {SERVICE_LABEL[row.service] ?? row.service}
                     </span>
                     <span style={{ fontSize: "20px", fontWeight: 700, color: "var(--ink)" }}>{row.count}</span>

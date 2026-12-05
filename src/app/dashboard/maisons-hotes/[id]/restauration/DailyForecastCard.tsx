@@ -37,7 +37,7 @@ function MealProgressBar({ count, capacity }: { count: number; capacity: number 
   const barColor = full ? "#b91c1c" : nearFull ? "#C87D4A" : "#7F77DD";
   return (
     <div style={{ marginTop: "5px" }}>
-      <div style={{ height: "3px", background: "#EFEDE8", borderRadius: "10px", overflow: "hidden" }}>
+      <div style={{ height: "3px", background: "var(--k-surface-2)", borderRadius: "10px", overflow: "hidden" }}>
         <div style={{ height: "100%", width: `${pct}%`, background: barColor, borderRadius: "10px", transition: "width .3s" }} />
       </div>
     </div>
@@ -109,9 +109,9 @@ export default function DailyForecastCard({
                 return (
                   <div key={s} style={{
                     display: "flex", alignItems: "flex-start", gap: "10px",
-                    padding: "8px 10px", background: "#F8F6F1", borderRadius: "8px",
+                    padding: "8px 10px", background: "var(--k-surface-2)", borderRadius: "8px",
                   }}>
-                    <span style={{ color: "#5B52B5", flexShrink: 0, display: "inline-flex", marginTop: "1px" }}>{SERVICE_ICON[s]}</span>
+                    <span style={{ color: "var(--k-brand-text)", flexShrink: 0, display: "inline-flex", marginTop: "1px" }}>{SERVICE_ICON[s]}</span>
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ fontSize: "11px", fontWeight: 700, color: "var(--ink-lighter)", textTransform: "uppercase", letterSpacing: "0.06em" }}>
                         {SERVICE_LABEL[s] ?? s}
@@ -143,17 +143,17 @@ export default function DailyForecastCard({
 
           {day.alerts.length > 0 && (
             <div style={{
-              background: "#FDECEC", border: "1px solid #F5B5B5",
+              background: "var(--k-danger-tint)", border: "1px solid #F5B5B5",
               borderRadius: "8px", padding: "8px 10px",
               display: "flex", flexDirection: "column", gap: "6px",
             }}>
-              <div style={{ display: "flex", alignItems: "center", gap: "6px", color: "#B91C1C", fontSize: "10.5px", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.08em" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: "6px", color: "var(--k-danger-text)", fontSize: "10.5px", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.08em" }}>
                 <AlertTriangle size={13} strokeWidth={1.7} />
                 Alertes
               </div>
               {day.alerts.map((a, i) => (
                 <div key={i} style={{ fontSize: "12px", color: "#7A1F1F", lineHeight: 1.35 }}>
-                  <strong style={{ color: "#B91C1C" }}>{a.client}</strong>
+                  <strong style={{ color: "var(--k-danger-text)" }}>{a.client}</strong>
                   <span style={{ color: "#7A1F1F" }}> · {a.note}</span>
                 </div>
               ))}

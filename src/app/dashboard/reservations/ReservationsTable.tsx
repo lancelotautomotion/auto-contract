@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowUpDown, List, LayoutGrid, Eye, X } from "lucide-react";
+import { Eye, X } from "lucide-react";
 
 type Reservation = {
   id: string;
@@ -151,19 +151,6 @@ export default function ReservationsTable({ reservations, giteId, hrefBase }: Pr
             value={search}
             onChange={e => handleSearch(e.target.value)}
           />
-          <div className="t-spacer" />
-          <button className="t-sort">
-            <ArrowUpDown size={12} strokeWidth={1.4} />
-            Trier par date
-          </button>
-          <div className="t-view">
-            <button className="t-view-btn active" title="Liste">
-              <List size={14} strokeWidth={1.4} />
-            </button>
-            <button className="t-view-btn" title="Grille">
-              <LayoutGrid size={14} strokeWidth={1.4} />
-            </button>
-          </div>
         </div>
 
         <table className="r-table">
@@ -194,7 +181,7 @@ export default function ReservationsTable({ reservations, giteId, hrefBase }: Pr
                   : `${base}/${r.id}`;
                 return (
                   <tr key={r.id} onClick={() => router.push(detailHref)}>
-                    <td>
+                    <td className="c-client">
                       <div className="client-cell">
                         <div className="cl-av" style={{ background: av.bg, color: av.color }}>{initials}</div>
                         <div>
@@ -203,11 +190,11 @@ export default function ReservationsTable({ reservations, giteId, hrefBase }: Pr
                         </div>
                       </div>
                     </td>
-                    <td className="date">{fmt(r.checkIn)}</td>
-                    <td className="date">{fmt(r.checkOut)}</td>
-                    <td className="amount">{r.rent != null ? `${r.rent.toLocaleString('fr-FR')} €` : '—'}</td>
-                    <td><span className={`pill ${pill.cls}`}>{pill.label}</span></td>
-                    <td>
+                    <td className="date c-in"><span className="c-lbl">Arrivée </span>{fmt(r.checkIn)}</td>
+                    <td className="date c-out"><span className="c-lbl">Départ </span>{fmt(r.checkOut)}</td>
+                    <td className="amount c-amount">{r.rent != null ? `${r.rent.toLocaleString('fr-FR')} €` : '—'}</td>
+                    <td className="c-status"><span className={`pill ${pill.cls}`}>{pill.label}</span></td>
+                    <td className="c-actions">
                       <div className="row-actions" onClick={e => e.stopPropagation()}>
                         <Link href={detailHref} className="row-btn" title="Voir">
                           <Eye size={12} strokeWidth={1.4} />

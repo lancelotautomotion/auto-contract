@@ -35,13 +35,10 @@ export default function Sidebar({ pendingCount = 0, trialInfo, mobileOpen, onMob
       : pathname.startsWith(href);
 
   return (
-    <aside className={`sidebar${mobileOpen ? ' open' : ''}`}>
+    <aside className={`sidebar${mobileOpen ? ' open' : ''}`} aria-label="Menu">
+      <span className="sb-grabber" aria-hidden="true" />
       <div className="sb-logo">
-        <img
-          src="/logotype_KORDIA.svg"
-          alt="Kordia"
-          style={{ height: 36, width: 'auto', filter: 'brightness(0) invert(1)' }}
-        />
+        <img src="/logotype_KORDIA.svg" alt="Kordia" className="sb-logo-img" />
         <button className="sb-close-btn" onClick={onMobileClose} aria-label="Fermer le menu">
           <X size={16} strokeWidth={1.5} />
         </button>

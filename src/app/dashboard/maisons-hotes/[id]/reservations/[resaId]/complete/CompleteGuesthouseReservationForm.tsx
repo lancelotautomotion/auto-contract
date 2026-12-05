@@ -130,7 +130,7 @@ export default function CompleteGuesthouseReservationForm({
                 step="0.01"
                 value={fmtEuro(mealsAmount)}
                 readOnly
-                style={{ background: "#F4F3F0", color: "#71716E", cursor: "not-allowed" }}
+                style={{ background: "var(--k-surface-2)", color: "var(--k-ink-2)", cursor: "not-allowed" }}
               />
               <div className="form-hint">Somme automatique des repas sélectionnés.</div>
             </div>

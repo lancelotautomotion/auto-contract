@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { buildEmailHtml, divider, infoBox, muted, signOff } from "@/lib/emailTemplate";
+import { buildEmailHtml, divider, infoBox, muted, signOff, escapeHtml } from "@/lib/emailTemplate";
 import { resend, getFromEmail } from "@/lib/resend";
 import { requireAuth } from "@/lib/auth";
 import { resolveReservationProperty, managerReplyTo } from "@/lib/reservationProperty";
@@ -45,7 +45,7 @@ export async function POST(_req: NextRequest, { params }: { params: Promise<{ id
       }
       ${divider()}
       ${muted("Pour toute question, contactez directement votre hébergeur.")}
-      ${signOff(property.name)}
+      ${signOff(escapeHtml(property.name))}
     `;
 
     const attachments = await Promise.all(

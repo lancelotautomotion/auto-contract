@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
-import { CalendarDays } from "lucide-react";
-import Link from "next/link";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { CalendarDays, ChevronLeft, ChevronRight, X } from "lucide-react";
 
 interface Reservation {
   id: string;
@@ -31,11 +31,6 @@ export interface GiteCalendarData {
   icalBlocked: IcalBlock[];
 }
 
-const SIGNED_BG   = '#D1EDD4'; const SIGNED_TEXT   = '#2D6A31';
-const SENT_BG     = '#DAD7F0'; const SENT_TEXT     = '#5B52B5';
-const WAITING_BG  = '#FCE3B0'; const WAITING_TEXT  = '#8C6A00';
-const ICAL_BG     = '#E4E2DE'; const ICAL_TEXT     = '#71716E';
-
 const PLATFORM_COLORS: Record<string, string> = {
   airbnb: "#FF385C", abritel: "#1B6BCD", booking: "#003580",
   leboncoin: "#F56B2A", gites_de_france: "#5A8A3B", autre: "#7F77DD",
@@ -45,190 +40,155 @@ const PLATFORM_LABELS: Record<string, string> = {
   leboncoin: "Leboncoin", gites_de_france: "Gîtes de France", autre: "Autre",
 };
 
-function getContractColor(r: Reservation) {
-  if (r.contractStatus === 'SIGNED')    return { bg: SIGNED_BG,  text: SIGNED_TEXT };
-  if (r.contractStatus === 'GENERATED') return { bg: SENT_BG,    text: SENT_TEXT };
-  return                                       { bg: WAITING_BG, text: WAITING_TEXT };
+const MONTHS = ['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+const DAYS   = ['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'];
+
+type Status = { key: 'confirmed' | 'signed' | 'sent' | 'waiting'; label: string };
+
+function getStatus(r: Reservation): Status {
+  if (r.depositReceived) return { key: 'confirmed', label: 'Confirmé' };
+  if (r.contractStatus === 'SIGNED')    return { key: 'signed',  label: 'Signé' };
+  if (r.contractStatus === 'GENERATED') return { key: 'sent',    label: 'Envoyé' };
+  return { key: 'waiting', label: 'En attente' };
 }
 
-function getDaysInMonth(year: number, month: number) {
-  return new Date(year, month + 1, 0).getDate();
+// Day numbers are computed in UTC so DST changes never shift a bar by one day.
+function dayNumber(y: number, m: number, d: number) {
+  return Math.round(Date.UTC(y, m, d) / 86400000);
 }
-function getFirstDayOfWeek(year: number, month: number) {
-  const day = new Date(year, month, 1).getDay();
-  return day === 0 ? 6 : day - 1;
+function dayNumberOf(iso: string) {
+  if (iso.length === 10) {
+    const [y, m, d] = iso.split('-').map(Number);
+    return dayNumber(y, m - 1, d);
+  }
+  const dt = new Date(iso);
+  return dayNumber(dt.getFullYear(), dt.getMonth(), dt.getDate());
 }
-function nightsBetween(a: string, b: string) {
-  return Math.round((new Date(b).getTime() - new Date(a).getTime()) / 86400000);
+function dateOfDayNumber(n: number) {
+  const u = new Date(n * 86400000);
+  return new Date(u.getUTCFullYear(), u.getUTCMonth(), u.getUTCDate());
 }
 function fmtDate(iso: string) {
-  return new Date(iso).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' });
-}
-function fmtShort(iso: string) {
   const d = new Date(iso.length === 10 ? iso + 'T12:00:00' : iso);
-  return d.toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' });
+  return d.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
 }
-function toDateStr(year: number, month: number, day: number): string {
-  return `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-}
-
-const MONTHS = ['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
-const DAYS   = ['Lu','Ma','Me','Je','Ve','Sa','Di'];
-
-const CONFIRMED_BG = '#DCFCE7'; const CONFIRMED_TEXT = '#166534';
-
-function getStatusLabel(r: Reservation): { label: string; bg: string; color: string } {
-  if (r.depositReceived) return { label: 'Confirmé', bg: CONFIRMED_BG, color: CONFIRMED_TEXT };
-  if (r.contractStatus === 'SIGNED')    return { label: 'Signé',      bg: SIGNED_BG,  color: SIGNED_TEXT };
-  if (r.contractStatus === 'GENERATED') return { label: 'Envoyé',     bg: SENT_BG,    color: SENT_TEXT };
-  return { label: 'En attente', bg: WAITING_BG, color: WAITING_TEXT };
+function nightsOf(start: string, end: string) {
+  return dayNumberOf(end) - dayNumberOf(start);
 }
 
-type UnifiedEntry = { gite: GiteCalendarData; reservation?: Reservation; ical?: IcalBlock };
+type Stay = {
+  key: string;
+  start: number;
+  end: number;
+  label: string;
+  short: string;
+  kind: 'resa' | 'ical';
+  group: number;
+  status?: Status;
+  gite?: GiteCalendarData;
+  reservation?: Reservation;
+  ical?: IcalBlock;
+};
 
-type TooltipData =
-  | { kind: 'reservation'; reservation: Reservation; rect: DOMRect }
-  | { kind: 'ical'; block: IcalBlock; rect: DOMRect }
-  | { kind: 'unified'; entries: UnifiedEntry[]; rect: DOMRect; dateLabel: string };
+type Segment = Stay & { from: number; to: number; openLeft: boolean; openRight: boolean; lane: number };
 
-function tooltipPosition(rect: DOMRect, width: number) {
-  const gap = 8;
-  let left = rect.left + rect.width / 2 - width / 2;
-  left = Math.max(8, Math.min(left, window.innerWidth - width - 8));
-  return { left, top: rect.top - gap };
+function buildStays(
+  unified: boolean,
+  gites: GiteCalendarData[] | undefined,
+  reservations: Reservation[],
+  ical: IcalBlock[],
+): Stay[] {
+  const out: Stay[] = [];
+  const push = (rs: Reservation[], ic: IcalBlock[], group: number, gite?: GiteCalendarData) => {
+    for (const r of rs) {
+      out.push({
+        key: `r-${gite?.id ?? ''}-${r.id}`,
+        start: dayNumberOf(r.checkIn), end: dayNumberOf(r.checkOut),
+        label: `${r.clientFirstName} ${r.clientLastName}`,
+        short: `${r.clientFirstName ? r.clientFirstName[0] + '. ' : ''}${r.clientLastName}`,
+        kind: 'resa', group, status: getStatus(r), gite, reservation: r,
+      });
+    }
+    for (const b of ic) {
+      const name = PLATFORM_LABELS[b.platform] ?? b.label;
+      out.push({
+        key: `i-${gite?.id ?? ''}-${b.start}-${b.platform}`,
+        start: dayNumberOf(b.start), end: dayNumberOf(b.end),
+        label: name, short: name, kind: 'ical', group, gite, ical: b,
+      });
+    }
+  };
+  if (unified && gites) gites.forEach((g, i) => push(g.reservations, g.icalBlocked, i, g));
+  else push(reservations, ical, 0);
+  // In the all-properties view each property keeps the upper lanes in a stable order.
+  return out.filter(s => s.end >= s.start).sort((a, b) => a.group - b.group || a.start - b.start || b.end - a.end);
 }
 
-function ReservationTooltip({ reservation: r, rect }: { reservation: Reservation; rect: DOMRect }) {
-  const nights = nightsBetween(r.checkIn, r.checkOut);
-  const initials = `${r.clientFirstName[0]}${r.clientLastName[0]}`.toUpperCase();
-  const color = getContractColor(r);
-  const statusStyle = getStatusLabel(r);
-  const { left, top } = tooltipPosition(rect, 220);
-  return (
-    <div style={{
-      position: 'fixed', top, left, transform: 'translateY(-100%)',
-      width: '220px', background: '#fff', border: '1px solid #E8E6E1',
-      borderRadius: '12px', boxShadow: '0 8px 24px rgba(0,0,0,0.12)',
-      padding: '14px', zIndex: 9999, pointerEvents: 'none',
-      fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
-    }}>
-      <div style={{ position: 'absolute', bottom: '-6px', left: '50%', transform: 'translateX(-50%)', width: '10px', height: '10px', background: '#fff', border: '1px solid #E8E6E1', borderTop: 'none', borderLeft: 'none', rotate: '45deg' }} />
-      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '12px' }}>
-        <div style={{ width: '34px', height: '34px', borderRadius: '50%', background: color.bg, color: color.text, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '12px', fontWeight: 700, flexShrink: 0 }}>{initials}</div>
-        <div>
-          <div style={{ fontSize: '13px', fontWeight: 700, color: '#2C2C2A', lineHeight: 1.2 }}>{r.clientFirstName} {r.clientLastName}</div>
-          <div style={{ display: 'inline-flex', marginTop: '3px', background: statusStyle.bg, color: statusStyle.color, fontSize: '10px', fontWeight: 600, borderRadius: '20px', padding: '2px 8px' }}>{statusStyle.label}</div>
-        </div>
-      </div>
-      <div style={{ display: 'flex', gap: '6px', marginBottom: '8px' }}>
-        <div style={{ flex: 1, background: '#F7F4F0', borderRadius: '8px', padding: '7px 10px' }}>
-          <div style={{ fontSize: '9px', fontWeight: 700, color: '#A3A3A0', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: '2px' }}>Arrivée</div>
-          <div style={{ fontSize: '12px', fontWeight: 600, color: '#2C2C2A' }}>{fmtDate(r.checkIn)}</div>
-        </div>
-        <div style={{ flex: 1, background: '#F7F4F0', borderRadius: '8px', padding: '7px 10px' }}>
-          <div style={{ fontSize: '9px', fontWeight: 700, color: '#A3A3A0', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: '2px' }}>Départ</div>
-          <div style={{ fontSize: '12px', fontWeight: 600, color: '#2C2C2A' }}>{fmtDate(r.checkOut)}</div>
-        </div>
-      </div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <span style={{ fontSize: '11px', color: '#71716E' }}>{nights} nuit{nights > 1 ? 's' : ''}</span>
-        {r.rent != null && <span style={{ fontSize: '13px', fontWeight: 700, color: '#2C2C2A' }}>{r.rent.toLocaleString('fr-FR', { minimumFractionDigits: 2 })} €</span>}
-      </div>
-    </div>
-  );
+function layoutWeek(stays: Stay[], weekStart: number): { segments: Segment[]; lanes: number } {
+  const weekEnd = weekStart + 7;
+  const laneEnds: number[] = [];
+  const segments: Segment[] = [];
+  for (const s of stays) {
+    // A stay occupies the afternoon of check-in through the morning of check-out.
+    const a = s.start + 0.5;
+    const b = s.end + 0.5;
+    if (b <= weekStart || a >= weekEnd) continue;
+    const from = Math.max(a, weekStart) - weekStart;
+    const to = Math.min(b, weekEnd) - weekStart;
+    let lane = laneEnds.findIndex(e => e <= from + 0.001);
+    if (lane === -1) { lane = laneEnds.length; laneEnds.push(to); } else laneEnds[lane] = to;
+    segments.push({ ...s, from, to, openLeft: a < weekStart, openRight: b > weekEnd, lane });
+  }
+  return { segments, lanes: laneEnds.length };
 }
 
-function IcalTooltip({ block: b, rect }: { block: IcalBlock; rect: DOMRect }) {
-  const nights = nightsBetween(b.start, b.end);
-  const platformColor = PLATFORM_COLORS[b.platform] ?? '#7F77DD';
-  const platformName  = PLATFORM_LABELS[b.platform]  ?? b.label;
-  const { left, top } = tooltipPosition(rect, 200);
-  return (
-    <div style={{
-      position: 'fixed', top, left, transform: 'translateY(-100%)',
-      width: '200px', background: '#fff', border: '1px solid #E8E6E1',
-      borderRadius: '12px', boxShadow: '0 8px 24px rgba(0,0,0,0.12)',
-      padding: '14px', zIndex: 9999, pointerEvents: 'none',
-      fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
-    }}>
-      <div style={{ position: 'absolute', bottom: '-6px', left: '50%', transform: 'translateX(-50%)', width: '10px', height: '10px', background: '#fff', border: '1px solid #E8E6E1', borderTop: 'none', borderLeft: 'none', rotate: '45deg' }} />
-      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '10px' }}>
-        <div style={{ width: '28px', height: '28px', borderRadius: '7px', background: platformColor, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-          <CalendarDays size={12} strokeWidth={1.4} color="#fff" />
-        </div>
-        <div>
-          <div style={{ fontSize: '12px', fontWeight: 700, color: '#2C2C2A' }}>{platformName}</div>
-          <div style={{ fontSize: '10px', color: '#71716E' }}>Déjà réservé</div>
-        </div>
-      </div>
-      <div style={{ display: 'flex', gap: '6px', marginBottom: '8px' }}>
-        <div style={{ flex: 1, background: '#F7F4F0', borderRadius: '8px', padding: '6px 8px' }}>
-          <div style={{ fontSize: '9px', fontWeight: 700, color: '#A3A3A0', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: '2px' }}>Du</div>
-          <div style={{ fontSize: '11px', fontWeight: 600, color: '#2C2C2A' }}>{fmtDate(b.start)}</div>
-        </div>
-        <div style={{ flex: 1, background: '#F7F4F0', borderRadius: '8px', padding: '6px 8px' }}>
-          <div style={{ fontSize: '9px', fontWeight: 700, color: '#A3A3A0', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: '2px' }}>Au</div>
-          <div style={{ fontSize: '11px', fontWeight: 600, color: '#2C2C2A' }}>{fmtDate(b.end)}</div>
-        </div>
-      </div>
-      <div style={{ fontSize: '11px', color: '#71716E' }}>{nights} nuit{nights > 1 ? 's' : ''}</div>
-    </div>
-  );
-}
-
-function UnifiedTooltip({ entries, rect, dateLabel }: { entries: UnifiedEntry[]; rect: DOMRect; dateLabel: string }) {
-  const { left, top } = tooltipPosition(rect, 260);
-  return (
-    <div style={{
-      position: 'fixed', top, left, transform: 'translateY(-100%)',
-      width: '260px', background: '#fff', border: '1px solid #E8E6E1',
-      borderRadius: '12px', boxShadow: '0 8px 24px rgba(0,0,0,0.12)',
-      padding: '12px 14px', zIndex: 9999, pointerEvents: 'none',
-      fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
-    }}>
-      <div style={{ position: 'absolute', bottom: '-6px', left: '50%', transform: 'translateX(-50%)', width: '10px', height: '10px', background: '#fff', border: '1px solid #E8E6E1', borderTop: 'none', borderLeft: 'none', rotate: '45deg' }} />
-      <div style={{ fontSize: '10px', fontWeight: 700, color: '#A3A3A0', textTransform: 'uppercase', letterSpacing: '.07em', marginBottom: '10px' }}>{dateLabel}</div>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-        {entries.map((e, i) => (
-          <div key={e.gite.id} style={{ display: 'flex', gap: '10px', alignItems: 'flex-start', paddingTop: i > 0 ? '10px' : 0, borderTop: i > 0 ? '1px solid #F0EDE8' : 'none' }}>
-            <div style={{ width: '10px', height: '10px', borderRadius: '3px', background: e.gite.color, flexShrink: 0, marginTop: '3px' }} />
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ fontSize: '10px', fontWeight: 700, color: e.gite.color, marginBottom: '3px', textTransform: 'uppercase', letterSpacing: '.04em' }}>{e.gite.name}</div>
-              {e.reservation ? (
-                <>
-                  <div style={{ fontSize: '12px', fontWeight: 700, color: '#2C2C2A' }}>
-                    {e.reservation.clientFirstName} {e.reservation.clientLastName}
-                  </div>
-                  <div style={{ fontSize: '11px', color: '#71716E', marginTop: '2px' }}>
-                    {fmtShort(e.reservation.checkIn)} → {fmtShort(e.reservation.checkOut)}
-                    {' · '}{nightsBetween(e.reservation.checkIn, e.reservation.checkOut)} nuits
-                  </div>
-                </>
-              ) : e.ical ? (
-                <>
-                  <div style={{ fontSize: '12px', fontWeight: 600, color: '#71716E' }}>
-                    {PLATFORM_LABELS[e.ical.platform] ?? e.ical.label}
-                  </div>
-                  <div style={{ fontSize: '11px', color: '#A3A3A0', marginTop: '2px' }}>
-                    {fmtShort(e.ical.start)} → {fmtShort(e.ical.end)}
-                  </div>
-                </>
-              ) : null}
-            </div>
-            {e.reservation && (
-              <div style={{
-                flexShrink: 0,
-                background: getStatusLabel(e.reservation).bg,
-                color: getStatusLabel(e.reservation).color,
-                fontSize: '10px', fontWeight: 600, borderRadius: '20px', padding: '2px 7px',
-              }}>
-                {getStatusLabel(e.reservation).label}
-              </div>
-            )}
+function StayDetails({ stay }: { stay: Stay }) {
+  if (stay.kind === 'ical' && stay.ical) {
+    const b = stay.ical;
+    const n = nightsOf(b.start, b.end);
+    return (
+      <>
+        <div className="cal-d-head">
+          <span className="cal-d-icon" style={{ background: PLATFORM_COLORS[b.platform] ?? 'var(--k-brand)' }}>
+            <CalendarDays size={14} strokeWidth={1.6} color="#fff" />
+          </span>
+          <div className="cal-d-who">
+            <div className="cal-d-name">{stay.label}</div>
+            <div className="cal-d-sub">Réservé sur une autre plateforme{stay.gite ? ` · ${stay.gite.name}` : ''}</div>
           </div>
-        ))}
+        </div>
+        <div className="cal-d-dates">
+          <div><span>Du</span>{fmtDate(b.start)}</div>
+          <div><span>Au</span>{fmtDate(b.end)}</div>
+        </div>
+        <div className="cal-d-foot"><span>{n} nuit{n > 1 ? 's' : ''}</span></div>
+      </>
+    );
+  }
+  const r = stay.reservation!;
+  const n = nightsOf(r.checkIn, r.checkOut);
+  const initials = `${r.clientFirstName[0] ?? ''}${r.clientLastName[0] ?? ''}`.toUpperCase();
+  return (
+    <>
+      <div className="cal-d-head">
+        <span className={`cal-d-avatar st-${stay.status!.key}`}>{initials}</span>
+        <div className="cal-d-who">
+          <div className="cal-d-name">{stay.label}</div>
+          <div className="cal-d-sub">
+            <span className={`cal-d-pill st-${stay.status!.key}`}>{stay.status!.label}</span>
+            {stay.gite && <span className="cal-d-gite"><i style={{ background: stay.gite.color }} />{stay.gite.name}</span>}
+          </div>
+        </div>
       </div>
-    </div>
+      <div className="cal-d-dates">
+        <div><span>Arrivée</span>{fmtDate(r.checkIn)}</div>
+        <div><span>Départ</span>{fmtDate(r.checkOut)}</div>
+      </div>
+      <div className="cal-d-foot">
+        <span>{n} nuit{n > 1 ? 's' : ''}</span>
+        {r.rent != null && <strong>{r.rent.toLocaleString('fr-FR', { minimumFractionDigits: 2 })} €</strong>}
+      </div>
+    </>
   );
 }
 
@@ -251,13 +211,17 @@ export default function CalendarView({
   allLabel?: string;
   reservationHrefBase?: string;
 }) {
-  const today = new Date();
-  const [baseMonth, setBaseMonth] = useState({ year: today.getFullYear(), month: today.getMonth() });
-  const [tooltip, setTooltip] = useState<TooltipData | null>(null);
+  const router = useRouter();
+  const [now] = useState(() => new Date());
+  const todayN = dayNumber(now.getFullYear(), now.getMonth(), now.getDate());
+  const [baseMonth, setBaseMonth] = useState({ year: now.getFullYear(), month: now.getMonth() });
+  const [dir, setDir] = useState<1 | -1>(1);
+  const [hover, setHover] = useState<{ stay: Stay; rect: DOMRect } | null>(null);
+  const [sheet, setSheet] = useState<Stay | null>(null);
+  const touchX = useRef<number | null>(null);
 
-  const showMultiToggle = multiGites && multiGites.length > 1;
-  const [internalView, setInternalView] = useState<'all' | string>(showMultiToggle ? 'all' : (currentGiteId ?? 'all'));
-
+  const showMultiToggle = !!multiGites && multiGites.length > 1;
+  const [internalView, setInternalView] = useState<string>(showMultiToggle ? 'all' : (currentGiteId ?? 'all'));
   const activeView = controlledView !== undefined ? controlledView : internalView;
   const setActiveView = (v: string) => {
     if (onActiveViewChange) onActiveViewChange(v);
@@ -265,215 +229,204 @@ export default function CalendarView({
   };
 
   const isUnified = showMultiToggle && activeView === 'all';
-
-  // Data for current view
-  const activeGiteData = showMultiToggle && activeView !== 'all'
-    ? multiGites!.find(g => g.id === activeView)
-    : null;
-
+  const activeGiteData = showMultiToggle && activeView !== 'all' ? multiGites!.find(g => g.id === activeView) ?? null : null;
   const displayReservations = activeGiteData ? activeGiteData.reservations : reservations;
   const displayIcal = activeGiteData ? activeGiteData.icalBlocked : icalBlocked;
 
-  function getReservationForDay(year: number, month: number, day: number): Reservation | null {
-    const date = new Date(year, month, day); date.setHours(12, 0, 0, 0);
-    for (const r of displayReservations) {
-      const ci = new Date(r.checkIn);  ci.setHours(0, 0, 0, 0);
-      const co = new Date(r.checkOut); co.setHours(23, 59, 59, 999);
-      if (date >= ci && date <= co) return r;
-    }
-    return null;
-  }
+  const stays = useMemo(
+    () => buildStays(isUnified, multiGites, displayReservations, displayIcal),
+    [isUnified, multiGites, displayReservations, displayIcal],
+  );
 
-  function getIcalForDay(year: number, month: number, day: number): IcalBlock | null {
-    const ds = toDateStr(year, month, day);
-    for (const b of displayIcal) {
-      if (ds >= b.start && ds < b.end) return b;
-    }
-    return null;
-  }
+  const { year, month } = baseMonth;
+  const firstN = dayNumber(year, month, 1);
+  const lastN = dayNumber(year, month + 1, 0);
+  const lead = (new Date(year, month, 1).getDay() + 6) % 7;
+  const gridStart = firstN - lead;
+  const weekCount = Math.ceil((lastN - gridStart + 1) / 7);
+  const weeks = Array.from({ length: weekCount }, (_, w) => gridStart + w * 7);
+  const isCurrentMonth = year === now.getFullYear() && month === now.getMonth();
+  const hasIcal = stays.some(s => s.kind === 'ical');
 
-  function getUnifiedEntriesForDay(year: number, month: number, day: number): UnifiedEntry[] {
-    const date = new Date(year, month, day); date.setHours(12, 0, 0, 0);
-    const ds = toDateStr(year, month, day);
-    const entries: UnifiedEntry[] = [];
-    for (const g of multiGites!) {
-      let reservation: Reservation | undefined;
-      let ical: IcalBlock | undefined;
-      for (const r of g.reservations) {
-        const ci = new Date(r.checkIn);  ci.setHours(0, 0, 0, 0);
-        const co = new Date(r.checkOut); co.setHours(23, 59, 59, 999);
-        if (date >= ci && date <= co) { reservation = r; break; }
-      }
-      if (!reservation) {
-        for (const b of g.icalBlocked) {
-          if (ds >= b.start && ds < b.end) { ical = b; break; }
-        }
-      }
-      if (reservation || ical) entries.push({ gite: g, reservation, ical });
-    }
-    return entries;
-  }
+  const shift = (delta: 1 | -1) => {
+    setDir(delta);
+    setHover(null);
+    setBaseMonth(b => {
+      const m = b.month + delta;
+      return { year: b.year + Math.floor(m / 12), month: ((m % 12) + 12) % 12 };
+    });
+  };
+  const goToday = () => {
+    setDir(year * 12 + month > now.getFullYear() * 12 + now.getMonth() ? -1 : 1);
+    setBaseMonth({ year: now.getFullYear(), month: now.getMonth() });
+  };
 
-  const daysInMonth = getDaysInMonth(baseMonth.year, baseMonth.month);
-  const firstDay    = getFirstDayOfWeek(baseMonth.year, baseMonth.month);
+  useEffect(() => {
+    if (!sheet) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setSheet(null); };
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', onKey);
+    return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = prev; };
+  }, [sheet]);
+
+  const hrefFor = (s: Stay) => {
+    if (!s.reservation) return null;
+    if (reservationHrefBase) return `${reservationHrefBase}/${s.reservation.id}`;
+    const giteId = s.gite?.id ?? activeGiteData?.id ?? currentGiteId ?? '';
+    return `/dashboard/${giteId}/reservations/${s.reservation.id}`;
+  };
+
+  const finePointer = () => typeof window !== 'undefined' && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  const onStayClick = (s: Stay) => {
+    const href = hrefFor(s);
+    if (href && finePointer()) { router.push(href); return; }
+    setHover(null);
+    setSheet(s);
+  };
+
+  const sheetHref = sheet ? hrefFor(sheet) : null;
 
   return (
-    <div>
-      {/* Multi-gîte toggle */}
+    <div className="kcal">
       {showMultiToggle && (
-        <div style={{ display: 'flex', gap: '6px', marginBottom: '14px', flexWrap: 'wrap' }}>
-          <button
-            onClick={() => setActiveView('all')}
-            style={{
-              padding: '5px 12px', borderRadius: '20px', fontSize: '12px', fontWeight: 600,
-              border: activeView === 'all' ? '1.5px solid #2C2C2A' : '1.5px solid #E8E6E1',
-              background: activeView === 'all' ? '#2C2C2A' : '#fff',
-              color: activeView === 'all' ? '#fff' : '#71716E',
-              cursor: 'pointer', fontFamily: 'inherit', transition: 'all .15s',
-            }}
-          >
+        <div className="kcal-chips" role="tablist" aria-label="Hébergement affiché">
+          <button role="tab" aria-selected={activeView === 'all'} className={`kcal-chip${activeView === 'all' ? ' on' : ''}`} onClick={() => setActiveView('all')}>
             {allLabel}
           </button>
           {multiGites!.map(g => (
             <button
               key={g.id}
+              role="tab"
+              aria-selected={activeView === g.id}
+              className={`kcal-chip${activeView === g.id ? ' on' : ''}`}
               onClick={() => setActiveView(g.id)}
-              style={{
-                padding: '5px 12px', borderRadius: '20px', fontSize: '12px', fontWeight: 600,
-                border: activeView === g.id ? `1.5px solid ${g.color}` : '1.5px solid #E8E6E1',
-                background: activeView === g.id ? g.color : '#fff',
-                color: activeView === g.id ? '#fff' : '#71716E',
-                cursor: 'pointer', fontFamily: 'inherit', transition: 'all .15s',
-                display: 'flex', alignItems: 'center', gap: '6px',
-              }}
             >
-              <span style={{
-                width: '8px', height: '8px', borderRadius: '50%',
-                background: activeView === g.id ? '#fff' : g.color,
-                flexShrink: 0,
-              }} />
+              <i style={{ background: g.color }} />
               {g.name}
             </button>
           ))}
         </div>
       )}
 
-      {/* Month nav */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
-        <button
-          onClick={() => setBaseMonth(b => ({ year: b.month === 0 ? b.year - 1 : b.year, month: b.month === 0 ? 11 : b.month - 1 }))}
-          style={{ padding: '6px 14px', border: '1px solid #CEC8BF', backgroundColor: 'transparent', borderRadius: '8px', cursor: 'pointer', fontSize: '13px', color: '#1C1C1A' }}
-        >←</button>
-        <div style={{ fontSize: '13px', fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: '#1C1C1A' }}>
-          {MONTHS[baseMonth.month]} {baseMonth.year}
+      <div className="kcal-head">
+        <div className="kcal-title" aria-live="polite">
+          <strong>{MONTHS[month]}</strong> {year}
         </div>
-        <button
-          onClick={() => setBaseMonth(b => ({ year: b.month === 11 ? b.year + 1 : b.year, month: (b.month + 1) % 12 }))}
-          style={{ padding: '6px 14px', border: '1px solid #CEC8BF', backgroundColor: 'transparent', borderRadius: '8px', cursor: 'pointer', fontSize: '13px', color: '#1C1C1A' }}
-        >→</button>
-      </div>
-
-      {/* Grid */}
-      <div style={{ backgroundColor: '#F7F4F0', border: '1px solid #CEC8BF', borderRadius: '10px', padding: '12px' }}>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '3px' }}>
-          {DAYS.map(d => (
-            <div key={d} style={{ textAlign: 'center', fontSize: '9px', letterSpacing: '0.1em', color: '#7A7570', paddingBottom: '4px', textTransform: 'uppercase' }}>{d}</div>
-          ))}
-          {Array.from({ length: firstDay }).map((_, i) => <div key={`e-${i}`} />)}
-
-          {Array.from({ length: daysInMonth }).map((_, i) => {
-            const day = i + 1;
-            const isToday = baseMonth.year === today.getFullYear() && baseMonth.month === today.getMonth() && day === today.getDate();
-
-            if (isUnified) {
-              const entries = getUnifiedEntriesForDay(baseMonth.year, baseMonth.month, day);
-              const hasEntries = entries.length > 0;
-              const dateLabel = new Date(baseMonth.year, baseMonth.month, day).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
-              return (
-                <div
-                  key={day}
-                  onMouseEnter={hasEntries ? (e) => setTooltip({ kind: 'unified', entries, rect: (e.currentTarget as HTMLElement).getBoundingClientRect(), dateLabel }) : undefined}
-                  onMouseLeave={hasEntries ? () => setTooltip(null) : undefined}
-                  style={{
-                    borderRadius: '6px',
-                    background: '#fff',
-                    border: isToday ? '1.5px solid #2C2C2A' : '1.5px solid transparent',
-                    cursor: hasEntries ? 'pointer' : 'default',
-                    padding: '4px 4px 6px',
-                    minHeight: '46px',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'stretch',
-                    gap: '2px',
-                  }}
-                >
-                  <div style={{
-                    textAlign: 'center', fontSize: '11px',
-                    color: isToday ? '#1C1C1A' : '#7A7570',
-                    fontWeight: isToday ? 700 : 400,
-                    marginBottom: entries.length > 0 ? '3px' : 0,
-                  }}>{day}</div>
-                  {entries.map(entry => (
-                    <div
-                      key={entry.gite.id}
-                      style={{
-                        height: '9px',
-                        borderRadius: '4px',
-                        background: entry.reservation ? entry.gite.color : ICAL_BG,
-                        opacity: entry.ical ? 0.7 : 1,
-                        flexShrink: 0,
-                      }}
-                    />
-                  ))}
-                </div>
-              );
-            }
-
-            // Single-gîte mode (original behavior)
-            const reservation = getReservationForDay(baseMonth.year, baseMonth.month, day);
-            const icalBlock   = !reservation ? getIcalForDay(baseMonth.year, baseMonth.month, day) : null;
-            const color       = reservation ? getContractColor(reservation) : icalBlock ? { bg: ICAL_BG, text: ICAL_TEXT } : null;
-
-            const cell = (
-              <div
-                onMouseEnter={reservation
-                  ? (e) => setTooltip({ kind: 'reservation', reservation, rect: (e.currentTarget as HTMLElement).getBoundingClientRect() })
-                  : icalBlock
-                  ? (e) => setTooltip({ kind: 'ical', block: icalBlock, rect: (e.currentTarget as HTMLElement).getBoundingClientRect() })
-                  : undefined}
-                onMouseLeave={(reservation || icalBlock) ? () => setTooltip(null) : undefined}
-                style={{
-                  textAlign: 'center', fontSize: '12px', padding: '4px',
-                  borderRadius: '6px', minHeight: '46px',
-                  display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  backgroundColor: color?.bg ?? 'transparent',
-                  color: color?.text ?? (isToday ? '#1C1C1A' : '#7A7570'),
-                  fontWeight: isToday ? 700 : 400,
-                  cursor: reservation ? 'pointer' : 'default',
-                  border: isToday && !color ? '1.5px solid #1C1C1A' : '1.5px solid transparent',
-                  opacity: icalBlock ? 0.8 : 1,
-                }}
-              >{day}</div>
-            );
-
-            const giteId = activeGiteData?.id ?? currentGiteId ?? '';
-            const href = reservation
-              ? (reservationHrefBase ? `${reservationHrefBase}/${reservation.id}` : `/dashboard/${giteId}/reservations/${reservation.id}`)
-              : '';
-            return reservation ? (
-              <Link key={day} href={href} style={{ textDecoration: 'none' }}>
-                {cell}
-              </Link>
-            ) : (
-              <div key={day}>{cell}</div>
-            );
-          })}
+        <div className="kcal-nav">
+          {!isCurrentMonth && <button className="kcal-today" onClick={goToday}>Aujourd&apos;hui</button>}
+          <button className="kcal-arrow" onClick={() => shift(-1)} aria-label="Mois précédent"><ChevronLeft size={18} strokeWidth={2} /></button>
+          <button className="kcal-arrow" onClick={() => shift(1)} aria-label="Mois suivant"><ChevronRight size={18} strokeWidth={2} /></button>
         </div>
       </div>
 
-      {tooltip?.kind === 'reservation' && <ReservationTooltip reservation={tooltip.reservation} rect={tooltip.rect} />}
-      {tooltip?.kind === 'ical'         && <IcalTooltip block={tooltip.block} rect={tooltip.rect} />}
-      {tooltip?.kind === 'unified'      && <UnifiedTooltip entries={tooltip.entries} rect={tooltip.rect} dateLabel={tooltip.dateLabel} />}
+      <div className="kcal-dow" aria-hidden>
+        {DAYS.map((d, i) => <span key={d} className={i >= 5 ? 'we' : undefined}>{d}</span>)}
+      </div>
+
+      <div
+        key={`${year}-${month}-${activeView}`}
+        className={`kcal-grid ${dir === 1 ? 'from-right' : 'from-left'}`}
+        onTouchStart={e => { touchX.current = e.touches[0].clientX; }}
+        onTouchEnd={e => {
+          if (touchX.current == null) return;
+          const dx = e.changedTouches[0].clientX - touchX.current;
+          touchX.current = null;
+          if (Math.abs(dx) > 60) shift(dx < 0 ? 1 : -1);
+        }}
+      >
+        {weeks.map(ws => {
+          const { segments, lanes } = layoutWeek(stays, ws);
+          return (
+            <div key={ws} className="kcal-week" style={{ ['--lanes' as string]: Math.max(lanes, 1) }}>
+              {Array.from({ length: 7 }, (_, i) => {
+                const n = ws + i;
+                const d = dateOfDayNumber(n);
+                const out = n < firstN || n > lastN;
+                const cls = ['kcal-day', out && 'out', n === todayN && 'today', n < todayN && 'past', i >= 5 && 'we'].filter(Boolean).join(' ');
+                return (
+                  <div key={n} className={cls}>
+                    <span className="kcal-num">{d.getDate()}</span>
+                  </div>
+                );
+              })}
+              {segments.map(s => {
+                const width = s.to - s.from;
+                const style: React.CSSProperties & Record<string, string | number> = {
+                  left: `calc(${(s.from / 7) * 100}% + ${s.openLeft ? 0 : 1}px)`,
+                  width: `calc(${(width / 7) * 100}% - ${(s.openLeft ? 0 : 1) + (s.openRight ? 0 : 1)}px)`,
+                  ['--lane']: s.lane,
+                };
+                if (isUnified && s.gite && s.kind === 'resa') style['--c'] = s.gite.color;
+                const cls = [
+                  'kcal-bar',
+                  s.kind === 'ical' ? 'ical' : isUnified ? 'gite' : `st-${s.status!.key}`,
+                  s.openLeft && 'open-l',
+                  s.openRight && 'open-r',
+                ].filter(Boolean).join(' ');
+                const text = width >= 2.5 ? s.label : s.short;
+                return (
+                  <button
+                    key={s.key}
+                    className={cls}
+                    style={style}
+                    onClick={() => onStayClick(s)}
+                    onMouseEnter={e => { if (finePointer()) setHover({ stay: s, rect: e.currentTarget.getBoundingClientRect() }); }}
+                    onMouseLeave={() => setHover(null)}
+                    aria-label={`${s.label}${s.gite ? `, ${s.gite.name}` : ''}`}
+                  >
+                    {isUnified && s.gite && s.kind === 'resa' && <i className="kcal-bar-dot" />}
+                    {width >= 1 && <span>{text}</span>}
+                  </button>
+                );
+              })}
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="kcal-legend">
+        {isUnified ? (
+          multiGites!.map(g => <span key={g.id}><i style={{ background: g.color }} />{g.name}</span>)
+        ) : (
+          <>
+            <span><i className="st-confirmed" />Confirmé</span>
+            <span><i className="st-signed" />Signé</span>
+            <span><i className="st-sent" />Envoyé</span>
+            <span><i className="st-waiting" />En attente</span>
+          </>
+        )}
+        {hasIcal && <span><i className="ical" />Autres plateformes</span>}
+      </div>
+
+      {hover && (
+        <div
+          className={`kcal-pop${hover.rect.top < 240 ? ' below' : ''}`}
+          style={{
+            left: Math.max(8, Math.min(hover.rect.left + hover.rect.width / 2 - 130, window.innerWidth - 268)),
+            top: hover.rect.top < 240 ? hover.rect.bottom + 10 : hover.rect.top - 10,
+          }}
+          role="tooltip"
+        >
+          <StayDetails stay={hover.stay} />
+        </div>
+      )}
+
+      {sheet && (
+        <div className="kcal-sheet-wrap" onClick={() => setSheet(null)}>
+          <div className="kcal-sheet" role="dialog" aria-modal="true" aria-label={sheet.label} onClick={e => e.stopPropagation()}>
+            <div className="kcal-grabber" />
+            <button className="kcal-sheet-close" onClick={() => setSheet(null)} aria-label="Fermer"><X size={16} strokeWidth={2} /></button>
+            <StayDetails stay={sheet} />
+            {sheetHref && (
+              <button className="btn btn-violet kcal-sheet-cta" onClick={() => router.push(sheetHref)}>
+                Ouvrir la réservation
+              </button>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

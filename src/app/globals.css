@@ -1,6 +1,7 @@
 /* ═══ KORDIA GLOBAL BASE ═══
    Font loaded via next/font (Plus Jakarta Sans) in each layout.
-   This file only handles cascade reset, dark-mode tokens, and shared utilities.
+   Single source of design tokens (--k-*), light + dark.
+   Marketing pages keep their own palette in landing.css / pages.css.
 ══════════════════════════════════════════════════════════════════════════ */
 
 html {
@@ -12,41 +13,199 @@ html, body {
   padding: 0;
 }
 
-/* ── Light-mode tokens used by SettingsForm + dark-mode toggle ── */
 :root {
-  --bg:         #FFFFFF;
-  --bg-card:    #F3F2EE;
-  --bg-white:   #FFFFFF;
-  --text:       #2C2C2A;
-  --text-muted: #71716E;
-  --border:     #E8E6E1;
+  /* Surfaces */
+  --k-canvas:      #F5F4F0;
+  --k-surface:     #FFFFFF;
+  --k-surface-2:   #F3F2EE;
+  --k-surface-3:   #ECEAE5;
+  --k-glass:       rgba(255, 255, 255, .72);
+  --k-overlay:     rgba(20, 20, 18, .40);
+  --k-line:        #E8E6E1;
+  --k-line-soft:   #F0EEEA;
+
+  /* Text — all >= 4.5:1 on --k-surface and --k-canvas */
+  --k-ink:         #2C2C2A;
+  --k-ink-2:       #5E5E5B;
+  --k-ink-3:       #6E6D69;
+  --k-on-accent:   #FFFFFF;
+  --k-inverse:     #2C2C2A;
+  --k-on-inverse:  #FFFFFF;
+
+  /* Brand (violet) — --k-brand carries white text at 4.86:1 */
+  --k-brand:       #6B63D0;
+  --k-brand-hover: #5B52B5;
+  --k-brand-soft:  #7F77DD;
+  --k-brand-tint:  #EFEEF9;
+  --k-brand-text:  #5B52B5;
+
+  /* Accent (green) — --k-success carries white text at 4.72:1 */
+  --k-success:       #4A7F53;
+  --k-success-hover: #3F6E47;
+  --k-success-soft:  #689D71;
+  --k-success-tint:  #EEF5EF;
+  --k-success-text:  #3F7A4A;
+
+  --k-warning:       #FFBD2E;
+  --k-warning-tint:  #FFF8E6;
+  --k-warning-text:  #7A5C00;
+
+  --k-danger:        #C93C3B;
+  --k-danger-hover:  #B03332;
+  --k-danger-tint:   #FCEBEB;
+  --k-danger-text:   #B03332;
+
+  /* Reservation status (calendar, badges) */
+  --k-st-signed-bg:    #D1EDD4; --k-st-signed:    #2D6A31;
+  --k-st-sent-bg:      #DAD7F0; --k-st-sent:      #5B52B5;
+  --k-st-waiting-bg:   #FCE3B0; --k-st-waiting:   #7A5C00;
+  --k-st-confirmed-bg: #DCFCE7; --k-st-confirmed: #166534;
+  --k-st-ical-bg:      #E4E2DE; --k-st-ical:      #5E5E5B;
+
+  /* Shape & depth */
+  --k-radius-xs: 6px;
+  --k-radius-sm: 10px;
+  --k-radius-md: 14px;
+  --k-radius-lg: 20px;
+  --k-radius-full: 999px;
+  --k-shadow-1: 0 1px 2px rgba(20, 20, 18, .04), 0 1px 1px rgba(20, 20, 18, .03);
+  --k-shadow-2: 0 4px 16px rgba(20, 20, 18, .06), 0 1px 3px rgba(20, 20, 18, .04);
+  --k-shadow-3: 0 18px 48px rgba(20, 20, 18, .14), 0 4px 12px rgba(20, 20, 18, .06);
+  --k-focus: 0 0 0 3px rgba(107, 99, 208, .35);
+
+  /* Motion */
+  --k-ease: cubic-bezier(.22, 1, .36, 1);
+  --k-spring: cubic-bezier(.34, 1.4, .64, 1);
+  --k-dur-1: 150ms;
+  --k-dur-2: 250ms;
+  --k-dur-3: 350ms;
+
+  /* Layout */
+  --k-tabbar-h: 64px;
+  --k-safe-bottom: env(safe-area-inset-bottom, 0px);
+
+  color-scheme: light;
+
+  /* Legacy tokens still read by SettingsForm */
+  --bg:         var(--k-surface);
+  --bg-card:    var(--k-surface-2);
+  --bg-white:   var(--k-surface);
+  --text:       var(--k-ink);
+  --text-muted: var(--k-ink-2);
+  --border:     var(--k-line);
 }
 
-.dark {
-  --bg:         #1C1C1A;
-  --bg-card:    #242422;
-  --bg-white:   #1A1A18;
-  --text:       #EDECEA;
-  --text-muted: #8A8A87;
-  --border:     #3A3A37;
+/* Dark mode applies to the app only; marketing and tenant pages stay light. */
+html.dark body:has(.app),
+html.dark body:has(.k-themed) {
+  --k-canvas:      #121211;
+  --k-surface:     #1C1C1B;
+  --k-surface-2:   #252523;
+  --k-surface-3:   #2F2F2C;
+  --k-glass:       rgba(28, 28, 27, .72);
+  --k-overlay:     rgba(0, 0, 0, .60);
+  --k-line:        #34342F;
+  --k-line-soft:   #2A2A27;
+
+  --k-ink:         #F2F1EE;
+  --k-ink-2:       #BDBCB7;
+  --k-ink-3:       #95948F;
+  --k-inverse:     #2F2F2C;
+
+  --k-brand-tint:  rgba(127, 119, 221, .18);
+  --k-brand-text:  #B0A9F0;
+
+  --k-success-tint:  rgba(104, 157, 113, .18);
+  --k-success-text:  #8FC498;
+
+  --k-warning-tint:  rgba(255, 189, 46, .14);
+  --k-warning-text:  #F2C14E;
+
+  --k-danger-tint:   rgba(226, 75, 74, .16);
+  --k-danger-text:   #F07170;
+
+  --k-st-signed-bg:    rgba(104, 157, 113, .28); --k-st-signed:    #A6D6AD;
+  --k-st-sent-bg:      rgba(127, 119, 221, .30); --k-st-sent:      #C7C2F5;
+  --k-st-waiting-bg:   rgba(255, 189, 46, .22);  --k-st-waiting:   #F5CF73;
+  --k-st-confirmed-bg: rgba(34, 197, 94, .22);   --k-st-confirmed: #86EFAC;
+  --k-st-ical-bg:      rgba(255, 255, 255, .08); --k-st-ical:      #BDBCB7;
+
+  --k-shadow-1: 0 1px 2px rgba(0, 0, 0, .4);
+  --k-shadow-2: 0 4px 16px rgba(0, 0, 0, .35);
+  --k-shadow-3: 0 18px 48px rgba(0, 0, 0, .55);
+
+  color-scheme: dark;
 }
 
-/* ── Body base ──
-   font-family cascades from the Next.js Plus Jakarta Sans class on the layout div.
-   We declare the same stack here as a reliable fallback.
-── */
+/* ── App surfaces (dashboard + its portals) map the historical names onto --k-* ── */
+body:has(.app),
+body:has(.k-themed) {
+  --green: var(--k-success);
+  --green-light: var(--k-success-tint);
+  --green-dark: var(--k-success-text);
+  --violet: var(--k-brand);
+  --violet-light: var(--k-brand-tint);
+  --violet-dark: var(--k-brand-text);
+  --ink: var(--k-ink);
+  --ink-soft: var(--k-ink-2);
+  --ink-lighter: var(--k-ink-3);
+  --line: var(--k-line);
+  --line-light: var(--k-surface-2);
+  --dash-white: var(--k-surface);
+  --white: var(--k-surface);
+  --cream: var(--k-surface-2);
+  --amber: var(--k-warning);
+  --amber-light: var(--k-warning-tint);
+  --amber-dark: var(--k-warning-text);
+  --red: var(--k-danger);
+  --red-light: var(--k-danger-tint);
+  --bg: var(--k-canvas);
+  --bg-card: var(--k-surface-2);
+  --bg-white: var(--k-surface);
+  --text: var(--k-ink);
+  --text-muted: var(--k-ink-2);
+  --border: var(--k-line);
+  background: var(--k-canvas);
+  color: var(--k-ink);
+}
+
 body {
   font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   font-weight: 400;
   color: var(--text);
   background-color: var(--bg);
   -webkit-font-smoothing: antialiased;
-  transition: background-color 0.2s ease, color 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
 }
 
 /* Headings must never switch to a serif — they follow the body font */
 h1, h2, h3, h4, h5, h6 {
   font-family: inherit;
+}
+
+/* ── Accessibility baseline ── */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--k-brand);
+  outline-offset: 2px;
+  border-radius: inherit;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* iOS zooms on focus below 16px */
+@media (max-width: 640px) {
+  .app input:not([type="checkbox"]):not([type="radio"]),
+  .app select,
+  .app textarea {
+    font-size: 16px !important;
+  }
 }
 
 /* ── Reservation table rows ── */
@@ -67,5 +226,11 @@ h1, h2, h3, h4, h5, h6 {
   opacity: 0;
   transition: opacity 0.15s ease;
   font-size: 14px;
-  color: #A3A3A0;
+  color: var(--k-ink-3);
 }
+
+/* ── Shared motion ── */
+@keyframes k-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes k-pop { from { opacity: 0; transform: scale(.96) translateY(-4px); } to { opacity: 1; transform: none; } }
+@keyframes k-sheet { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes k-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }

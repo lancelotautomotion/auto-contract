@@ -1,11 +1,11 @@
 /* ─── BOOK PAGE — design system ─── */
 .book-page {
-  --green:#689D71;--green-light:#EEF5EF;--green-dark:#4A7353;
-  --violet:#7F77DD;--violet-light:#EFEEF9;--violet-dark:#5B52B5;
-  --ink:#2C2C2A;--ink-soft:#71716E;--ink-lighter:#A3A3A0;
+  --green:#4A7F53;--green-light:#EEF5EF;--green-dark:#3F6E47;
+  --violet:#6B63D0;--violet-light:#EFEEF9;--violet-dark:#5B52B5;
+  --ink:#2C2C2A;--ink-soft:#5E5E5B;--ink-lighter:#6E6D69;
   --line:#E8E6E1;--line-light:#F3F2EE;--cream:#FCFFF2;--white:#FFFFFF;
   --ff:'Plus Jakarta Sans',system-ui,sans-serif;
-  font-family:var(--ff);color:var(--ink);background:var(--line-light);
+  font-family:var(--ff);color:var(--ink);background:#F5F4F0;
   -webkit-font-smoothing:antialiased;line-height:1.6;min-height:100vh;display:flex;flex-direction:column;
 }
 
@@ -147,4 +147,29 @@
   .book-card{padding:18px}
   .book-fs{margin-bottom:22px}
   .book-input,.book-date,.book-textarea{font-size:16px;padding:12px 14px}
+}
+
+/* ─── 2026 refresh — iOS grouped forms ─── */
+.book-hero-place{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--ink-soft);background:var(--white);border:1px solid var(--line);border-radius:999px;padding:5px 12px;margin-bottom:14px;box-shadow:0 1px 2px rgba(20,20,18,.04)}
+.book-hero h1{font-size:clamp(26px,4.2vw,36px);letter-spacing:-0.035em}
+.book-card,.book-recap-card{border-radius:20px;box-shadow:0 1px 2px rgba(20,20,18,.04),0 1px 1px rgba(20,20,18,.03)}
+.book-card:focus-within{border-color:#D5D2F0}
+.book-fs-title{font-size:13px;font-weight:700;text-transform:none;letter-spacing:-.005em;color:var(--ink)}
+.book-fs-divider{display:none}
+.book-label{text-transform:none;letter-spacing:0;font-size:13px;font-weight:600;color:var(--ink-soft)}
+.book-input,.book-date,.book-textarea{border-width:1px;border-radius:12px;background:#FAFAF8}
+.book-input:focus,.book-date:focus,.book-textarea:focus{background:var(--white);box-shadow:0 0 0 3px rgba(107,99,208,.25)}
+.book-input::placeholder,.book-textarea::placeholder{color:#8E8D88}
+.book-opt{border-width:1px;border-radius:14px;min-height:48px;box-sizing:border-box;align-items:center}
+.book-opt:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
+.btn-book-submit{border-radius:14px;min-height:52px;font-size:16px;transition:background .15s,transform .25s cubic-bezier(.34,1.4,.64,1),box-shadow .25s}
+.btn-book-submit:active:not(:disabled){transform:scale(.98)}
+.book-error{background:#FCEBEB;border-color:#F1B5B4;color:#B03332;border-radius:12px}
+.book-trust-item{color:var(--ink-soft)}
+:where(.book-page) :where(a,button,input,textarea,[tabindex]):focus-visible{outline:2px solid var(--violet);outline-offset:2px}
+@media(max-width:768px){
+  .book-final-col{background:var(--white);border:1px solid var(--line);border-radius:20px;padding:18px}
+  .book-consent{margin-bottom:12px}
+  .book-consent label{font-size:12px}
+  .book-submit-note{margin-top:6px}
 }

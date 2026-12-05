@@ -130,15 +130,15 @@ export default async function ReservationDetailPage({ params }: { params: Promis
             {reservation.status === 'PENDING_REVIEW' && icalConflicts.length > 0 ? (
               <div style={{
                 flex: 1, display: 'flex', alignItems: 'center', gap: '12px',
-                background: '#FEF3CD', border: '1px solid #F5C842',
+                background: 'var(--k-warning-tint)', border: '1px solid #F5C842',
                 borderRadius: '10px', padding: '14px 16px',
               }}>
-                <AlertTriangle size={18} strokeWidth={1.4} style={{ flexShrink: 0, color: '#B7791F' }} />
+                <AlertTriangle size={18} strokeWidth={1.4} style={{ flexShrink: 0, color: 'var(--k-warning-text)' }} />
                 <div>
-                  <div style={{ fontSize: '13px', fontWeight: 700, color: '#7B4F0A', marginBottom: '4px' }}>
+                  <div style={{ fontSize: '13px', fontWeight: 700, color: 'var(--k-warning-text)', marginBottom: '4px' }}>
                     Conflit détecté sur une autre plateforme
                   </div>
-                  <div style={{ fontSize: '12px', color: '#92610E', lineHeight: 1.5 }}>
+                  <div style={{ fontSize: '12px', color: 'var(--k-warning-text)', lineHeight: 1.5 }}>
                     {icalConflicts.map((c, i) => {
                       const name = PLATFORM_LABELS[c.platform] ?? c.label;
                       const fmtD = (s: string) => new Date(s + 'T12:00:00').toLocaleDateString('fr-FR', { day: '2-digit', month: 'long' });
@@ -155,11 +155,11 @@ export default async function ReservationDetailPage({ params }: { params: Promis
             ) : reservation.status === 'PENDING_REVIEW' ? (
               <div style={{
                 flex: 1, display: 'flex', alignItems: 'center', gap: '12px',
-                background: '#F0FDF4', border: '1px solid #86EFAC',
+                background: 'var(--k-success-tint)', border: '1px solid #86EFAC',
                 borderRadius: '10px', padding: '14px 16px',
               }}>
-                <CheckCircle size={18} strokeWidth={1.4} style={{ flexShrink: 0, color: '#16A34A' }} />
-                <div style={{ fontSize: '13px', fontWeight: 600, color: '#166534' }}>
+                <CheckCircle size={18} strokeWidth={1.4} style={{ flexShrink: 0, color: 'var(--k-success-text)' }} />
+                <div style={{ fontSize: '13px', fontWeight: 600, color: 'var(--k-success-text)' }}>
                   {icalFeeds.length > 0
                     ? 'Dates disponibles — aucun conflit détecté sur vos calendriers connectés'
                     : 'Dates disponibles'}

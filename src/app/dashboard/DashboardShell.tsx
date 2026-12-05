@@ -1,9 +1,10 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Lock, ArrowRight, Menu } from "lucide-react";
+import { Lock, ArrowRight } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import Sidebar from "./Sidebar";
+import MobileTabBar from "./MobileTabBar";
 import type { TrialInfo } from "@/lib/trial";
 
 interface Props {
@@ -29,7 +30,21 @@ export default function DashboardShell({ children, pendingCount, trialInfo, font
   const pathname = usePathname();
   const router = useRouter();
 
-  useEffect(() => { setOpen(false); }, [pathname]);
+  // Close the "Plus" sheet on navigation (state reset during render, not in an effect).
+  const [lastPath, setLastPath] = useState(pathname);
+  if (lastPath !== pathname) { setLastPath(pathname); setOpen(false); }
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  const base = guesthouseMode
+    ? (activeGuesthouseId ? `/dashboard/maisons-hotes/${activeGuesthouseId}` : '/dashboard/maisons-hotes')
+    : activeGiteId ? `/dashboard/${activeGiteId}` : '/dashboard';
+  const activeName = gites?.find(g => g.id === activeGiteId)?.name;
 
   const isExpired = !isAdmin && (trialInfo?.isExpired ?? false);
   const isUnlockedPage = pathname.includes('/archives') || pathname.includes('/compte') || pathname.includes('/settings');
@@ -53,19 +68,8 @@ export default function DashboardShell({ children, pendingCount, trialInfo, font
       />
       <div className="main">
         <header className="mobile-header">
-          <button
-            className="mobile-menu-btn"
-            onClick={() => setOpen(true)}
-            aria-label="Ouvrir le menu"
-          >
-            <Menu size={18} strokeWidth={1.5} />
-          </button>
-          <img
-            src="/logotype_KORDIA.svg"
-            alt="Kordia"
-            style={{ height: 28, width: 'auto', filter: 'brightness(0) invert(1)' }}
-          />
-          <div style={{ width: 36 }}/>
+          <img src="/logotype_KORDIA.svg" alt="Kordia" className="mobile-header-logo k-logo-adaptive" />
+          {activeName && <span className="mobile-header-gite">{activeName}</span>}
         </header>
 
         {isExpired ? (
@@ -125,6 +129,13 @@ export default function DashboardShell({ children, pendingCount, trialInfo, font
           children
         )}
       </div>
+      <MobileTabBar
+        base={base}
+        guesthouseMode={!!guesthouseMode}
+        pendingCount={pendingCount}
+        moreOpen={open}
+        onMore={() => setOpen(o => !o)}
+      />
     </div>
   );
 }
