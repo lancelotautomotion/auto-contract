@@ -1,4 +1,7 @@
-import { auth } from "@clerk/nextjs/server";
+import { auth, currentUser } from "@clerk/nextjs/server";
+import { cookies } from "next/headers";
+import GettingStarted, { type GettingStartedProps } from "@/app/dashboard/_ui/GettingStarted";
+import { ESSAI_MARKER, GS_COOKIE_HIDE, GS_COOKIE_SEEN, GS_COOKIE_SKIP_ICAL } from "@/lib/essai";
 import { redirect, notFound } from "next/navigation";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
@@ -58,6 +61,49 @@ export default async function GuesthouseDashboardPage({
 
   const now = new Date();
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+  let gettingStarted: GettingStartedProps | null = null;
+  try {
+    const jar = await cookies();
+    if (!jar.get(GS_COOKIE_HIDE)) {
+      const [sentCount, icalCount, essai, clerk] = await Promise.all([
+        prisma.contract.count({ where: { emailSentAt: { not: null }, reservation: { OR: [{ gite: { userId: dbUser.id } }, { guesthouse: { userId: dbUser.id } }] } } }),
+        prisma.guesthouseIcalFeed.count({ where: { room: { guesthouseId: id } } }),
+        prisma.reservation.findFirst({
+          where: { guesthouseId: id, notes: { startsWith: ESSAI_MARKER }, OR: [{ contract: null }, { contract: { emailSentAt: null } }] },
+          orderBy: { createdAt: "desc" }, select: { id: true },
+        }),
+        currentUser().catch(() => null),
+      ]);
+      const rooms = guesthouse.rooms.filter(r => r.active);
+      const done = {
+        rooms: rooms.length > 0,
+        logo: !!guesthouse.logoUrl,
+        contract: !!guesthouse.contractTemplateGeneral || sentCount > 0,
+        send: sentCount > 0,
+        ical: icalCount > 0,
+      };
+      const skipIcal = !!jar.get(GS_COOKIE_SKIP_ICAL);
+      const allDone = done.rooms && done.logo && done.contract && done.send && (done.ical || skipIcal);
+      const eligible = (now.getTime() - dbUser.createdAt.getTime()) / 86_400_000 < 60 || !done.send;
+      const mode = !allDone ? "progress" : jar.get(GS_COOKIE_SEEN) ? "celebrate" : null;
+      if (eligible && mode) {
+        const email = clerk?.primaryEmailAddress?.emailAddress ?? clerk?.emailAddresses?.[0]?.emailAddress ?? dbUser.email;
+        const room = rooms[0];
+        const rent = room ? Math.round(room.basePrice * 3) : 0;
+        gettingStarted = {
+          kind: "guesthouse", mode, done, skipIcal, essaiId: essai?.id ?? null, email,
+          links: { etab: `/dashboard/maisons-hotes/${id}/hebergement`, newResa: `/dashboard/maisons-hotes/${id}/reservations/new`, resaBase: `/dashboard/maisons-hotes/${id}/reservations` },
+          essaiPayload: room ? {
+            guesthouseId: id, roomIds: [room.id], adultsCount: Math.min(2, Math.max(1, room.capacity)), meals: [],
+            clientFirstName: clerk?.firstName || "Votre", clientLastName: clerk?.lastName || "Nom",
+            clientEmail: email, clientPhone: guesthouse.phone ?? "",
+            rent, deposit: Math.round(rent * (guesthouse.defaultDepositPercentage ?? 30) / 100),
+          } : null,
+        };
+      }
+    }
+  } catch { /* la carte est facultative */ }
 
   // ── Mois sélectionné ─────────────────────────────────────────────────────
   let selYear  = now.getFullYear();
@@ -174,6 +220,8 @@ export default async function GuesthouseDashboardPage({
             </div>
           </div>
         </div>
+
+        {gettingStarted && <GettingStarted {...gettingStarted} />}
 
         {/* STATS MENSUELLES */}
         <div style={{ marginBottom: "20px" }}>

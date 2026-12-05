@@ -67,7 +67,7 @@ export async function DELETE(
   if (err) return err;
 
   const existing = await prisma.reservation.findFirst({
-    where: { id, gite: { userId: ctx.userId } },
+    where: { id, OR: [{ gite: { userId: ctx.userId } }, { guesthouse: { userId: ctx.userId } }] },
   });
   if (!existing) return NextResponse.json({ error: "Réservation introuvable" }, { status: 404 });
 

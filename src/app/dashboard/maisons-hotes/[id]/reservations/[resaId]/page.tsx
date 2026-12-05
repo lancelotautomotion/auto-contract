@@ -4,6 +4,8 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import TopbarSignOut from "@/app/dashboard/TopbarSignOut";
 import ContractActions from "@/app/dashboard/reservations/[id]/ContractActions";
+import DeleteReservationButton from "@/app/dashboard/reservations/[id]/DeleteReservationButton";
+import { isEssai } from "@/lib/essai";
 import { computeTouristTax, nightsBetween } from "@/lib/billing";
 import { ChevronLeft, Info, AlertTriangle } from "lucide-react";
 
@@ -42,6 +44,25 @@ export default async function GuesthouseReservationDetailPage({
   const touristTaxTotal = computeTouristTax(adults, nights, reservation.touristTax ?? 0);
 
   const clientName = `${reservation.clientFirstName} ${reservation.clientLastName}`;
+  const essai = isEssai(reservation.notes);
+  const contractActions = (
+    <ContractActions
+      reservationId={reservation.id}
+      contractStatus={reservation.contract?.status ?? null}
+      emailStatus={reservation.contract?.emailStatus ?? null}
+      driveFileUrl={reservation.contract?.driveFileUrl ?? null}
+      signedAt={reservation.contract?.signedAt ?? null}
+      signedByName={reservation.contract?.signedByName ?? null}
+      depositReceived={reservation.contract?.depositReceived ?? false}
+      createdAt={reservation.createdAt.toISOString()}
+      reminderCount={reservation.contract?.reminderCount ?? 0}
+      lastReminderAt={reservation.contract?.lastReminderAt ?? null}
+      essai={essai ? {
+        email: reservation.clientEmail,
+        footer: <DeleteReservationButton reservationId={resaId} clientName={clientName} redirectAfter={`/dashboard/maisons-hotes/${id}`} label="Supprimer cet essai" />,
+      } : undefined}
+    />
+  );
   const contractStatus = reservation.contract?.status ?? null;
   const pillLabel =
     reservation.status === "PENDING_REVIEW" ? "En attente" :
@@ -115,6 +136,8 @@ export default async function GuesthouseReservationDetailPage({
           </div>
         )}
 
+        {essai && contractActions}
+
         <div className="detail-grid">
           {/* Séjour */}
           <div className="detail-block">
@@ -174,18 +197,7 @@ export default async function GuesthouseReservationDetailPage({
           </div>
         </div>
 
-        <ContractActions
-          reservationId={reservation.id}
-          contractStatus={reservation.contract?.status ?? null}
-          emailStatus={reservation.contract?.emailStatus ?? null}
-          driveFileUrl={reservation.contract?.driveFileUrl ?? null}
-          signedAt={reservation.contract?.signedAt ?? null}
-          signedByName={reservation.contract?.signedByName ?? null}
-          depositReceived={reservation.contract?.depositReceived ?? false}
-          createdAt={reservation.createdAt.toISOString()}
-          reminderCount={reservation.contract?.reminderCount ?? 0}
-          lastReminderAt={reservation.contract?.lastReminderAt ?? null}
-        />
+        {!essai && contractActions}
 
         {reservation.notes && (
           <div className="notes-card">

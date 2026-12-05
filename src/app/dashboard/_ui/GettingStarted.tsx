@@ -6,20 +6,22 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   Check, ChevronDown, X, ImagePlus, FileText, Send, CalendarSync, Sparkles,
-  ArrowRight, Loader2, PartyPopper, Smartphone, Plus,
+  ArrowRight, Loader2, PartyPopper, Smartphone, Plus, BedDouble,
 } from "lucide-react";
 import { ESSAI_NOTE, GS_COOKIE_HIDE, GS_COOKIE_SEEN, GS_COOKIE_SKIP_ICAL } from "@/lib/essai";
 
-type StepKey = "space" | "logo" | "contract" | "send" | "ical";
+type StepKey = "space" | "rooms" | "logo" | "contract" | "send" | "ical";
 
 export interface GettingStartedProps {
-  giteId: string;
+  kind: "gite" | "guesthouse";
   mode: "progress" | "celebrate";
-  done: Record<Exclude<StepKey, "space">, boolean>;
+  links: { etab: string; newResa: string; resaBase: string };
+  done: { rooms?: boolean; logo: boolean; contract: boolean; send: boolean; ical: boolean };
   skipIcal: boolean;
   essaiId: string | null;
-  me: { firstName: string; lastName: string; email: string; phone: string };
-  fees: { cleaningFee: number; touristTax: number };
+  // Corps envoyé à POST /api/reservations, sans les dates ni les notes ; null tant qu'un essai est impossible.
+  essaiPayload: Record<string, unknown> | null;
+  email: string;
 }
 
 const YEAR = 60 * 60 * 24 * 365;
@@ -36,7 +38,7 @@ function isoDay(d: Date) {
 const spring = { type: "spring" as const, stiffness: 420, damping: 34 };
 
 export default function GettingStarted(props: GettingStartedProps) {
-  const { giteId, mode, done } = props;
+  const { mode, done, kind } = props;
   const reduce = useReducedMotion();
   const [skipIcal, setSkipIcal] = useState(props.skipIcal);
   const [hidden, setHidden] = useState(false);
@@ -52,9 +54,10 @@ export default function GettingStarted(props: GettingStartedProps) {
     return () => clearTimeout(t);
   }, [undoing]);
 
-  const etab = `/dashboard/${giteId}/etablissement`;
+  const etab = props.links.etab;
   const steps: Array<{ key: StepKey; title: string; done: boolean; optional?: boolean; icon: React.ReactNode }> = [
     { key: "space", title: "Créer votre espace", done: true, icon: <Sparkles size={16} strokeWidth={2} /> },
+    ...(kind === "guesthouse" ? [{ key: "rooms" as const, title: "Ajouter vos chambres", done: !!done.rooms, icon: <BedDouble size={16} strokeWidth={2} /> }] : []),
     { key: "logo", title: "Ajouter votre logo", done: done.logo, icon: <ImagePlus size={16} strokeWidth={2} /> },
     { key: "contract", title: "Relire votre modèle de contrat", done: done.contract, icon: <FileText size={16} strokeWidth={2} /> },
     { key: "send", title: "Envoyer votre premier contrat", done: done.send, icon: <Send size={16} strokeWidth={2} /> },
@@ -207,7 +210,16 @@ export default function GettingStarted(props: GettingStartedProps) {
 function StepBody(p: GettingStartedProps & { step: StepKey; stepDone: boolean; etab: string; skipIcal: boolean; onToggleSkipIcal: () => void }) {
   switch (p.step) {
     case "space":
-      return <p className="gs-text">Votre compte et votre hébergement sont créés. Vos 30 jours d&apos;essai commencent maintenant, sans carte bancaire.</p>;
+      return <p className="gs-text">Votre compte et votre {p.kind === "guesthouse" ? "maison d'hôtes" : "hébergement"} sont créés. Vos 30 jours d&apos;essai commencent maintenant, sans carte bancaire.</p>;
+    case "rooms":
+      return (
+        <>
+          <p className="gs-text">Indiquez vos chambres, leur capacité et leur prix par nuit. Kordia s&apos;en sert pour calculer vos contrats et votre planning.</p>
+          <div className="gs-actions">
+            <Link href={`${p.etab}?onglet=Chambres`} className="ca-btn primary">{p.stepDone ? "Gérer mes chambres" : "Ajouter mes chambres"}<ArrowRight size={16} strokeWidth={2} /></Link>
+          </div>
+        </>
+      );
     case "logo":
       return (
         <>
@@ -220,7 +232,7 @@ function StepBody(p: GettingStartedProps & { step: StepKey; stepDone: boolean; e
     case "contract":
       return (
         <>
-          <p className="gs-text">Kordia vous fournit un modèle de contrat complet. Adaptez-le à votre gîte (horaires, animaux, règlement intérieur) puis enregistrez-le.</p>
+          <p className="gs-text">Kordia vous fournit un modèle de contrat complet. Adaptez-le à votre {p.kind === "guesthouse" ? "maison d'hôtes" : "gîte"} (horaires, animaux, règlement intérieur) puis enregistrez-le.</p>
           <div className="gs-actions">
             <Link href={`${p.etab}?onglet=Contrat`} className="ca-btn primary">{p.stepDone ? "Revoir mon modèle" : "Relire mon modèle"}<ArrowRight size={16} strokeWidth={2} /></Link>
           </div>
@@ -237,9 +249,11 @@ function StepBody(p: GettingStartedProps & { step: StepKey; stepDone: boolean; e
           </p>
           <div className="gs-actions">
             <TryOnMyselfButton {...p} />
-            <Link href={`/dashboard/${p.giteId}/reservations/new`} className="ca-btn ghost"><Plus size={16} strokeWidth={2} />Créer une vraie réservation</Link>
+            <Link href={p.links.newResa} className="ca-btn ghost"><Plus size={16} strokeWidth={2} />Créer une vraie réservation</Link>
           </div>
-          <p className="gs-hint"><Smartphone size={14} strokeWidth={2} />Le contrat arrivera sur {p.me.email || "votre adresse email"}.</p>
+          <p className="gs-hint"><Smartphone size={14} strokeWidth={2} />
+            {p.essaiPayload ? <>Le contrat arrivera sur {p.email || "votre adresse email"}.</> : <>Ajoutez d&apos;abord une chambre pour pouvoir faire l&apos;essai.</>}
+          </p>
         </>
       );
     case "ical":
@@ -259,14 +273,14 @@ function StepBody(p: GettingStartedProps & { step: StepKey; stepDone: boolean; e
   }
 }
 
-function TryOnMyselfButton({ giteId, essaiId, me, fees }: GettingStartedProps) {
+function TryOnMyselfButton({ links, essaiId, essaiPayload }: GettingStartedProps) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   if (essaiId) {
     return (
-      <Link href={`/dashboard/${giteId}/reservations/${essaiId}`} className="ca-btn primary">
+      <Link href={`${links.resaBase}/${essaiId}`} className="ca-btn primary">
         <Send size={16} strokeWidth={2} />Reprendre mon essai
       </Link>
     );
@@ -283,28 +297,14 @@ function TryOnMyselfButton({ giteId, essaiId, me, fees }: GettingStartedProps) {
       const res = await fetch("/api/reservations", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          giteId,
-          clientFirstName: me.firstName || "Votre",
-          clientLastName: me.lastName || "Nom",
-          clientEmail: me.email,
-          clientPhone: me.phone,
-          checkIn: isoDay(checkIn),
-          checkOut: isoDay(checkOut),
-          rent: 450,
-          deposit: 135,
-          cleaningFee: fees.cleaningFee,
-          touristTax: fees.touristTax,
-          notes: ESSAI_NOTE,
-          selectedOptionIds: [],
-        }),
+        body: JSON.stringify({ ...essaiPayload, checkIn: isoDay(checkIn), checkOut: isoDay(checkOut), notes: ESSAI_NOTE }),
       });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
         throw new Error(data.error || "Impossible de créer l'essai.");
       }
       const reservation = await res.json();
-      router.push(`/dashboard/${giteId}/reservations/${reservation.id}`);
+      router.push(`${links.resaBase}/${reservation.id}`);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Impossible de créer l'essai.");
       setBusy(false);
@@ -313,7 +313,7 @@ function TryOnMyselfButton({ giteId, essaiId, me, fees }: GettingStartedProps) {
 
   return (
     <>
-      <button type="button" className="ca-btn primary" onClick={start} disabled={busy || !me.email}>
+      <button type="button" className="ca-btn primary" onClick={start} disabled={busy || !essaiPayload}>
         {busy ? <Loader2 size={16} className="ca-spin" /> : <Send size={16} strokeWidth={2} />}
         {busy ? "Préparation de l'essai…" : "Essayer sur moi-même"}
       </button>

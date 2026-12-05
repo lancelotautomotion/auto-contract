@@ -113,10 +113,16 @@ export default async function DashboardPage({ params }: { params: Promise<{ gite
       const eligible = accountDays < 60 || !done.send;
       const mode = !allDone ? 'progress' : jar.get(GS_COOKIE_SEEN) ? 'celebrate' : null;
       if (eligible && mode) {
+        const email = clerkEmail || dbUser.email;
         gettingStarted = {
-          giteId, mode, done, skipIcal, essaiId: essai?.id ?? null,
-          me: { firstName: firstName === 'vous' ? '' : firstName, lastName: clerkLastName, email: clerkEmail || dbUser.email, phone: gite.phone ?? '' },
-          fees: { cleaningFee: gite.cleaningFee, touristTax: gite.touristTax },
+          kind: 'gite', mode, done, skipIcal, essaiId: essai?.id ?? null, email,
+          links: { etab: `/dashboard/${giteId}/etablissement`, newResa: `/dashboard/${giteId}/reservations/new`, resaBase: `/dashboard/${giteId}/reservations` },
+          essaiPayload: {
+            giteId,
+            clientFirstName: firstName === 'vous' ? 'Votre' : firstName, clientLastName: clerkLastName || 'Nom',
+            clientEmail: email, clientPhone: gite.phone ?? '',
+            rent: 450, deposit: 135, cleaningFee: gite.cleaningFee, touristTax: gite.touristTax, selectedOptionIds: [],
+          },
         };
       }
     }
