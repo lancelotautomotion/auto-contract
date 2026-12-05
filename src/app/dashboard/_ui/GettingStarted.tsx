@@ -8,7 +8,7 @@ import {
   Check, ChevronDown, X, ImagePlus, FileText, Send, CalendarSync, Sparkles,
   ArrowRight, Loader2, PartyPopper, Smartphone, Plus, BedDouble,
 } from "lucide-react";
-import { ESSAI_NOTE, GS_COOKIE_HIDE, GS_COOKIE_SEEN, GS_COOKIE_SKIP_ICAL } from "@/lib/essai";
+import { ESSAI_NOTE, GS_COOKIE_HIDE, GS_COOKIE_SEEN, GS_COOKIE_SKIP_ICAL, GS_COOKIE_SKIP_LOGO } from "@/lib/essai";
 
 type StepKey = "space" | "rooms" | "logo" | "contract" | "send" | "ical";
 
@@ -18,6 +18,7 @@ export interface GettingStartedProps {
   links: { etab: string; newResa: string; resaBase: string };
   done: { rooms?: boolean; logo: boolean; contract: boolean; send: boolean; ical: boolean };
   skipIcal: boolean;
+  skipLogo: boolean;
   essaiId: string | null;
   // Corps envoyé à POST /api/reservations, sans les dates ni les notes ; null tant qu'un essai est impossible.
   essaiPayload: Record<string, unknown> | null;
@@ -41,6 +42,7 @@ export default function GettingStarted(props: GettingStartedProps) {
   const { mode, done, kind } = props;
   const reduce = useReducedMotion();
   const [skipIcal, setSkipIcal] = useState(props.skipIcal);
+  const [skipLogo, setSkipLogo] = useState(props.skipLogo);
   const [hidden, setHidden] = useState(false);
   const [undoing, setUndoing] = useState(false);
 
@@ -58,7 +60,7 @@ export default function GettingStarted(props: GettingStartedProps) {
   const steps: Array<{ key: StepKey; title: string; done: boolean; optional?: boolean; icon: React.ReactNode }> = [
     { key: "space", title: "Créer votre espace", done: true, icon: <Sparkles size={16} strokeWidth={2} /> },
     ...(kind === "guesthouse" ? [{ key: "rooms" as const, title: "Ajouter vos chambres", done: !!done.rooms, icon: <BedDouble size={16} strokeWidth={2} /> }] : []),
-    { key: "logo", title: "Ajouter votre logo", done: done.logo, icon: <ImagePlus size={16} strokeWidth={2} /> },
+    { key: "logo", title: "Ajouter votre logo", done: done.logo || skipLogo, icon: <ImagePlus size={16} strokeWidth={2} /> },
     { key: "contract", title: "Relire votre modèle de contrat", done: done.contract, icon: <FileText size={16} strokeWidth={2} /> },
     { key: "send", title: "Envoyer votre premier contrat", done: done.send, icon: <Send size={16} strokeWidth={2} /> },
     { key: "ical", title: "Synchroniser Airbnb et Booking", done: done.ical || skipIcal, optional: true, icon: <CalendarSync size={16} strokeWidth={2} /> },
@@ -78,12 +80,13 @@ export default function GettingStarted(props: GettingStartedProps) {
     setHidden(false);
     setUndoing(false);
   }
-  function toggleSkipIcal() {
-    const next = !skipIcal;
-    setCookie(GS_COOKIE_SKIP_ICAL, next ? "1" : null);
-    setSkipIcal(next);
+  function toggleSkip(key: "logo" | "ical") {
+    const current = key === "logo" ? skipLogo : skipIcal;
+    const next = !current;
+    setCookie(key === "logo" ? GS_COOKIE_SKIP_LOGO : GS_COOKIE_SKIP_ICAL, next ? "1" : null);
+    (key === "logo" ? setSkipLogo : setSkipIcal)(next);
     if (next) {
-      const after = steps.find(s => !s.done && s.key !== "ical");
+      const after = steps.find(s => !s.done && s.key !== key);
       setOpen(after?.key ?? null);
     }
   }
@@ -172,7 +175,7 @@ export default function GettingStarted(props: GettingStartedProps) {
                               transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 380, damping: 36 }}
                             >
                               <div className="gs-panel-inner">
-                                <StepBody {...props} step={s.key} stepDone={s.done} etab={etab} skipIcal={skipIcal} onToggleSkipIcal={toggleSkipIcal} />
+                                <StepBody {...props} step={s.key} stepDone={s.done} etab={etab} skipIcal={skipIcal} skipLogo={skipLogo} onToggleSkip={toggleSkip} />
                               </div>
                             </motion.div>
                           )}
@@ -207,7 +210,7 @@ export default function GettingStarted(props: GettingStartedProps) {
   );
 }
 
-function StepBody(p: GettingStartedProps & { step: StepKey; stepDone: boolean; etab: string; skipIcal: boolean; onToggleSkipIcal: () => void }) {
+function StepBody(p: GettingStartedProps & { step: StepKey; stepDone: boolean; etab: string; skipIcal: boolean; skipLogo: boolean; onToggleSkip: (key: "logo" | "ical") => void }) {
   switch (p.step) {
     case "space":
       return <p className="gs-text">Votre compte et votre {p.kind === "guesthouse" ? "maison d'hôtes" : "hébergement"} sont créés. Vos 30 jours d&apos;essai commencent maintenant, sans carte bancaire.</p>;
@@ -225,8 +228,14 @@ function StepBody(p: GettingStartedProps & { step: StepKey; stepDone: boolean; e
         <>
           <p className="gs-text">Il apparaît en tête de vos contrats et des emails envoyés à vos locataires. Un vrai plus pour inspirer confiance.</p>
           <div className="gs-actions">
-            <Link href={`${p.etab}?onglet=Logo`} className="ca-btn primary">{p.stepDone ? "Changer mon logo" : "Ajouter mon logo"}<ArrowRight size={16} strokeWidth={2} /></Link>
+            <Link href={`${p.etab}?onglet=Logo`} className="ca-btn primary">{p.stepDone && !p.skipLogo ? "Changer mon logo" : "Ajouter mon logo"}<ArrowRight size={16} strokeWidth={2} /></Link>
+            {(!p.stepDone || p.skipLogo) && (
+              <button type="button" className="ca-btn ghost" onClick={() => p.onToggleSkip("logo")}>
+                {p.skipLogo ? "Annuler « Pas maintenant »" : "Pas maintenant"}
+              </button>
+            )}
           </div>
+          {!p.skipLogo && !p.stepDone && <p className="gs-hint">Pas de logo pour l&apos;instant ? Vous pourrez l&apos;ajouter plus tard depuis Mon hébergement.</p>}
         </>
       );
     case "contract":
@@ -263,7 +272,7 @@ function StepBody(p: GettingStartedProps & { step: StepKey; stepDone: boolean; e
           <div className="gs-actions">
             <Link href={`${p.etab}?onglet=iCal`} className="ca-btn primary">Connecter un calendrier<ArrowRight size={16} strokeWidth={2} /></Link>
             {!p.stepDone || p.skipIcal ? (
-              <button type="button" className="ca-btn ghost" onClick={p.onToggleSkipIcal}>
+              <button type="button" className="ca-btn ghost" onClick={() => p.onToggleSkip("ical")}>
                 {p.skipIcal ? "Finalement, ça m'intéresse" : "Je n'en ai pas besoin"}
               </button>
             ) : null}
