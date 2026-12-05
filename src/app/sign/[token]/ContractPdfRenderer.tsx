@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useMemo } from 'react';
 import { Document, Page, pdfjs } from 'react-pdf';
 import 'react-pdf/dist/Page/TextLayer.css';
 import 'react-pdf/dist/Page/AnnotationLayer.css';
@@ -22,8 +22,8 @@ export default function ContractPdfRenderer({ pdfBase64 }: { pdfBase64: string }
     return () => ro.disconnect();
   }, []);
 
-  // Decode base64 to Uint8Array — react-pdf accepts {data: Uint8Array} directly
-  const pdfData = { data: Uint8Array.from(atob(pdfBase64), c => c.charCodeAt(0)) };
+  // Memoized: a new object on every render makes react-pdf reload the whole document.
+  const pdfData = useMemo(() => ({ data: Uint8Array.from(atob(pdfBase64), c => c.charCodeAt(0)) }), [pdfBase64]);
 
   return (
     <div ref={containerRef} className="sign-pdf-viewer">
