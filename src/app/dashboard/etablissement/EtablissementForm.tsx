@@ -505,7 +505,7 @@ export default function EtablissementForm({ gite, guesthouse }: { gite?: GiteDat
     if (document.caretRangeFromPoint) {
       range = document.caretRangeFromPoint(e.clientX, e.clientY);
     } else {
-      const pos = (document as any).caretPositionFromPoint?.(e.clientX, e.clientY);
+      const pos = (document as Document & { caretPositionFromPoint?: (x: number, y: number) => { offsetNode: Node; offset: number } | null }).caretPositionFromPoint?.(e.clientX, e.clientY);
       if (pos) { range = document.createRange(); range.setStart(pos.offsetNode, pos.offset); range.collapse(true); }
     }
     if (range && el.contains(range.commonAncestorContainer)) {
@@ -774,7 +774,7 @@ export default function EtablissementForm({ gite, guesthouse }: { gite?: GiteDat
                   />
                 </div>
                 <div className="form-hint">
-                  Cet identifiant unique apparaît dans l'URL partagée à vos clients. Choisissez quelque chose de court et mémorisable, ex. <em>les-3-epices</em>.
+                  Cet identifiant unique apparaît dans l&apos;URL partagée à vos clients. Choisissez quelque chose de court et mémorisable, ex. <em>les-3-epices</em>.
                 </div>
               </div>
             )}

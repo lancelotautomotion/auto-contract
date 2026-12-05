@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireAuth, requireGiteById } from "@/lib/auth";
-import { fetchAndParseIcal } from "@/lib/ical";
+import { fetchAndParseIcal, type IcalEvent } from "@/lib/ical";
 
 export async function GET(req: NextRequest) {
   const [ctx, err] = await requireAuth();
@@ -61,7 +61,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "URL invalide" }, { status: 400 });
   }
 
-  let blockedDates: unknown[] = [];
+  let blockedDates: IcalEvent[] = [];
   let syncedAt: Date | null = null;
   try {
     const events = await fetchAndParseIcal(url);

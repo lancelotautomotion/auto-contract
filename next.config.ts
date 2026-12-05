@@ -3,9 +3,6 @@ import { withSentryConfig } from "@sentry/nextjs";
 
 const nextConfig: NextConfig = {
   serverExternalPackages: ['pdfkit'],
-  typescript: {
-    ignoreBuildErrors: true,
-  },
   // Turbopack is default in Next.js 16; canvas alias not needed client-side
   turbopack: {},
   async rewrites() {
@@ -49,7 +46,6 @@ export default withSentryConfig(nextConfig, {
   project: process.env.SENTRY_PROJECT ?? "javascript-nextjs",
   silent: false,
   widenClientFileUpload: true,
-  hideSourceMaps: true,
   disableLogger: false,
   automaticVercelMonitors: false,
 });

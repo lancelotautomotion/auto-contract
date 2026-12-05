@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { buildEmailHtml, divider, infoBox, muted, signOff } from "@/lib/emailTemplate";
+import { buildEmailHtml, divider, infoBox, muted, signOff, escapeHtml } from "@/lib/emailTemplate";
 import { generateContractPdf } from "@/lib/contractPdf";
 import { resend, getFromEmail } from "@/lib/resend";
 import { resolveReservationProperty, buildContractData, managerReplyTo } from "@/lib/reservationProperty";
@@ -67,10 +67,12 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ tok
     const property = resolveReservationProperty(reservation);
     if (!property) return NextResponse.json({ error: 'Hébergement introuvable' }, { status: 404 });
 
-    await prisma.contract.update({
-      where: { id: contract.id },
+    // Conditional update so a double submit cannot sign (and email) twice.
+    const { count } = await prisma.contract.updateMany({
+      where: { id: contract.id, status: { not: 'SIGNED' } },
       data: { status: 'SIGNED', signedAt, signedByName: name.trim(), signedByIp: ip },
     });
+    if (count === 0) return NextResponse.json({ error: 'Déjà signé' }, { status: 400 });
 
     const fmt = (d: Date) => new Date(d).toLocaleDateString('fr-FR', { day: '2-digit', month: 'long', year: 'numeric' });
     const dateEntree = fmt(reservation.checkIn);
@@ -86,58 +88,63 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ tok
 
     // Email au locataire — confirmation de signature
     const clientBody = `
-      <p style="margin:0 0 20px;">Votre signature électronique pour le contrat de location du <strong style="color:#2C2C2A;">${dateEntree}</strong> au <strong style="color:#2C2C2A;">${dateSortie}</strong> au <strong style="color:#2C2C2A;">${property.name}</strong> a bien été enregistrée.</p>
+      <p style="margin:0 0 20px;">Votre signature électronique pour le contrat de location du <strong style="color:#2C2C2A;">${dateEntree}</strong> au <strong style="color:#2C2C2A;">${dateSortie}</strong> au <strong style="color:#2C2C2A;">${escapeHtml(property.name)}</strong> a bien été enregistrée.</p>
       <p style="margin:0 0 20px;">${depositFormatted
         ? `Dès réception de votre acompte de <strong style="color:#2C2C2A;">${depositFormatted}</strong>, votre exemplaire du contrat signé vous sera transmis par email.`
         : `Votre exemplaire du contrat signé vous sera transmis par email dès réception de l'acompte.`
       }</p>
       ${divider()}
       ${muted("Pour toute question, contactez directement votre hébergeur.")}
-      ${signOff(property.name)}
+      ${signOff(escapeHtml(property.name))}
     `;
-    await resend.emails.send({
-      from: fromEmail,
-      to: reservation.clientEmail,
-      replyTo: managerReplyTo(property),
-      subject: `Signature enregistrée — ${property.name}`,
-      html: buildEmailHtml({
-        giteName: property.name,
-        giteAddress,
-        giteLogoUrl: property.logoUrl,
-        docLabel: 'Signature enregistrée',
-        preheader: "Votre signature a bien été enregistrée. Le contrat signé vous sera envoyé dès réception de l'acompte.",
-        greeting: reservation.clientFirstName,
-        body: clientBody,
-      }),
-    });
-
-    // Email au gérant — notification de signature
-    const notifEmail = property.notificationEmail || property.user?.email;
-    if (property.notifContractSigned && notifEmail) {
-      const signedAtFormatted = signedAt.toLocaleDateString('fr-FR', { day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-      const managerBody = `
-        <p style="margin:0 0 20px;"><strong style="color:#2C2C2A;">${reservation.clientFirstName} ${reservation.clientLastName}</strong> vient de signer son contrat de location pour le séjour du <strong style="color:#2C2C2A;">${dateEntree}</strong> au <strong style="color:#2C2C2A;">${dateSortie}</strong>.</p>
-        ${depositFormatted
-          ? infoBox(`Dès réception de l'acompte de <strong style="color:#5B52B5;">${depositFormatted}</strong>, marquez-le comme reçu dans votre tableau de bord pour que le contrat signé soit automatiquement envoyé au locataire.`)
-          : `<p style="margin:0 0 20px;">Marquez l'acompte comme reçu dans votre tableau de bord pour envoyer automatiquement le contrat signé au locataire.</p>`
-        }
-        ${divider()}
-        ${muted(`Signé le ${signedAtFormatted} — IP : ${ip}`)}
-      `;
+    // The signature is already stored: email failures must not surface as a signing error.
+    try {
       await resend.emails.send({
         from: fromEmail,
-        to: notifEmail,
-        replyTo: reservation.clientEmail,
-        subject: `Contrat signé par ${reservation.clientFirstName} ${reservation.clientLastName} — acompte en attente`,
+        to: reservation.clientEmail,
+        replyTo: managerReplyTo(property),
+        subject: `Signature enregistrée — ${property.name}`,
         html: buildEmailHtml({
           giteName: property.name,
           giteAddress,
           giteLogoUrl: property.logoUrl,
-          docLabel: 'Notification signature',
-          preheader: `${reservation.clientFirstName} ${reservation.clientLastName} a signé. En attente de l'acompte.`,
-          body: managerBody,
+          docLabel: 'Signature enregistrée',
+          preheader: "Votre signature a bien été enregistrée. Le contrat signé vous sera envoyé dès réception de l'acompte.",
+          greeting: reservation.clientFirstName,
+          body: clientBody,
         }),
       });
+
+      // Email au gérant — notification de signature
+      const notifEmail = property.notificationEmail || property.user?.email;
+      if (property.notifContractSigned && notifEmail) {
+        const signedAtFormatted = signedAt.toLocaleDateString('fr-FR', { day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+        const managerBody = `
+          <p style="margin:0 0 20px;"><strong style="color:#2C2C2A;">${escapeHtml(`${reservation.clientFirstName} ${reservation.clientLastName}`)}</strong> vient de signer son contrat de location pour le séjour du <strong style="color:#2C2C2A;">${dateEntree}</strong> au <strong style="color:#2C2C2A;">${dateSortie}</strong>.</p>
+          ${depositFormatted
+            ? infoBox(`Dès réception de l'acompte de <strong style="color:#5B52B5;">${depositFormatted}</strong>, marquez-le comme reçu dans votre tableau de bord pour que le contrat signé soit automatiquement envoyé au locataire.`)
+            : `<p style="margin:0 0 20px;">Marquez l'acompte comme reçu dans votre tableau de bord pour envoyer automatiquement le contrat signé au locataire.</p>`
+          }
+          ${divider()}
+          ${muted(escapeHtml(`Signé le ${signedAtFormatted} — IP : ${ip}`))}
+        `;
+        await resend.emails.send({
+          from: fromEmail,
+          to: notifEmail,
+          replyTo: reservation.clientEmail,
+          subject: `Contrat signé par ${reservation.clientFirstName} ${reservation.clientLastName} — acompte en attente`,
+          html: buildEmailHtml({
+            giteName: property.name,
+            giteAddress,
+            giteLogoUrl: property.logoUrl,
+            docLabel: 'Notification signature',
+            preheader: `${reservation.clientFirstName} ${reservation.clientLastName} a signé. En attente de l'acompte.`,
+            body: managerBody,
+          }),
+        });
+      }
+    } catch (mailErr) {
+      console.error('[sign] Email error after signature:', mailErr);
     }
 
     return NextResponse.json({ success: true });

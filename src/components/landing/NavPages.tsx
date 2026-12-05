@@ -12,8 +12,8 @@ export default function NavPages() {
           <img src="/logotype_KORDIA.svg" alt="Kordia" style={{ height: 36, width: 'auto', display: 'block' }} />
         </Link>
         <ul className="nav-pages-links">
-          <li><a href="/#fonctionnalites">Fonctionnalités</a></li>
-          <li><a href="/#tarifs">Tarifs</a></li>
+          <li><Link href="/#fonctionnalites">Fonctionnalités</Link></li>
+          <li><Link href="/#tarifs">Tarifs</Link></li>
           <li>
             <Link href="/contact" className={pathname === '/contact' ? 'active' : ''}>
               Contact

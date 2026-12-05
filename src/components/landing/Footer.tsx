@@ -14,10 +14,10 @@ export default function Footer() {
           <div className="footer-col">
             <h4>Produit</h4>
             <ul>
-              <li><a href="/#fonctionnalites">Fonctionnalités</a></li>
-              <li><a href="/#tarifs">Tarifs</a></li>
-              <li><a href="/#fonctionnalites">Sécurité &amp; eIDAS</a></li>
-              <li><a href="/#fonctionnalites">Nouveautés</a></li>
+              <li><Link href="/#fonctionnalites">Fonctionnalités</Link></li>
+              <li><Link href="/#tarifs">Tarifs</Link></li>
+              <li><Link href="/#fonctionnalites">Sécurité &amp; eIDAS</Link></li>
+              <li><Link href="/#fonctionnalites">Nouveautés</Link></li>
             </ul>
           </div>
 

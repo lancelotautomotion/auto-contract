@@ -233,7 +233,7 @@ async function _render(data: ContractData, sig: SignatureInfo | null): Promise<B
     // ── Header ──────────────────────────────────────────────────────────────
     const headerY = doc.y;
     if (logoBuffer) {
-      doc.image(logoBuffer, ml, headerY, { fit: [140, 48], align: 'left' });
+      doc.image(logoBuffer, ml, headerY, { fit: [140, 48] });
     }
 
     const infoLines = [

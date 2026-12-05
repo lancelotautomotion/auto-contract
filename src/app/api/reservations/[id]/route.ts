@@ -17,10 +17,12 @@ export async function PATCH(
 
   const body = await req.json();
 
-  const gite = await prisma.gite.findFirst({
-    where: { userId: ctx.userId, deletedAt: null },
-    include: { options: true },
-  });
+  const gite = existing.giteId
+    ? await prisma.gite.findFirst({
+        where: { id: existing.giteId, userId: ctx.userId },
+        include: { options: true },
+      })
+    : null;
 
   const selectedIds: string[] = Array.isArray(body.selectedOptionIds) ? body.selectedOptionIds : [];
   const selectedOptions = gite?.options.filter((o) => selectedIds.includes(o.id)) ?? [];
@@ -37,10 +39,10 @@ export async function PATCH(
       clientZipCode: body.clientZipCode ?? "",
       checkIn: new Date(body.checkIn),
       checkOut: new Date(body.checkOut),
-      rent: parseFloat(body.rent),
-      deposit: parseFloat(body.deposit),
-      cleaningFee: parseFloat(body.cleaningFee ?? 90),
-      touristTax: parseFloat(body.touristTax ?? 1.32),
+      rent: toAmount(body.rent),
+      deposit: toAmount(body.deposit),
+      cleaningFee: toAmount(body.cleaningFee ?? 90),
+      touristTax: toAmount(body.touristTax ?? 1.32),
       notes: body.notes ?? "",
       reservationOptions: {
         deleteMany: {},
@@ -72,4 +74,9 @@ export async function DELETE(
   await prisma.reservation.delete({ where: { id } });
 
   return NextResponse.json({ success: true });
+}
+
+function toAmount(value: unknown): number | null {
+  const n = parseFloat(String(value));
+  return Number.isFinite(n) ? n : null;
 }

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { resend, getFromEmail } from "@/lib/resend";
-import { buildEmailHtml, recapCard, ctaButton, divider, infoBox, muted, signOff } from "@/lib/emailTemplate";
+import { buildEmailHtml, recapCard, ctaButton, divider, infoBox, muted, signOff, escapeHtml } from "@/lib/emailTemplate";
 import { resolveReservationProperty, managerReplyTo } from "@/lib/reservationProperty";
 
 export const runtime = "nodejs";
@@ -71,7 +71,7 @@ export async function GET(req: Request) {
 
       const reminderNum = contract.reminderCount + 1;
       const body = `
-        <p style="margin:0 0 16px;">Nous vous contactons car votre contrat de location pour le <strong style="color:#2C2C2A;">${property.name}</strong> est toujours en attente de signature.</p>
+        <p style="margin:0 0 16px;">Nous vous contactons car votre contrat de location pour le <strong style="color:#2C2C2A;">${escapeHtml(property.name)}</strong> est toujours en attente de signature.</p>
         ${recapCard(
           [{ label: "Arrivée", value: dateEntree }, { label: "Départ", value: dateSortie }],
           rightCol.length > 0 ? rightCol : [{ label: "Séjour", value: `${dateEntree} → ${dateSortie}` }]
@@ -84,7 +84,7 @@ export async function GET(req: Request) {
           : ""
         }
         ${muted("Ce lien est personnel et sécurisé. La signature est conforme au règlement eIDAS.")}
-        ${signOff(property.name)}
+        ${signOff(escapeHtml(property.name))}
       `;
 
       const giteAddress = [property.address, property.zipCode, property.city].filter(Boolean).join(", ") || undefined;

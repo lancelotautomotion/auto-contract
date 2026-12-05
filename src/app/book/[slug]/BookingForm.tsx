@@ -120,7 +120,7 @@ export default function BookingForm({ giteSlug, giteName, giteCity, giteLogoUrl,
             <div className="bss-num">3</div>
             <div className="bss-body">
               <strong>Séjour confirmé</strong>
-              <span>Après signature et réception de l'acompte, vos dates sont bloquées.</span>
+              <span>Après signature et réception de l&apos;acompte, vos dates sont bloquées.</span>
             </div>
           </div>
         </div>
