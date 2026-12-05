@@ -86,10 +86,10 @@ function PreviewLine({ line, vars }: { line: Line; vars: Record<string, string> 
   }
 
   if (kind === 'article') {
-    return <p style={{ fontSize: '12px', fontWeight: 700, color: '#1C1C1A', margin: '10px 0 3px', letterSpacing: '0.3px' }}><RunsView runs={line.runs} vars={vars} /></p>;
+    return <p style={{ fontSize: '12px', fontWeight: 700, color: 'var(--k-ink)', margin: '10px 0 3px', letterSpacing: '0.3px' }}><RunsView runs={line.runs} vars={vars} /></p>;
   }
   if (kind === 'label') {
-    return <p style={{ fontSize: '11px', fontWeight: 700, color: '#7A7570', letterSpacing: '1px', margin: '12px 0 4px', borderBottom: '0.5px solid #CEC8BF', paddingBottom: '3px' }}><RunsView runs={line.runs} vars={vars} /></p>;
+    return <p style={{ fontSize: '11px', fontWeight: 700, color: 'var(--k-ink-2)', letterSpacing: '1px', margin: '12px 0 4px', borderBottom: '0.5px solid #CEC8BF', paddingBottom: '3px' }}><RunsView runs={line.runs} vars={vars} /></p>;
   }
 
   // Expand multi-line resolved values (e.g. {{options}} → plusieurs lignes)
@@ -101,7 +101,7 @@ function PreviewLine({ line, vars }: { line: Line; vars: Record<string, string> 
         {subLines.map((sub, i) => {
           if (!sub.trim()) return <div key={i} style={{ height: '4px' }} />;
           const isBullet = sub.trimStart().startsWith('-');
-          return <p key={i} style={{ fontSize: '11px', color: '#1C1C1A', margin: '1px 0', lineHeight: 1.5, paddingLeft: isBullet ? '8px' : undefined }}>{sub}</p>;
+          return <p key={i} style={{ fontSize: '11px', color: 'var(--k-ink)', margin: '1px 0', lineHeight: 1.5, paddingLeft: isBullet ? '8px' : undefined }}>{sub}</p>;
         })}
       </>
     );
@@ -109,7 +109,7 @@ function PreviewLine({ line, vars }: { line: Line; vars: Record<string, string> 
 
   const isBullet = runsPlain(line.runs).trimStart().startsWith('-');
   return (
-    <p style={{ fontSize: '11px', color: '#1C1C1A', margin: '1px 0', lineHeight: 1.5, textAlign: line.align, paddingLeft: isBullet ? '8px' : undefined }}>
+    <p style={{ fontSize: '11px', color: 'var(--k-ink)', margin: '1px 0', lineHeight: 1.5, textAlign: line.align, paddingLeft: isBullet ? '8px' : undefined }}>
       <RunsView runs={line.runs} vars={vars} />
     </p>
   );
@@ -225,8 +225,8 @@ const VAR_CATEGORY: Record<string, VarCat> = Object.fromEntries(
 
 const CHIP_COLORS: Record<VarCat, { bg: string; border: string; color: string }> = {
   client:  { bg: 'rgba(217,119,6,0.13)',   border: 'rgba(217,119,6,0.45)',   color: 'rgb(146,57,0)' },
-  booking: { bg: 'rgba(127,119,221,0.13)', border: 'rgba(127,119,221,0.45)', color: '#5B52B5' },
-  gite:    { bg: 'rgba(74,115,83,0.13)',   border: 'rgba(74,115,83,0.45)',   color: '#4A7353' },
+  booking: { bg: 'rgba(127,119,221,0.13)', border: 'rgba(127,119,221,0.45)', color: 'var(--k-brand-text)' },
+  gite:    { bg: 'rgba(74,115,83,0.13)',   border: 'rgba(74,115,83,0.45)',   color: 'var(--k-success-text)' },
   chambre: { bg: 'rgba(196,93,122,0.13)',  border: 'rgba(196,93,122,0.45)',  color: '#9B3E5A' },
 };
 
@@ -631,15 +631,15 @@ export default function EtablissementForm({ gite, guesthouse }: { gite?: GiteDat
     <>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', paddingBottom: '8px', borderBottom: '0.5px solid #CEC8BF', marginBottom: '8px' }}>
         <div style={{ width: '50px', height: '20px', backgroundColor: '#EDE8E1', borderRadius: '2px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <span style={{ fontSize: '6px', color: '#7A7570' }}>LOGO</span>
+          <span style={{ fontSize: '6px', color: 'var(--k-ink-2)' }}>LOGO</span>
         </div>
         <div style={{ textAlign: 'right' }}>
-          <p style={{ fontSize: '8.5px', fontWeight: 700, color: '#1C1C1A', margin: '0 0 1px' }}>{form.giteName || 'Nom du gîte'}</p>
-          <p style={{ fontSize: '7px', color: '#7A7570', margin: 0, lineHeight: 1.4 }}>{form.address || 'Adresse'}<br />{form.city || 'Ville'}</p>
+          <p style={{ fontSize: '8.5px', fontWeight: 700, color: 'var(--k-ink)', margin: '0 0 1px' }}>{form.giteName || 'Nom du gîte'}</p>
+          <p style={{ fontSize: '7px', color: 'var(--k-ink-2)', margin: 0, lineHeight: 1.4 }}>{form.address || 'Adresse'}<br />{form.city || 'Ville'}</p>
         </div>
       </div>
-      <p style={{ fontSize: '8.5px', fontWeight: 700, textAlign: 'center', letterSpacing: '0.8px', color: '#1C1C1A', margin: '0 0 2px' }}>CONTRAT DE LOCATION SAISONNIÈRE</p>
-      <p style={{ fontSize: '7px', textAlign: 'center', color: '#7A7570', margin: '0 0 8px' }}>Établi le {EXAMPLE_DATA.date_du_jour}</p>
+      <p style={{ fontSize: '8.5px', fontWeight: 700, textAlign: 'center', letterSpacing: '0.8px', color: 'var(--k-ink)', margin: '0 0 2px' }}>CONTRAT DE LOCATION SAISONNIÈRE</p>
+      <p style={{ fontSize: '7px', textAlign: 'center', color: 'var(--k-ink-2)', margin: '0 0 8px' }}>Établi le {EXAMPLE_DATA.date_du_jour}</p>
       {previewLineModels.map((line, i) => <PreviewLine key={i} line={line} vars={previewVars} />)}
     </>
   );
@@ -698,7 +698,7 @@ export default function EtablissementForm({ gite, guesthouse }: { gite?: GiteDat
             {bookingUrl ? (
               <div className="booking-card-link">
                 <div className="booking-card-url">
-                  <LinkIcon size={12} strokeWidth={1.4} style={{ flexShrink: 0, color: '#7F77DD' }} />
+                  <LinkIcon size={12} strokeWidth={1.4} style={{ flexShrink: 0, color: 'var(--k-brand-text)' }} />
                   <span>{bookingUrl}</span>
                 </div>
                 <div className="booking-card-actions">

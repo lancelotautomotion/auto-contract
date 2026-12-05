@@ -23,10 +23,10 @@ const SERVICE_OPTIONS: { value: MealService; label: string }[] = [
 ];
 
 export const TAG_OPTIONS: { value: MealTag; label: string; bg: string; color: string }[] = [
-  { value: "VEGETARIAN", label: "Végétarien", bg: "#E6F0E8", color: "#3E7A48" },
+  { value: "VEGETARIAN", label: "Végétarien", bg: "#E6F0E8", color: "var(--k-success-text)" },
   { value: "VEGAN", label: "Vegan", bg: "#D1EDD4", color: "#2D6A31" },
-  { value: "GLUTEN_FREE", label: "Sans gluten", bg: "#FCE3B0", color: "#8C6A00" },
-  { value: "LOCAL", label: "Local", bg: "#EFEDFC", color: "#5B52B5" },
+  { value: "GLUTEN_FREE", label: "Sans gluten", bg: "#FCE3B0", color: "var(--k-warning-text)" },
+  { value: "LOCAL", label: "Local", bg: "#EFEDFC", color: "var(--k-brand-text)" },
 ];
 
 export default function MealFormModal({
@@ -85,19 +85,19 @@ export default function MealFormModal({
       <div
         onClick={(e) => e.stopPropagation()}
         style={{
-          background: "#FFFFFF", borderRadius: "16px", width: "100%",
+          background: "var(--k-surface)", borderRadius: "16px", width: "100%",
           maxWidth: "540px", maxHeight: "calc(100dvh - 40px)", overflow: "auto",
           boxShadow: "0 24px 48px rgba(28,28,26,0.18)",
           fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "18px 22px", borderBottom: "1px solid #EFEDE8" }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "18px 22px", borderBottom: "1px solid var(--k-line-soft)" }}>
           <div style={{ fontSize: "16px", fontWeight: 700, color: "var(--ink)" }}>
             {isEdit ? "Modifier la formule" : "Nouvelle formule"}
           </div>
           <button
             type="button" onClick={onClose} aria-label="Fermer"
-            style={{ background: "transparent", border: "none", cursor: "pointer", padding: "4px", color: "#71716E" }}
+            style={{ background: "transparent", border: "none", cursor: "pointer", padding: "4px", color: "var(--k-ink-2)" }}
           >
             <X size={18} strokeWidth={1.6} />
           </button>
@@ -183,9 +183,9 @@ export default function MealFormModal({
             </div>
           </div>
 
-          {error && <p style={{ fontSize: "12px", color: "#b91c1c", margin: "8px 0 0" }}>{error}</p>}
+          {error && <p style={{ fontSize: "12px", color: "var(--k-danger-text)", margin: "8px 0 0" }}>{error}</p>}
 
-          <div style={{ display: "flex", gap: "10px", justifyContent: "flex-end", marginTop: "20px", borderTop: "1px solid #EFEDE8", paddingTop: "16px" }}>
+          <div style={{ display: "flex", gap: "10px", justifyContent: "flex-end", marginTop: "20px", borderTop: "1px solid var(--k-line-soft)", paddingTop: "16px" }}>
             <button type="button" className="btn btn-outline" onClick={onClose} disabled={saving}>
               Annuler
             </button>

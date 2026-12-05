@@ -192,8 +192,8 @@ export default function RoomsManager({
       </div>
 
       {capacityExceeded && (
-        <div style={{ display: "flex", gap: "10px", background: "#FEF3CD", border: "1px solid #F5C842", borderRadius: "10px", padding: "12px 14px", marginBottom: "16px", fontSize: "12.5px", color: "#7B4F0A" }}>
-          <AlertTriangle size={15} strokeWidth={1.4} style={{ flexShrink: 0, color: "#B7791F", marginTop: "1px" }} />
+        <div style={{ display: "flex", gap: "10px", background: "var(--k-warning-tint)", border: "1px solid #F5C842", borderRadius: "10px", padding: "12px 14px", marginBottom: "16px", fontSize: "12.5px", color: "var(--k-warning-text)" }}>
+          <AlertTriangle size={15} strokeWidth={1.4} style={{ flexShrink: 0, color: "var(--k-warning-text)", marginTop: "1px" }} />
           <span>Capacité totale ({totalCapacity} pers.) supérieure au plafond légal de {MAX_CAPACITY} pour une maison d&apos;hôtes.</span>
         </div>
       )}
@@ -202,12 +202,12 @@ export default function RoomsManager({
       {!savedGhSlug && (
         <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap", padding: "10px 14px", background: "#EEF0FB", border: "1px solid #D5D2F0", borderRadius: "10px", marginBottom: "16px" }}>
           <LinkIcon size={14} strokeWidth={1.4} color="#7F77DD" style={{ flexShrink: 0 }} />
-          <span style={{ fontSize: "12px", color: "#5B52B5", fontWeight: 600, flexShrink: 0 }}>URL de l&apos;établissement :</span>
+          <span style={{ fontSize: "12px", color: "var(--k-brand-text)", fontWeight: 600, flexShrink: 0 }}>URL de l&apos;établissement :</span>
           <span style={{ fontSize: "12px", color: "var(--ink-lighter)", flexShrink: 0 }}>kordia.fr/book/</span>
           <input
             type="text" placeholder="le-clous" value={ghSlug}
             onChange={(e) => setGhSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-"))}
-            style={{ flex: "1 1 140px", border: "1px solid #D5D2F0", borderRadius: "7px", padding: "5px 10px", fontSize: "12.5px", fontFamily: "inherit", outline: "none", background: "#fff" }}
+            style={{ flex: "1 1 140px", border: "1px solid #D5D2F0", borderRadius: "7px", padding: "5px 10px", fontSize: "12.5px", fontFamily: "inherit", outline: "none", background: "var(--k-surface)" }}
           />
           <SlugStateBadge state={ghSlugState} reason={ghSlugReason} />
           <button type="button" className="btn btn-outline" style={{ fontSize: "12px", padding: "5px 12px" }}
@@ -249,7 +249,7 @@ export default function RoomsManager({
             <Settings2 size={13} strokeWidth={1.4} />
             Modifier le préfixe d&apos;URL de l&apos;établissement (<strong style={{ color: "var(--violet)" }}>{savedGhSlug}</strong>)
           </summary>
-          <div style={{ marginTop: "10px", display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap", padding: "10px 14px", background: "#F8F6F1", border: "1px solid #EFEDE8", borderRadius: "10px" }}>
+          <div style={{ marginTop: "10px", display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap", padding: "10px 14px", background: "var(--k-surface-2)", border: "1px solid var(--k-line-soft)", borderRadius: "10px" }}>
             <span style={{ fontSize: "12px", color: "var(--ink-lighter)" }}>kordia.fr/book/</span>
             <input
               type="text" value={ghSlug}
@@ -265,11 +265,11 @@ export default function RoomsManager({
         </details>
       )}
 
-      {warning && <p style={{ fontSize: "12px", color: "#B7791F", marginTop: "8px" }}>{warning}</p>}
+      {warning && <p style={{ fontSize: "12px", color: "var(--k-warning-text)", marginTop: "8px" }}>{warning}</p>}
 
       {/* Formulaire ajout chambre */}
       {showAdd && !maxReached && (
-        <form onSubmit={addRoom} style={{ marginTop: "16px", padding: "16px", background: "#F8F6F1", border: "1px solid #EFEDE8", borderRadius: "12px", display: "flex", flexDirection: "column", gap: "10px" }}>
+        <form onSubmit={addRoom} style={{ marginTop: "16px", padding: "16px", background: "var(--k-surface-2)", border: "1px solid var(--k-line-soft)", borderRadius: "12px", display: "flex", flexDirection: "column", gap: "10px" }}>
           <div style={{ fontSize: "13px", fontWeight: 700, color: "var(--ink)", display: "flex", alignItems: "center", gap: "6px" }}>
             <Sparkles size={14} strokeWidth={1.4} color="var(--violet)" />
             Nouvelle chambre
@@ -301,7 +301,7 @@ export default function RoomsManager({
       {maxReached && (
         <p style={{ fontSize: "12.5px", color: "var(--ink-lighter)", marginTop: "12px", fontStyle: "italic" }}>Limite de {MAX_ROOMS} chambres atteinte.</p>
       )}
-      {error && <p style={{ fontSize: "12px", color: "#b91c1c", marginTop: "10px" }}>{error}</p>}
+      {error && <p style={{ fontSize: "12px", color: "var(--k-danger-text)", marginTop: "10px" }}>{error}</p>}
     </div>
   );
 }
@@ -311,7 +311,7 @@ function InputGroup({ suffix, children }: { suffix: string; children: React.Reac
   return (
     <div style={{
       display: "flex", alignItems: "stretch",
-      border: "1px solid var(--line)", borderRadius: "8px", overflow: "hidden", background: "#fff",
+      border: "1px solid var(--line)", borderRadius: "8px", overflow: "hidden", background: "var(--k-surface)",
     }}>
       {/* clone children stripping their own border */}
       <div style={{ display: "contents" }}>
@@ -319,7 +319,7 @@ function InputGroup({ suffix, children }: { suffix: string; children: React.Reac
       </div>
       <span style={{
         padding: "0 10px", display: "flex", alignItems: "center",
-        fontSize: "12px", color: "var(--ink-lighter)", background: "#F8F6F1",
+        fontSize: "12px", color: "var(--ink-lighter)", background: "var(--k-surface-2)",
         borderLeft: "1px solid var(--line)", whiteSpace: "nowrap", userSelect: "none",
       }}>{suffix}</span>
     </div>
@@ -330,12 +330,12 @@ function SlugStateBadge({ state, reason }: { state: AvailState; reason: string }
   if (state === "idle") return null;
   if (state === "checking") return <span style={{ fontSize: "11.5px", color: "var(--ink-lighter)", fontStyle: "italic" }}>Vérification…</span>;
   if (state === "available") return (
-    <span style={{ display: "inline-flex", alignItems: "center", gap: "4px", fontSize: "11.5px", fontWeight: 700, color: "#3E7A48" }}>
+    <span style={{ display: "inline-flex", alignItems: "center", gap: "4px", fontSize: "11.5px", fontWeight: 700, color: "var(--k-success-text)" }}>
       <Check size={12} strokeWidth={1.6} />Disponible
     </span>
   );
   return (
-    <span style={{ display: "inline-flex", alignItems: "center", gap: "4px", fontSize: "11.5px", fontWeight: 700, color: "#b91c1c" }} title={reason}>
+    <span style={{ display: "inline-flex", alignItems: "center", gap: "4px", fontSize: "11.5px", fontWeight: 700, color: "var(--k-danger-text)" }} title={reason}>
       <X size={12} strokeWidth={1.6} />{state === "invalid" ? "Invalide" : "Indisponible"}
     </span>
   );
@@ -424,7 +424,7 @@ function RoomCard({
   return (
     <div style={{
       background: room.active ? "#fff" : "#FAFAF8",
-      border: "1px solid #EFEDE8",
+      border: "1px solid var(--k-line-soft)",
       borderLeft: `3px solid ${room.active ? borderColor : "#D0CEC8"}`,
       borderRadius: "12px",
       overflow: "hidden",
@@ -447,14 +447,14 @@ function RoomCard({
 
         {/* Badges */}
         <div style={{ display: "flex", gap: "6px", alignItems: "center", flexShrink: 0 }}>
-          <span style={{ display: "inline-flex", alignItems: "center", gap: "4px", fontSize: "11.5px", fontWeight: 600, color: "var(--ink-lighter)", background: "#F3F2EE", padding: "3px 9px", borderRadius: "20px" }}>
+          <span style={{ display: "inline-flex", alignItems: "center", gap: "4px", fontSize: "11.5px", fontWeight: 600, color: "var(--ink-lighter)", background: "var(--k-surface-2)", padding: "3px 9px", borderRadius: "20px" }}>
             <Users size={11} strokeWidth={1.5} />{room.capacity} pers.
           </span>
-          <span style={{ display: "inline-flex", alignItems: "center", gap: "4px", fontSize: "11.5px", fontWeight: 600, color: "#3E7A48", background: "#EEF5EF", padding: "3px 9px", borderRadius: "20px" }}>
+          <span style={{ display: "inline-flex", alignItems: "center", gap: "4px", fontSize: "11.5px", fontWeight: 600, color: "var(--k-success-text)", background: "var(--k-success-tint)", padding: "3px 9px", borderRadius: "20px" }}>
             {room.basePrice} €/nuit
           </span>
           {!room.active && (
-            <span style={{ fontSize: "10.5px", fontWeight: 700, color: "#A3A3A0", background: "#F3F2EE", padding: "2px 8px", borderRadius: "20px", textTransform: "uppercase", letterSpacing: "0.4px" }}>
+            <span style={{ fontSize: "10.5px", fontWeight: 700, color: "var(--k-ink-3)", background: "var(--k-surface-2)", padding: "2px 8px", borderRadius: "20px", textTransform: "uppercase", letterSpacing: "0.4px" }}>
               Inactive
             </span>
           )}
@@ -478,7 +478,7 @@ function RoomCard({
 
       {/* Panneau déroulé */}
       {open && (
-        <div style={{ padding: "0 16px 16px", borderTop: "1px solid #F0EDE8" }}>
+        <div style={{ padding: "0 16px 16px", borderTop: "1px solid var(--k-line-soft)" }}>
 
           {/* Champs d'édition */}
           <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", marginTop: "14px", alignItems: "stretch" }}>
@@ -501,18 +501,18 @@ function RoomCard({
           </div>
 
           {/* Slug + URL */}
-          <div style={{ marginTop: "12px", padding: "10px 12px", background: "#F8F6F1", borderRadius: "10px" }}>
+          <div style={{ marginTop: "12px", padding: "10px 12px", background: "var(--k-surface-2)", borderRadius: "10px" }}>
             <div style={{ fontSize: "11px", fontWeight: 700, color: "var(--ink-lighter)", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: "6px" }}>
               Identifiant URL
             </div>
             <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
-              <input type="text" className="form-input" style={{ flex: "1 1 180px", background: "#fff" }} placeholder="chambre-rose" value={slug}
+              <input type="text" className="form-input" style={{ flex: "1 1 180px", background: "var(--k-surface)" }} placeholder="chambre-rose" value={slug}
                 onChange={(e) => { setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-")); setSaveMsg(null); }} />
               <SlugStateBadge state={slugState} reason={slugReason} />
             </div>
             {fullUrl ? (
               <div style={{ display: "flex", gap: "8px", alignItems: "center", marginTop: "8px", flexWrap: "wrap" }}>
-                <div style={{ display: "flex", alignItems: "center", gap: "6px", flex: "1 1 220px", background: "#fff", border: "1px solid #EFEDE8", borderRadius: "8px", padding: "7px 10px", fontSize: "12px", color: "#5B52B5", minWidth: 0 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: "6px", flex: "1 1 220px", background: "var(--k-surface)", border: "1px solid var(--k-line-soft)", borderRadius: "8px", padding: "7px 10px", fontSize: "12px", color: "var(--k-brand-text)", minWidth: 0 }}>
                   <ExternalLink size={12} strokeWidth={1.4} style={{ flexShrink: 0 }} />
                   <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{fullUrl}</span>
                 </div>
@@ -521,7 +521,7 @@ function RoomCard({
                 </button>
               </div>
             ) : !guesthouseSlug && ghSlug ? (
-              <p style={{ fontSize: "11px", color: "#B7791F", marginTop: "6px" }}>Enregistrez d&apos;abord le préfixe d&apos;établissement pour activer le lien public.</p>
+              <p style={{ fontSize: "11px", color: "var(--k-warning-text)", marginTop: "6px" }}>Enregistrez d&apos;abord le préfixe d&apos;établissement pour activer le lien public.</p>
             ) : !savedSlug.current ? (
               <p style={{ fontSize: "11px", color: "var(--ink-lighter)", marginTop: "6px", fontStyle: "italic" }}>Enregistrez un identifiant pour activer le lien de réservation.</p>
             ) : null}
@@ -568,10 +568,10 @@ function RoomCard({
           </div>
 
           {/* Actions bas de carte */}
-          <div style={{ display: "flex", gap: "8px", marginTop: "14px", paddingTop: "12px", borderTop: "1px dashed #EFEDE8", alignItems: "center", flexWrap: "wrap" }}>
+          <div style={{ display: "flex", gap: "8px", marginTop: "14px", paddingTop: "12px", borderTop: "1px dashed var(--k-line-soft)", alignItems: "center", flexWrap: "wrap" }}>
             {/* Supprimer — discret, à gauche */}
             <button type="button"
-              style={{ background: "transparent", border: "none", padding: "6px 4px", cursor: "pointer", display: "flex", alignItems: "center", gap: "5px", fontSize: "12px", color: "#b91c1c", fontFamily: "inherit", opacity: 0.7 }}
+              style={{ background: "transparent", border: "none", padding: "6px 4px", cursor: "pointer", display: "flex", alignItems: "center", gap: "5px", fontSize: "12px", color: "var(--k-danger-text)", fontFamily: "inherit", opacity: 0.7 }}
               onClick={onRemove}
               title="Supprimer la chambre">
               <Trash2 size={13} strokeWidth={1.4} />

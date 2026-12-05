@@ -59,12 +59,12 @@ export default function TableDhotesCapacitySettings({
             <span style={{ fontSize: "12px", color: "var(--ink-lighter)", fontStyle: "italic" }}>Enregistrement…</span>
           )}
           {status === "saved" && (
-            <span style={{ display: "inline-flex", alignItems: "center", gap: "4px", fontSize: "12px", color: "#3E7A48", fontWeight: 600 }}>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: "4px", fontSize: "12px", color: "var(--k-success-text)", fontWeight: 600 }}>
               <Check size={13} strokeWidth={1.8} />Enregistré
             </span>
           )}
           {status === "error" && (
-            <span style={{ fontSize: "12px", color: "#b91c1c" }}>Erreur lors de l&apos;enregistrement.</span>
+            <span style={{ fontSize: "12px", color: "var(--k-danger-text)" }}>Erreur lors de l&apos;enregistrement.</span>
           )}
         </div>
         <p style={{ fontSize: "11.5px", color: "var(--ink-lighter)", margin: "6px 0 0", lineHeight: 1.4 }}>

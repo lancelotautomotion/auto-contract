@@ -204,14 +204,14 @@ function AddGiteModal({
       }}
     >
       <div style={{
-        background: 'var(--white, #fff)', borderRadius: '16px', padding: '32px',
+        background: 'var(--white, var(--k-surface))', borderRadius: '16px', padding: '32px',
         width: '100%', maxWidth: '420px', boxShadow: '0 20px 60px rgba(0,0,0,.2)',
         fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
       }}>
-        <h2 style={{ fontSize: '18px', fontWeight: 800, color: '#2C2C2A', letterSpacing: '-0.02em', marginBottom: '6px' }}>
+        <h2 style={{ fontSize: '18px', fontWeight: 800, color: 'var(--k-ink)', letterSpacing: '-0.02em', marginBottom: '6px' }}>
           Ajouter un hébergement
         </h2>
-        <p style={{ fontSize: '13px', color: '#71716E', lineHeight: 1.6, marginBottom: willChangePrice ? '16px' : '24px' }}>
+        <p style={{ fontSize: '13px', color: 'var(--k-ink-2)', lineHeight: 1.6, marginBottom: willChangePrice ? '16px' : '24px' }}>
           Vous pouvez configurer les contrats, les options et la page de réservation après la création.
         </p>
 
@@ -222,11 +222,11 @@ function AddGiteModal({
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
               <Info size={16} strokeWidth={1.4} color="#5B52B5" style={{ flexShrink: 0 }} />
-              <span style={{ fontSize: '13px', fontWeight: 800, color: '#5B52B5' }}>
+              <span style={{ fontSize: '13px', fontWeight: 800, color: 'var(--k-brand-text)' }}>
                 Votre tarif évolue
               </span>
             </div>
-            <p style={{ fontSize: '12.5px', color: '#5B52B5', lineHeight: 1.6, margin: 0 }}>
+            <p style={{ fontSize: '12.5px', color: 'var(--k-brand-text)', lineHeight: 1.6, margin: 0 }}>
               En ajoutant un 2<sup>e</sup> hébergement, votre abonnement passe de{' '}
               <strong>10 €</strong> à <strong>20 € HT/mois</strong> (forfait 2 à 5 hébergements).
               {planActive
@@ -238,7 +238,7 @@ function AddGiteModal({
 
         <form onSubmit={handleSubmit}>
           <div style={{ marginBottom: '16px' }}>
-            <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#71716E', textTransform: 'uppercase', letterSpacing: '.05em', marginBottom: '8px' }}>
+            <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--k-ink-2)', textTransform: 'uppercase', letterSpacing: '.05em', marginBottom: '8px' }}>
               Nom de l&apos;hébergement *
             </label>
             <input
@@ -251,7 +251,7 @@ function AddGiteModal({
                 width: '100%', boxSizing: 'border-box',
                 fontFamily: 'inherit', fontSize: '14px', fontWeight: 500,
                 padding: '11px 13px', borderRadius: '10px', outline: 'none',
-                border: '1.5px solid #E8E6E1', color: '#2C2C2A', background: '#fff',
+                border: '1.5px solid var(--k-line)', color: 'var(--k-ink)', background: 'var(--k-surface)',
                 transition: 'border-color .2s',
               }}
               onFocus={e => { e.currentTarget.style.borderColor = '#7F77DD'; }}
@@ -260,7 +260,7 @@ function AddGiteModal({
           </div>
 
           <div style={{ marginBottom: '24px' }}>
-            <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#71716E', textTransform: 'uppercase', letterSpacing: '.05em', marginBottom: '8px' }}>
+            <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--k-ink-2)', textTransform: 'uppercase', letterSpacing: '.05em', marginBottom: '8px' }}>
               Adresse <span style={{ fontWeight: 400, textTransform: 'none' }}>(optionnel)</span>
             </label>
             <input
@@ -272,7 +272,7 @@ function AddGiteModal({
                 width: '100%', boxSizing: 'border-box',
                 fontFamily: 'inherit', fontSize: '14px', fontWeight: 500,
                 padding: '11px 13px', borderRadius: '10px', outline: 'none',
-                border: '1.5px solid #E8E6E1', color: '#2C2C2A', background: '#fff',
+                border: '1.5px solid var(--k-line)', color: 'var(--k-ink)', background: 'var(--k-surface)',
                 transition: 'border-color .2s',
               }}
               onFocus={e => { e.currentTarget.style.borderColor = '#7F77DD'; }}
@@ -281,7 +281,7 @@ function AddGiteModal({
           </div>
 
           {error && (
-            <p style={{ fontSize: '12px', color: '#b91c1c', marginBottom: '12px' }}>{error}</p>
+            <p style={{ fontSize: '12px', color: 'var(--k-danger-text)', marginBottom: '12px' }}>{error}</p>
           )}
 
           <div style={{ display: 'flex', gap: '10px' }}>
@@ -291,7 +291,7 @@ function AddGiteModal({
               style={{
                 flex: 1, fontFamily: 'inherit', fontSize: '14px', fontWeight: 600,
                 padding: '11px', borderRadius: '10px', cursor: 'pointer',
-                border: '1.5px solid #E8E6E1', background: '#fff', color: '#2C2C2A',
+                border: '1.5px solid var(--k-line)', background: 'var(--k-surface)', color: 'var(--k-ink)',
               }}
             >
               Annuler
@@ -302,7 +302,7 @@ function AddGiteModal({
               style={{
                 flex: 1, fontFamily: 'inherit', fontSize: '14px', fontWeight: 700,
                 padding: '11px', borderRadius: '10px', cursor: loading ? 'wait' : 'pointer',
-                border: 'none', background: '#7F77DD', color: '#fff',
+                border: 'none', background: 'var(--k-brand)', color: '#fff',
                 opacity: !name.trim() ? 0.6 : 1,
                 transition: 'opacity .2s',
               }}
@@ -329,7 +329,7 @@ function UpgradeModal({ onClose }: { onClose: () => void }) {
       }}
     >
       <div style={{
-        background: '#fff', borderRadius: '16px', padding: '32px',
+        background: 'var(--k-surface)', borderRadius: '16px', padding: '32px',
         width: '100%', maxWidth: '420px', boxShadow: '0 20px 60px rgba(0,0,0,.2)',
         fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
         textAlign: 'center',
@@ -337,14 +337,14 @@ function UpgradeModal({ onClose }: { onClose: () => void }) {
         <div style={{ width: '56px', height: '56px', borderRadius: '16px', background: '#F0EFFC', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 20px' }}>
           <Star size={28} strokeWidth={1.6} color="#7F77DD" />
         </div>
-        <h2 style={{ fontSize: '20px', fontWeight: 800, color: '#2C2C2A', letterSpacing: '-0.02em', marginBottom: '10px' }}>
+        <h2 style={{ fontSize: '20px', fontWeight: 800, color: 'var(--k-ink)', letterSpacing: '-0.02em', marginBottom: '10px' }}>
           Gérez jusqu&apos;à 5 hébergements
         </h2>
-        <p style={{ fontSize: '14px', color: '#71716E', lineHeight: 1.7, marginBottom: '8px' }}>
+        <p style={{ fontSize: '14px', color: 'var(--k-ink-2)', lineHeight: 1.7, marginBottom: '8px' }}>
           Votre plan <strong>Essentiel</strong> couvre jusqu&apos;à 5 hébergements entiers.
         </p>
-        <p style={{ fontSize: '14px', color: '#71716E', lineHeight: 1.7, marginBottom: '28px' }}>
-          La facturation passe à <strong style={{ color: '#7F77DD' }}>20&nbsp;€/mois</strong> dès le 2<sup>e</sup> hébergement (au lieu de 10&nbsp;€/mois pour 1 seul).
+        <p style={{ fontSize: '14px', color: 'var(--k-ink-2)', lineHeight: 1.7, marginBottom: '28px' }}>
+          La facturation passe à <strong style={{ color: 'var(--k-brand-text)' }}>20&nbsp;€/mois</strong> dès le 2<sup>e</sup> hébergement (au lieu de 10&nbsp;€/mois pour 1 seul).
         </p>
         <div style={{ display: 'flex', gap: '10px' }}>
           <button
@@ -352,7 +352,7 @@ function UpgradeModal({ onClose }: { onClose: () => void }) {
             style={{
               flex: 1, fontFamily: 'inherit', fontSize: '14px', fontWeight: 600,
               padding: '12px', borderRadius: '10px', cursor: 'pointer',
-              border: '1.5px solid #E8E6E1', background: '#fff', color: '#2C2C2A',
+              border: '1.5px solid var(--k-line)', background: 'var(--k-surface)', color: 'var(--k-ink)',
             }}
           >
             Pas maintenant
@@ -362,7 +362,7 @@ function UpgradeModal({ onClose }: { onClose: () => void }) {
             style={{
               flex: 1, fontFamily: 'inherit', fontSize: '14px', fontWeight: 700,
               padding: '12px', borderRadius: '10px', cursor: 'pointer',
-              border: 'none', background: '#7F77DD', color: '#fff',
+              border: 'none', background: 'var(--k-brand)', color: '#fff',
               textDecoration: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center',
             }}
           >
@@ -387,18 +387,18 @@ function MaxReachedModal({ onClose }: { onClose: () => void }) {
       }}
     >
       <div style={{
-        background: '#fff', borderRadius: '16px', padding: '32px',
+        background: 'var(--k-surface)', borderRadius: '16px', padding: '32px',
         width: '100%', maxWidth: '420px', boxShadow: '0 20px 60px rgba(0,0,0,.2)',
         fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
         textAlign: 'center',
       }}>
-        <div style={{ width: '56px', height: '56px', borderRadius: '16px', background: '#F0FDF4', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 20px' }}>
+        <div style={{ width: '56px', height: '56px', borderRadius: '16px', background: 'var(--k-success-tint)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 20px' }}>
           <AlertTriangle size={28} strokeWidth={1.6} color="#689D71" />
         </div>
-        <h2 style={{ fontSize: '20px', fontWeight: 800, color: '#2C2C2A', letterSpacing: '-0.02em', marginBottom: '10px' }}>
+        <h2 style={{ fontSize: '20px', fontWeight: 800, color: 'var(--k-ink)', letterSpacing: '-0.02em', marginBottom: '10px' }}>
           Limite de 5 hébergements atteinte
         </h2>
-        <p style={{ fontSize: '14px', color: '#71716E', lineHeight: 1.7, marginBottom: '28px' }}>
+        <p style={{ fontSize: '14px', color: 'var(--k-ink-2)', lineHeight: 1.7, marginBottom: '28px' }}>
           Votre plan <strong>Essentiel</strong> couvre jusqu&apos;à 5 hébergements. Un plan <strong>Kordia Étape</strong> sur-mesure pour les gestionnaires de plus grands parcs est en cours de développement. Contactez-nous pour en savoir plus.
         </p>
         <div style={{ display: 'flex', gap: '10px' }}>
@@ -407,7 +407,7 @@ function MaxReachedModal({ onClose }: { onClose: () => void }) {
             style={{
               flex: 1, fontFamily: 'inherit', fontSize: '14px', fontWeight: 600,
               padding: '12px', borderRadius: '10px', cursor: 'pointer',
-              border: '1.5px solid #E8E6E1', background: '#fff', color: '#2C2C2A',
+              border: '1.5px solid var(--k-line)', background: 'var(--k-surface)', color: 'var(--k-ink)',
             }}
           >
             Fermer
@@ -417,7 +417,7 @@ function MaxReachedModal({ onClose }: { onClose: () => void }) {
             style={{
               flex: 1, fontFamily: 'inherit', fontSize: '14px', fontWeight: 700,
               padding: '12px', borderRadius: '10px', cursor: 'pointer',
-              border: 'none', background: '#689D71', color: '#fff',
+              border: 'none', background: 'var(--k-success)', color: '#fff',
               textDecoration: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center',
             }}
           >

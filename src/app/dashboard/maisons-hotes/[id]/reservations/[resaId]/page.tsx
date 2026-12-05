@@ -85,12 +85,12 @@ export default async function GuesthouseReservationDetailPage({
         {reservation.status === "PENDING_REVIEW" && (
           <div style={{
             display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "12px",
-            background: "#FEF3CD", border: "1px solid #F5C842", borderRadius: "10px",
+            background: "var(--k-warning-tint)", border: "1px solid #F5C842", borderRadius: "10px",
             padding: "14px 16px", marginBottom: "20px",
           }}>
             <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-              <Info size={18} strokeWidth={1.4} style={{ flexShrink: 0, color: "#B7791F" }} />
-              <div style={{ fontSize: "13px", fontWeight: 600, color: "#7B4F0A" }}>
+              <Info size={18} strokeWidth={1.4} style={{ flexShrink: 0, color: "var(--k-warning-text)" }} />
+              <div style={{ fontSize: "13px", fontWeight: 600, color: "var(--k-warning-text)" }}>
                 Cette demande est en attente de traitement.
               </div>
             </div>
@@ -106,10 +106,10 @@ export default async function GuesthouseReservationDetailPage({
 
         {/* Allergies — badge rouge visible */}
         {reservation.dietaryNotes?.trim() && (
-          <div style={{ display: "flex", alignItems: "flex-start", gap: "12px", background: "#FDECEC", border: "1px solid #F5B5B5", borderRadius: "10px", padding: "14px 16px", marginBottom: "20px" }}>
-            <AlertTriangle size={18} strokeWidth={1.4} style={{ flexShrink: 0, color: "#B91C1C", marginTop: "1px" }} />
+          <div style={{ display: "flex", alignItems: "flex-start", gap: "12px", background: "var(--k-danger-tint)", border: "1px solid #F5B5B5", borderRadius: "10px", padding: "14px 16px", marginBottom: "20px" }}>
+            <AlertTriangle size={18} strokeWidth={1.4} style={{ flexShrink: 0, color: "var(--k-danger-text)", marginTop: "1px" }} />
             <div>
-              <div style={{ fontSize: "13px", fontWeight: 700, color: "#B91C1C", marginBottom: "4px" }}>Allergies / Régimes spécifiques</div>
+              <div style={{ fontSize: "13px", fontWeight: 700, color: "var(--k-danger-text)", marginBottom: "4px" }}>Allergies / Régimes spécifiques</div>
               <div style={{ fontSize: "13px", color: "#7F1D1D", lineHeight: 1.5 }}>{reservation.dietaryNotes}</div>
             </div>
           </div>

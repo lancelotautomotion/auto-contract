@@ -112,7 +112,7 @@ export default async function GuesthousePlanningPage({ params }: { params: Promi
                 <span style={{
                   display: "inline-flex", alignItems: "center", justifyContent: "center",
                   width: "28px", height: "28px", borderRadius: "8px",
-                  background: "#EBF5EF", color: "#4A7353", flexShrink: 0,
+                  background: "#EBF5EF", color: "var(--k-success-text)", flexShrink: 0,
                 }}>
                   <CalendarDays size={14} strokeWidth={1.4} />
                 </span>
@@ -190,12 +190,12 @@ export default async function GuesthousePlanningPage({ params }: { params: Promi
                             {r.clientFirstName} {r.clientLastName}
                           </span>
                           {isToday && (
-                            <span style={{ fontSize: "10px", fontWeight: 700, color: "#5B52B5", background: "#EFEDFC", borderRadius: "20px", padding: "1px 7px", flexShrink: 0 }}>
+                            <span style={{ fontSize: "10px", fontWeight: 700, color: "var(--k-brand-text)", background: "var(--k-brand-tint)", borderRadius: "20px", padding: "1px 7px", flexShrink: 0 }}>
                               Aujourd&apos;hui
                             </span>
                           )}
                           {isTomorrow && (
-                            <span style={{ fontSize: "10px", fontWeight: 700, color: "#4A7353", background: "#EBF5EF", borderRadius: "20px", padding: "1px 7px", flexShrink: 0 }}>
+                            <span style={{ fontSize: "10px", fontWeight: 700, color: "var(--k-success-text)", background: "#EBF5EF", borderRadius: "20px", padding: "1px 7px", flexShrink: 0 }}>
                               Demain
                             </span>
                           )}

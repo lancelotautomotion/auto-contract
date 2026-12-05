@@ -107,32 +107,32 @@ function ReservationTooltip({ reservation: r, rect }: { reservation: Reservation
   return (
     <div style={{
       position: 'fixed', top, left, transform: 'translateY(-100%)',
-      width: '220px', background: '#fff', border: '1px solid #E8E6E1',
+      width: '220px', background: 'var(--k-surface)', border: '1px solid var(--k-line)',
       borderRadius: '12px', boxShadow: '0 8px 24px rgba(0,0,0,0.12)',
       padding: '14px', zIndex: 9999, pointerEvents: 'none',
       fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
     }}>
-      <div style={{ position: 'absolute', bottom: '-6px', left: '50%', transform: 'translateX(-50%)', width: '10px', height: '10px', background: '#fff', border: '1px solid #E8E6E1', borderTop: 'none', borderLeft: 'none', rotate: '45deg' }} />
+      <div style={{ position: 'absolute', bottom: '-6px', left: '50%', transform: 'translateX(-50%)', width: '10px', height: '10px', background: 'var(--k-surface)', border: '1px solid var(--k-line)', borderTop: 'none', borderLeft: 'none', rotate: '45deg' }} />
       <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '12px' }}>
         <div style={{ width: '34px', height: '34px', borderRadius: '50%', background: color.bg, color: color.text, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '12px', fontWeight: 700, flexShrink: 0 }}>{initials}</div>
         <div>
-          <div style={{ fontSize: '13px', fontWeight: 700, color: '#2C2C2A', lineHeight: 1.2 }}>{r.clientFirstName} {r.clientLastName}</div>
+          <div style={{ fontSize: '13px', fontWeight: 700, color: 'var(--k-ink)', lineHeight: 1.2 }}>{r.clientFirstName} {r.clientLastName}</div>
           <div style={{ display: 'inline-flex', marginTop: '3px', background: statusStyle.bg, color: statusStyle.color, fontSize: '10px', fontWeight: 600, borderRadius: '20px', padding: '2px 8px' }}>{statusStyle.label}</div>
         </div>
       </div>
       <div style={{ display: 'flex', gap: '6px', marginBottom: '8px' }}>
-        <div style={{ flex: 1, background: '#F7F4F0', borderRadius: '8px', padding: '7px 10px' }}>
-          <div style={{ fontSize: '9px', fontWeight: 700, color: '#A3A3A0', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: '2px' }}>Arrivée</div>
-          <div style={{ fontSize: '12px', fontWeight: 600, color: '#2C2C2A' }}>{fmtDate(r.checkIn)}</div>
+        <div style={{ flex: 1, background: 'var(--k-surface-2)', borderRadius: '8px', padding: '7px 10px' }}>
+          <div style={{ fontSize: '9px', fontWeight: 700, color: 'var(--k-ink-3)', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: '2px' }}>Arrivée</div>
+          <div style={{ fontSize: '12px', fontWeight: 600, color: 'var(--k-ink)' }}>{fmtDate(r.checkIn)}</div>
         </div>
-        <div style={{ flex: 1, background: '#F7F4F0', borderRadius: '8px', padding: '7px 10px' }}>
-          <div style={{ fontSize: '9px', fontWeight: 700, color: '#A3A3A0', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: '2px' }}>Départ</div>
-          <div style={{ fontSize: '12px', fontWeight: 600, color: '#2C2C2A' }}>{fmtDate(r.checkOut)}</div>
+        <div style={{ flex: 1, background: 'var(--k-surface-2)', borderRadius: '8px', padding: '7px 10px' }}>
+          <div style={{ fontSize: '9px', fontWeight: 700, color: 'var(--k-ink-3)', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: '2px' }}>Départ</div>
+          <div style={{ fontSize: '12px', fontWeight: 600, color: 'var(--k-ink)' }}>{fmtDate(r.checkOut)}</div>
         </div>
       </div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <span style={{ fontSize: '11px', color: '#71716E' }}>{nights} nuit{nights > 1 ? 's' : ''}</span>
-        {r.rent != null && <span style={{ fontSize: '13px', fontWeight: 700, color: '#2C2C2A' }}>{r.rent.toLocaleString('fr-FR', { minimumFractionDigits: 2 })} €</span>}
+        <span style={{ fontSize: '11px', color: 'var(--k-ink-2)' }}>{nights} nuit{nights > 1 ? 's' : ''}</span>
+        {r.rent != null && <span style={{ fontSize: '13px', fontWeight: 700, color: 'var(--k-ink)' }}>{r.rent.toLocaleString('fr-FR', { minimumFractionDigits: 2 })} €</span>}
       </div>
     </div>
   );
@@ -146,32 +146,32 @@ function IcalTooltip({ block: b, rect }: { block: IcalBlock; rect: DOMRect }) {
   return (
     <div style={{
       position: 'fixed', top, left, transform: 'translateY(-100%)',
-      width: '200px', background: '#fff', border: '1px solid #E8E6E1',
+      width: '200px', background: 'var(--k-surface)', border: '1px solid var(--k-line)',
       borderRadius: '12px', boxShadow: '0 8px 24px rgba(0,0,0,0.12)',
       padding: '14px', zIndex: 9999, pointerEvents: 'none',
       fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
     }}>
-      <div style={{ position: 'absolute', bottom: '-6px', left: '50%', transform: 'translateX(-50%)', width: '10px', height: '10px', background: '#fff', border: '1px solid #E8E6E1', borderTop: 'none', borderLeft: 'none', rotate: '45deg' }} />
+      <div style={{ position: 'absolute', bottom: '-6px', left: '50%', transform: 'translateX(-50%)', width: '10px', height: '10px', background: 'var(--k-surface)', border: '1px solid var(--k-line)', borderTop: 'none', borderLeft: 'none', rotate: '45deg' }} />
       <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '10px' }}>
         <div style={{ width: '28px', height: '28px', borderRadius: '7px', background: platformColor, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
           <CalendarDays size={12} strokeWidth={1.4} color="#fff" />
         </div>
         <div>
-          <div style={{ fontSize: '12px', fontWeight: 700, color: '#2C2C2A' }}>{platformName}</div>
-          <div style={{ fontSize: '10px', color: '#71716E' }}>Déjà réservé</div>
+          <div style={{ fontSize: '12px', fontWeight: 700, color: 'var(--k-ink)' }}>{platformName}</div>
+          <div style={{ fontSize: '10px', color: 'var(--k-ink-2)' }}>Déjà réservé</div>
         </div>
       </div>
       <div style={{ display: 'flex', gap: '6px', marginBottom: '8px' }}>
-        <div style={{ flex: 1, background: '#F7F4F0', borderRadius: '8px', padding: '6px 8px' }}>
-          <div style={{ fontSize: '9px', fontWeight: 700, color: '#A3A3A0', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: '2px' }}>Du</div>
-          <div style={{ fontSize: '11px', fontWeight: 600, color: '#2C2C2A' }}>{fmtDate(b.start)}</div>
+        <div style={{ flex: 1, background: 'var(--k-surface-2)', borderRadius: '8px', padding: '6px 8px' }}>
+          <div style={{ fontSize: '9px', fontWeight: 700, color: 'var(--k-ink-3)', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: '2px' }}>Du</div>
+          <div style={{ fontSize: '11px', fontWeight: 600, color: 'var(--k-ink)' }}>{fmtDate(b.start)}</div>
         </div>
-        <div style={{ flex: 1, background: '#F7F4F0', borderRadius: '8px', padding: '6px 8px' }}>
-          <div style={{ fontSize: '9px', fontWeight: 700, color: '#A3A3A0', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: '2px' }}>Au</div>
-          <div style={{ fontSize: '11px', fontWeight: 600, color: '#2C2C2A' }}>{fmtDate(b.end)}</div>
+        <div style={{ flex: 1, background: 'var(--k-surface-2)', borderRadius: '8px', padding: '6px 8px' }}>
+          <div style={{ fontSize: '9px', fontWeight: 700, color: 'var(--k-ink-3)', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: '2px' }}>Au</div>
+          <div style={{ fontSize: '11px', fontWeight: 600, color: 'var(--k-ink)' }}>{fmtDate(b.end)}</div>
         </div>
       </div>
-      <div style={{ fontSize: '11px', color: '#71716E' }}>{nights} nuit{nights > 1 ? 's' : ''}</div>
+      <div style={{ fontSize: '11px', color: 'var(--k-ink-2)' }}>{nights} nuit{nights > 1 ? 's' : ''}</div>
     </div>
   );
 }
@@ -181,13 +181,13 @@ function UnifiedTooltip({ entries, rect, dateLabel }: { entries: UnifiedEntry[];
   return (
     <div style={{
       position: 'fixed', top, left, transform: 'translateY(-100%)',
-      width: '260px', background: '#fff', border: '1px solid #E8E6E1',
+      width: '260px', background: 'var(--k-surface)', border: '1px solid var(--k-line)',
       borderRadius: '12px', boxShadow: '0 8px 24px rgba(0,0,0,0.12)',
       padding: '12px 14px', zIndex: 9999, pointerEvents: 'none',
       fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
     }}>
-      <div style={{ position: 'absolute', bottom: '-6px', left: '50%', transform: 'translateX(-50%)', width: '10px', height: '10px', background: '#fff', border: '1px solid #E8E6E1', borderTop: 'none', borderLeft: 'none', rotate: '45deg' }} />
-      <div style={{ fontSize: '10px', fontWeight: 700, color: '#A3A3A0', textTransform: 'uppercase', letterSpacing: '.07em', marginBottom: '10px' }}>{dateLabel}</div>
+      <div style={{ position: 'absolute', bottom: '-6px', left: '50%', transform: 'translateX(-50%)', width: '10px', height: '10px', background: 'var(--k-surface)', border: '1px solid var(--k-line)', borderTop: 'none', borderLeft: 'none', rotate: '45deg' }} />
+      <div style={{ fontSize: '10px', fontWeight: 700, color: 'var(--k-ink-3)', textTransform: 'uppercase', letterSpacing: '.07em', marginBottom: '10px' }}>{dateLabel}</div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
         {entries.map((e, i) => (
           <div key={e.gite.id} style={{ display: 'flex', gap: '10px', alignItems: 'flex-start', paddingTop: i > 0 ? '10px' : 0, borderTop: i > 0 ? '1px solid #F0EDE8' : 'none' }}>
@@ -196,20 +196,20 @@ function UnifiedTooltip({ entries, rect, dateLabel }: { entries: UnifiedEntry[];
               <div style={{ fontSize: '10px', fontWeight: 700, color: e.gite.color, marginBottom: '3px', textTransform: 'uppercase', letterSpacing: '.04em' }}>{e.gite.name}</div>
               {e.reservation ? (
                 <>
-                  <div style={{ fontSize: '12px', fontWeight: 700, color: '#2C2C2A' }}>
+                  <div style={{ fontSize: '12px', fontWeight: 700, color: 'var(--k-ink)' }}>
                     {e.reservation.clientFirstName} {e.reservation.clientLastName}
                   </div>
-                  <div style={{ fontSize: '11px', color: '#71716E', marginTop: '2px' }}>
+                  <div style={{ fontSize: '11px', color: 'var(--k-ink-2)', marginTop: '2px' }}>
                     {fmtShort(e.reservation.checkIn)} → {fmtShort(e.reservation.checkOut)}
                     {' · '}{nightsBetween(e.reservation.checkIn, e.reservation.checkOut)} nuits
                   </div>
                 </>
               ) : e.ical ? (
                 <>
-                  <div style={{ fontSize: '12px', fontWeight: 600, color: '#71716E' }}>
+                  <div style={{ fontSize: '12px', fontWeight: 600, color: 'var(--k-ink-2)' }}>
                     {PLATFORM_LABELS[e.ical.platform] ?? e.ical.label}
                   </div>
-                  <div style={{ fontSize: '11px', color: '#A3A3A0', marginTop: '2px' }}>
+                  <div style={{ fontSize: '11px', color: 'var(--k-ink-3)', marginTop: '2px' }}>
                     {fmtShort(e.ical.start)} → {fmtShort(e.ical.end)}
                   </div>
                 </>
@@ -362,22 +362,22 @@ export default function CalendarView({
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
         <button
           onClick={() => setBaseMonth(b => ({ year: b.month === 0 ? b.year - 1 : b.year, month: b.month === 0 ? 11 : b.month - 1 }))}
-          style={{ padding: '6px 14px', border: '1px solid #CEC8BF', backgroundColor: 'transparent', borderRadius: '8px', cursor: 'pointer', fontSize: '13px', color: '#1C1C1A' }}
+          style={{ padding: '6px 14px', border: '1px solid #CEC8BF', backgroundColor: 'transparent', borderRadius: '8px', cursor: 'pointer', fontSize: '13px', color: 'var(--k-ink)' }}
         >←</button>
-        <div style={{ fontSize: '13px', fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: '#1C1C1A' }}>
+        <div style={{ fontSize: '13px', fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--k-ink)' }}>
           {MONTHS[baseMonth.month]} {baseMonth.year}
         </div>
         <button
           onClick={() => setBaseMonth(b => ({ year: b.month === 11 ? b.year + 1 : b.year, month: (b.month + 1) % 12 }))}
-          style={{ padding: '6px 14px', border: '1px solid #CEC8BF', backgroundColor: 'transparent', borderRadius: '8px', cursor: 'pointer', fontSize: '13px', color: '#1C1C1A' }}
+          style={{ padding: '6px 14px', border: '1px solid #CEC8BF', backgroundColor: 'transparent', borderRadius: '8px', cursor: 'pointer', fontSize: '13px', color: 'var(--k-ink)' }}
         >→</button>
       </div>
 
       {/* Grid */}
-      <div style={{ backgroundColor: '#F7F4F0', border: '1px solid #CEC8BF', borderRadius: '10px', padding: '12px' }}>
+      <div style={{ backgroundColor: 'var(--k-surface-2)', border: '1px solid #CEC8BF', borderRadius: '10px', padding: '12px' }}>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '3px' }}>
           {DAYS.map(d => (
-            <div key={d} style={{ textAlign: 'center', fontSize: '9px', letterSpacing: '0.1em', color: '#7A7570', paddingBottom: '4px', textTransform: 'uppercase' }}>{d}</div>
+            <div key={d} style={{ textAlign: 'center', fontSize: '9px', letterSpacing: '0.1em', color: 'var(--k-ink-2)', paddingBottom: '4px', textTransform: 'uppercase' }}>{d}</div>
           ))}
           {Array.from({ length: firstDay }).map((_, i) => <div key={`e-${i}`} />)}
 
@@ -396,7 +396,7 @@ export default function CalendarView({
                   onMouseLeave={hasEntries ? () => setTooltip(null) : undefined}
                   style={{
                     borderRadius: '6px',
-                    background: '#fff',
+                    background: 'var(--k-surface)',
                     border: isToday ? '1.5px solid #2C2C2A' : '1.5px solid transparent',
                     cursor: hasEntries ? 'pointer' : 'default',
                     padding: '4px 4px 6px',

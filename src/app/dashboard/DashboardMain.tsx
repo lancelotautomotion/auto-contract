@@ -145,7 +145,7 @@ export default function DashboardMain({ multiGites, currentGiteId }: Props) {
                         )}
                       </div>
                     </div>
-                    <span className="pill" style={{ background: "#F0EDE8", color: "#71716E", border: "1px solid #E4E2DE" }}>Externe</span>
+                    <span className="pill" style={{ background: "var(--k-line-soft)", color: "var(--k-ink-2)", border: "1px solid #E4E2DE" }}>Externe</span>
                   </div>
                 );
               }

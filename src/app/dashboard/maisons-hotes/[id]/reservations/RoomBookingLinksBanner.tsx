@@ -78,7 +78,7 @@ export default function RoomBookingLinksBanner({ guesthouseId, guesthouseSlug, r
           <span style={{
             display: "inline-flex", alignItems: "center", justifyContent: "center",
             width: "28px", height: "28px", borderRadius: "8px",
-            background: "#EFEDFC", color: "#5B52B5", flexShrink: 0,
+            background: "var(--k-brand-tint)", color: "var(--k-brand-text)", flexShrink: 0,
           }}>
             <Link2 size={14} strokeWidth={1.4} />
           </span>
@@ -98,15 +98,15 @@ export default function RoomBookingLinksBanner({ guesthouseId, guesthouseSlug, r
         <div style={{ marginTop: "12px" }}>
           {missingGuesthouseSlug && (
             <div style={{
-              fontSize: "12.5px", color: "#7B4F0A",
-              background: "#FEF3CD", border: "1px solid #F5C842",
+              fontSize: "12.5px", color: "var(--k-warning-text)",
+              background: "var(--k-warning-tint)", border: "1px solid #F5C842",
               borderRadius: "10px", padding: "10px 12px", marginBottom: "10px",
               display: "flex", gap: "10px", alignItems: "flex-start",
             }}>
-              <AlertTriangle size={14} strokeWidth={1.5} style={{ flexShrink: 0, marginTop: "1px", color: "#B7791F" }} />
+              <AlertTriangle size={14} strokeWidth={1.5} style={{ flexShrink: 0, marginTop: "1px", color: "var(--k-warning-text)" }} />
               <div>
                 Définissez le préfixe d&apos;URL de votre établissement pour activer les liens de réservation.{" "}
-                <Link href={`/dashboard/maisons-hotes/${guesthouseId}/hebergement`} style={{ color: "#5B52B5", fontWeight: 700, textDecoration: "none" }}>
+                <Link href={`/dashboard/maisons-hotes/${guesthouseId}/hebergement`} style={{ color: "var(--k-brand-text)", fontWeight: 700, textDecoration: "none" }}>
                   Aller dans Mon hébergement →
                 </Link>
               </div>
@@ -125,7 +125,7 @@ export default function RoomBookingLinksBanner({ guesthouseId, guesthouseSlug, r
                     display: "flex", alignItems: "center", gap: "12px",
                     padding: "10px 12px", borderRadius: "10px",
                     background: ready ? "#FFFFFF" : "#FAF9F6",
-                    border: "1px solid #EFEDE8",
+                    border: "1px solid var(--k-line-soft)",
                     flexWrap: "wrap",
                   }}
                 >
@@ -142,7 +142,7 @@ export default function RoomBookingLinksBanner({ guesthouseId, guesthouseSlug, r
                     </div>
                     {ready ? (
                       <div style={{
-                        fontSize: "11.5px", color: "#5B52B5", marginTop: "2px",
+                        fontSize: "11.5px", color: "var(--k-brand-text)", marginTop: "2px",
                         overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
                       }}>
                         {url}
