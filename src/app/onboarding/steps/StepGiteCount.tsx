@@ -1,12 +1,12 @@
-import { Check } from "lucide-react";
+import StepHead from "../ui/StepHead";
 
-const OPTIONS = [
-  { value: 1, label: "1 hébergement", sub: "Pour commencer, je peux en ajouter d'autres plus tard" },
-  { value: 2, label: "2 hébergements", sub: "Je gère deux biens distincts" },
-  { value: 3, label: "3 hébergements", sub: "Je gère trois biens distincts" },
-  { value: 4, label: "4 hébergements", sub: "Je gère quatre biens distincts" },
-  { value: 5, label: "5 hébergements", sub: "Je gère cinq biens distincts" },
-];
+const SUBS: Record<number, string> = {
+  1: "Pour commencer. Vous pourrez en ajouter d'autres plus tard.",
+  2: "Vous gérez deux biens distincts.",
+  3: "Vous gérez trois biens distincts.",
+  4: "Vous gérez quatre biens distincts.",
+  5: "Vous gérez cinq biens distincts.",
+};
 
 interface Props {
   selected: number | null;
@@ -16,53 +16,28 @@ interface Props {
 export default function StepGiteCount({ selected, onSelect }: Props) {
   return (
     <div className="ob-step">
-      <p className="ob-section-title">Combien d&apos;hébergements gérez-vous ?</p>
-      <p className="ob-step-intro">
-        Vous pourrez en ajouter ou en modifier depuis le tableau de bord à tout moment.
-      </p>
+      <StepHead title="Combien d'hébergements gérez-vous ?" sub="Vous pourrez en ajouter depuis le tableau de bord à tout moment." />
 
-      <div style={{ display: "flex", flexDirection: "column", gap: "10px", marginTop: "8px" }}>
-        {OPTIONS.map((opt) => {
-          const isSelected = selected === opt.value;
-          return (
-            <button
-              key={opt.value}
-              type="button"
-              onClick={() => onSelect(opt.value)}
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "14px",
-                padding: "14px 16px",
-                borderRadius: "12px",
-                border: isSelected ? "2px solid #689D71" : "1.5px solid #E8E6E1",
-                background: isSelected ? "rgba(104,157,113,.06)" : "#fff",
-                cursor: "pointer",
-                textAlign: "left",
-                transition: "all .15s",
-                fontFamily: "inherit",
-              }}
-            >
-              <div style={{
-                width: "18px", height: "18px", borderRadius: "50%", flexShrink: 0,
-                border: isSelected ? "5px solid #689D71" : "2px solid #D9D7D0",
-                background: "#fff", transition: "all .15s",
-              }} />
-              <div style={{ flex: 1 }}>
-                <div style={{ fontSize: "14px", fontWeight: 700, color: "#2C2C2A", marginBottom: "2px" }}>
-                  {opt.label}
-                </div>
-                <div style={{ fontSize: "12px", color: "#71716E" }}>{opt.sub}</div>
-              </div>
-              {isSelected && (
-                <div style={{ flexShrink: 0, width: "18px", height: "18px", borderRadius: "50%", background: "#689D71", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                  <Check size={12} strokeWidth={2} color="#fff" />
-                </div>
-              )}
-            </button>
-          );
-        })}
+      <div className="ob-count" role="radiogroup" aria-label="Nombre d'hébergements">
+        {[1, 2, 3, 4, 5].map((n, i) => (
+          <button
+            key={n}
+            type="button"
+            role="radio"
+            aria-checked={selected === n}
+            aria-label={`${n} hébergement${n > 1 ? "s" : ""}`}
+            className={`ob-count-btn ob-stagger${selected === n ? " is-selected" : ""}`}
+            style={{ "--i": i } as React.CSSProperties}
+            onClick={() => onSelect(n)}
+          >
+            {n}
+          </button>
+        ))}
       </div>
+
+      <p key={selected ?? 0} className={`ob-count-sub${selected ? " ob-pop" : ""}`}>
+        {selected ? <><strong>{selected} hébergement{selected > 1 ? "s" : ""}</strong> · {SUBS[selected]}</> : "Touchez un nombre pour continuer."}
+      </p>
     </div>
   );
 }

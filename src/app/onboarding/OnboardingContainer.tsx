@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { useRouter } from "next/navigation";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { ArrowRight, ChevronLeft } from "lucide-react";
 import type { OnboardingValues } from "./types";
 import type { GiteConfig, GiteConfigErrors } from "./steps/StepConfig";
 import StepWelcome from "./steps/StepWelcome";
@@ -30,17 +31,19 @@ const STEP_FIELDS: Partial<Record<StepId, (keyof OnboardingValues)[]>> = {
   config: ["capacity", "cleaningFee", "touristTax", "cguAccepted"],
 };
 
-const EMPTY_CONFIG: GiteConfig = { capacity: "", cleaningFee: "", touristTax: "" };
+const EMPTY_CONFIG: GiteConfig = { capacity: "12", cleaningFee: "90", touristTax: "1.32" };
 
 const variants = {
-  enter: (dir: number) => ({ x: dir > 0 ? "100%" : "-100%", opacity: 0 }),
-  center: { x: 0, opacity: 1 },
-  exit: (dir: number) => ({ x: dir > 0 ? "-100%" : "100%", opacity: 0 }),
+  enter: (dir: number) => ({ x: dir > 0 ? 56 : -56, opacity: 0, filter: "blur(4px)" }),
+  center: { x: 0, opacity: 1, filter: "blur(0px)" },
+  exit: (dir: number) => ({ x: dir > 0 ? -56 : 56, opacity: 0, filter: "blur(4px)" }),
 };
-const transition = { duration: 0.3, ease: [0.32, 0.72, 0, 1] as const };
+const fade = { enter: { opacity: 0 }, center: { opacity: 1 }, exit: { opacity: 0 } };
+const transition = { type: "spring", stiffness: 420, damping: 38, mass: 0.9 } as const;
 
 export default function OnboardingContainer({ firstName, defaultEmail }: { firstName: string; defaultEmail: string }) {
   const router = useRouter();
+  const reduceMotion = useReducedMotion();
   const [stepIndex, setStepIndex] = useState(0);
   const [direction, setDirection] = useState(1);
   const [submitting, setSubmitting] = useState(false);
@@ -261,13 +264,11 @@ export default function OnboardingContainer({ firstName, defaultEmail }: { first
 
   return (
     <div className="ob-stepped">
-      <div className={`ob-dots${showNav ? " ob-dots--show" : ""}`} aria-hidden="true">
-        {formSteps.map((_, i) => (
-          <div
-            key={i}
-            className={`ob-dot${i === dotIndex ? " ob-dot--active" : i < dotIndex ? " ob-dot--done" : ""}`}
-          />
-        ))}
+      <div className={`ob-progress${showNav ? " is-shown" : ""}`} aria-hidden={!showNav}>
+        <div className="ob-progress-track">
+          <div className="ob-progress-fill" style={{ transform: `scaleX(${formSteps.length ? (Math.max(dotIndex, 0) + 1) / formSteps.length : 0})` }} />
+        </div>
+        <span className="ob-progress-label">Étape {Math.max(dotIndex, 0) + 1} sur {formSteps.length}</span>
       </div>
 
       <div className="ob-card">
@@ -275,9 +276,9 @@ export default function OnboardingContainer({ firstName, defaultEmail }: { first
         <div className="ob-slide-outer">
           <AnimatePresence mode="wait" custom={direction}>
             <motion.div
-              key={`${currentStep}-${giteCount}`}
+              key={currentStep}
               custom={direction}
-              variants={variants}
+              variants={reduceMotion ? fade : variants}
               initial="enter"
               animate="center"
               exit="exit"
@@ -326,6 +327,7 @@ export default function OnboardingContainer({ firstName, defaultEmail }: { first
                 <StepSuccess
                   giteName={isMultiGite ? giteNames[0] : getValues("giteName")}
                   isMulti={isMultiGite}
+                  isGuesthouse={isGuesthouse}
                   giteCount={giteCount ?? 1}
                   giteNames={giteNames}
                   onDashboard={() => router.push("/dashboard")}
@@ -336,29 +338,29 @@ export default function OnboardingContainer({ firstName, defaultEmail }: { first
         </div>
       </div>
 
+      {submitError && (
+        <div className="ob-error ob-pop" role="alert">
+          <p>{submitError}</p>
+        </div>
+      )}
+
       {showNav && (
         <div className="ob-nav">
           {stepIndex > 1 && (
-            <button type="button" className="ob-nav-back" onClick={goBack} disabled={submitting}>
-              ← Retour
+            <button type="button" className="ob-nav-back" onClick={goBack} disabled={submitting} aria-label="Retour">
+              <ChevronLeft size={20} strokeWidth={2} />
             </button>
           )}
           <button
             type="button"
-            className="ob-submit ob-nav-next"
+            className={`ob-submit ob-nav-next${submitting ? " is-loading" : ""}`}
             onClick={goNext}
             disabled={isNextDisabled}
           >
             {isSubmitStep
-              ? submitting ? <span className="ob-spinner" /> : <>Commencer mon essai gratuit →</>
-              : <>Continuer →</>}
+              ? submitting ? <><span className="ob-spinner" /> Création de votre espace…</> : <>Commencer mon essai gratuit <ArrowRight size={17} strokeWidth={2} /></>
+              : <>Continuer <ArrowRight size={17} strokeWidth={2} /></>}
           </button>
-        </div>
-      )}
-
-      {submitError && (
-        <div className="ob-error" style={{ marginTop: 12 }}>
-          <p>{submitError}</p>
         </div>
       )}
     </div>
