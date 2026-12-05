@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Check, ArrowRight, PenLine, X, ShieldCheck } from "lucide-react";
+import { ArrowRight, PenLine, X, ShieldCheck } from "lucide-react";
 
 export default function SigningForm({ token, clientName }: { token: string; clientName: string }) {
   const [open, setOpen] = useState(false);
@@ -13,6 +13,32 @@ export default function SigningForm({ token, clientName }: { token: string; clie
   const inputRef = useRef<HTMLInputElement>(null);
   const inlineBtnRef = useRef<HTMLButtonElement>(null);
   const [inlineVisible, setInlineVisible] = useState(false);
+  const [dragY, setDragY] = useState(0);
+  const dragStart = useRef<number | null>(null);
+  const doneRef = useRef<HTMLDivElement>(null);
+  const [inkKey, setInkKey] = useState(0);
+  const inkTimer = useRef<number | null>(null);
+
+  const onDragStart = (e: React.TouchEvent) => { if (!loading) dragStart.current = e.touches[0].clientY; };
+  const onDragMove = (e: React.TouchEvent) => {
+    if (dragStart.current === null) return;
+    setDragY(Math.max(0, e.touches[0].clientY - dragStart.current));
+  };
+  const onDragEnd = () => {
+    if (dragStart.current === null) return;
+    dragStart.current = null;
+    if (dragY > 110) setOpen(false);
+    setDragY(0);
+  };
+  const onNameChange = (v: string) => {
+    setName(v);
+    if (inkTimer.current) window.clearTimeout(inkTimer.current);
+    inkTimer.current = window.setTimeout(() => setInkKey(k => k + 1), 450);
+  };
+
+  useEffect(() => {
+    if (done) doneRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, [done]);
 
   // Only one "Signer" button on screen: the sticky bar steps aside once the card's own button is visible.
   useEffect(() => {
@@ -55,11 +81,15 @@ export default function SigningForm({ token, clientName }: { token: string; clie
 
   if (done) {
     return (
-      <div className="sign-form-card sign-done">
+      <div className="sign-form-card sign-done" ref={doneRef} role="status">
         <div className="sign-success-inner">
-          <div className="sign-success-icon">
-            <Check size={28} strokeWidth={2.5} />
+          <div className="sign-success-icon sign-success-anim" aria-hidden="true">
+            <svg viewBox="0 0 52 52" width="56" height="56">
+              <circle className="ssa-ring" cx="26" cy="26" r="24" fill="none" />
+              <path className="ssa-check" fill="none" d="M15 27 l7 7 l15 -16" />
+            </svg>
           </div>
+          <p className="sign-done-ink">{name}</p>
           <h2>Contrat signé<span className="g">.</span></h2>
           <p>
             Merci <strong>{name}</strong>. Une confirmation vous a été envoyée par email.
@@ -99,18 +129,21 @@ export default function SigningForm({ token, clientName }: { token: string; clie
       {open && (
         <div className="sign-sheet-backdrop" onClick={() => !loading && setOpen(false)}>
           <div
-            className="sign-sheet"
+            className={`sign-sheet${dragY ? ' is-dragging' : ''}`}
+            style={dragY ? { transform: `translateY(${dragY}px)` } : undefined}
             role="dialog"
             aria-modal="true"
             aria-labelledby="sign-sheet-title"
             onClick={e => e.stopPropagation()}
           >
+            <div className="sign-sheet-drag" onTouchStart={onDragStart} onTouchMove={onDragMove} onTouchEnd={onDragEnd} onTouchCancel={onDragEnd}>
             <span className="sign-sheet-grabber" aria-hidden="true" />
             <div className="sign-sheet-head">
               <h2 id="sign-sheet-title">Votre signature</h2>
               <button type="button" className="sign-sheet-close" onClick={() => setOpen(false)} aria-label="Fermer" disabled={loading}>
                 <X size={16} strokeWidth={2} />
               </button>
+            </div>
             </div>
 
             <label className="sign-field-label" htmlFor="sign-name">Tapez votre nom complet</label>
@@ -121,13 +154,13 @@ export default function SigningForm({ token, clientName }: { token: string; clie
               autoComplete="name"
               placeholder={clientName}
               value={name}
-              onChange={e => setName(e.target.value)}
+              onChange={e => onNameChange(e.target.value)}
               className="sign-input"
               onKeyDown={e => e.key === 'Enter' && !disabled && handleSign()}
             />
 
             <div className={`sign-preview${name.trim() ? ' filled' : ''}`} aria-hidden="true">
-              <span className="sign-preview-ink">{name.trim() || clientName}</span>
+              <span key={inkKey} className={`sign-preview-ink${inkKey ? ' is-writing' : ''}`}>{name.trim() || clientName}</span>
               <span className="sign-preview-line" />
               <span className="sign-preview-caption">Aperçu de la signature apposée sur le contrat</span>
             </div>
