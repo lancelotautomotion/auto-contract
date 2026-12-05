@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useState } from "react";
 import { useClerk } from "@clerk/nextjs";
 import type { TrialInfo } from "@/lib/trial";
 import GiteSelector from "@/components/GiteSelector";
@@ -22,7 +23,9 @@ export default function Sidebar({ pendingCount = 0, trialInfo, mobileOpen, onMob
   guesthouseMode?: boolean;
   activeGuesthouseId?: string;
 }) {
-  const pathname = usePathname();
+  const realPathname = usePathname();
+  const [pending, setPending] = useState<{ path: string; from: string } | null>(null);
+  const pathname = pending && pending.from === realPathname ? pending.path : realPathname;
   const { signOut } = useClerk();
   // Compte Maison d'hôtes : la base pointe sur l'unique établissement (id requis pour les sous-routes).
   const base = guesthouseMode
@@ -35,7 +38,18 @@ export default function Sidebar({ pendingCount = 0, trialInfo, mobileOpen, onMob
       : pathname.startsWith(href);
 
   return (
-    <aside className={`sidebar${mobileOpen ? ' open' : ''}`} aria-label="Menu">
+    <aside
+      className={`sidebar${mobileOpen ? ' open' : ''}`}
+      aria-label="Menu"
+      onClick={e => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+        const a = (e.target as HTMLElement).closest('a');
+        const href = a?.getAttribute('href');
+        if (!href || a?.target === '_blank') return;
+        if (href.startsWith('/dashboard') && href.split('?')[0] !== realPathname) setPending({ path: href.split('?')[0], from: realPathname });
+        if (mobileOpen && href.split('?')[0] !== realPathname) onMobileClose?.();
+      }}
+    >
       <span className="sb-grabber" aria-hidden="true" />
       <div className="sb-logo">
         <img src="/logotype_KORDIA.svg" alt="Kordia" className="sb-logo-img" />

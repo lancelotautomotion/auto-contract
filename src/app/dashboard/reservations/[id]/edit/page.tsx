@@ -19,6 +19,7 @@ export default async function EditReservationPage({ params }: { params: Promise<
     include: { reservationOptions: true },
   });
   if (!reservation) notFound();
+  if (reservation.giteId) redirect(`/dashboard/${reservation.giteId}/reservations/${id}/edit`);
 
   const gite = await prisma.gite.findFirst({
     where: { userId: dbUser.id, deletedAt: null },

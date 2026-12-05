@@ -182,7 +182,7 @@ export default async function GuesthouseDashboardPage({
           <MonthSelector selYear={selYear} selMonth={selMonth} />
 
           {/* Ligne 1 : 3 stats principales */}
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "12px", marginBottom: "12px" }}>
+          <div className="gh-grid gh-grid-3">
 
             {/* Taux d'occupation */}
             <div className={`stat-card ${occupancyRate >= 70 ? "green" : occupancyRate >= 40 ? "amber" : "ink"}`}>
@@ -230,7 +230,7 @@ export default async function GuesthouseDashboardPage({
           </div>
 
           {/* Ligne 2 : 2 stats secondaires + les deux blocs opérationnels */}
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr 1fr", gap: "12px" }}>
+          <div className="gh-grid gh-grid-4">
 
             {/* Durée moy. séjour */}
             <div className="stat-card violet">

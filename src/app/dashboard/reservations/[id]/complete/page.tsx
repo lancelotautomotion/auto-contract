@@ -29,6 +29,7 @@ export default async function CompleteReservationPage({ params }: { params: Prom
     },
   });
   if (!reservation) notFound();
+  if (reservation.giteId) redirect(`/dashboard/${reservation.giteId}/reservations/${id}/complete`);
 
   // iCal conflict detection — fully guarded
   type IcalConflict = { platform: string; label: string; start: string; end: string };

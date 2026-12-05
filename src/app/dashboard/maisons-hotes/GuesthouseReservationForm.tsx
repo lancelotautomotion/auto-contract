@@ -266,7 +266,7 @@ export default function GuesthouseReservationForm({
               <div className="sg-item"><div className="sg-label">Total</div><div className="sg-value green">{fmtMoney(total)}</div></div>
             </div>
             {error && <p style={{ fontSize: "12px", color: "var(--k-danger-text)", margin: "0 0 10px" }}>{error}</p>}
-            <button type="submit" disabled={loading} className="btn btn-green" style={{ width: "100%", padding: "12px 24px", borderRadius: "10px" }}>
+            <button type="submit" disabled={loading} className="btn btn-green form-submit-main" style={{ width: "100%", padding: "12px 24px", borderRadius: "10px" }}>
               {loading ? "Enregistrement…" : "Enregistrer la réservation"}
             </button>
           </div>
