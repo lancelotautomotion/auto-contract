@@ -7,6 +7,7 @@ import Link from "next/link";
 import ReservationsTable from "@/app/dashboard/reservations/ReservationsTable";
 import CopyBookingUrlButton from "@/app/dashboard/CopyBookingUrlButton";
 import { Plus, Info, CalendarDays, FileText, Check, Clock } from "lucide-react";
+import Tour from "@/app/dashboard/_ui/Tour";
 
 export default async function ReservationsPage({ params }: { params: Promise<{ giteId: string }> }) {
   const { giteId } = await params;
@@ -48,6 +49,7 @@ export default async function ReservationsPage({ params }: { params: Promise<{ g
       </div>
 
       <div className="content" style={{ maxWidth: '1200px', width: '100%' }}>
+        <Tour id="reservations" />
         <div className="page-header">
           <div>
             <h1>Réservations<span className="v">.</span></h1>
@@ -55,7 +57,7 @@ export default async function ReservationsPage({ params }: { params: Promise<{ g
           </div>
           <div className="header-actions">
             <CopyBookingUrlButton slug={gite.slug ?? null} />
-            <Link href={`/dashboard/${giteId}/reservations/new`} className="btn btn-violet">
+            <Link href={`/dashboard/${giteId}/reservations/new`} className="btn btn-violet" data-tour="new-resa">
               <Plus size={14} strokeWidth={1.5} color="#fff" />
               Nouvelle réservation
             </Link>

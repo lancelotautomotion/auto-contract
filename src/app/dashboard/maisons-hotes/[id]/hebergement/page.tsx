@@ -3,6 +3,7 @@ import { redirect, notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import TopbarSignOut from "@/app/dashboard/TopbarSignOut";
 import EtablissementForm from "@/app/dashboard/etablissement/EtablissementForm";
+import Tour from "@/app/dashboard/_ui/Tour";
 
 export const dynamic = "force-dynamic";
 
@@ -34,6 +35,7 @@ export default async function GuesthouseHebergementPage({ params, searchParams }
       </div>
 
       <div className="content">
+        <Tour id="hebergement" />
         <div className="page-title">
           <h1>{guesthouse.name} <span className="v">.</span></h1>
           <div className="sub">Gérez les informations de votre maison d&apos;hôtes</div>

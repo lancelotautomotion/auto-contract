@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import EtablissementForm from "@/app/dashboard/etablissement/EtablissementForm";
 import DeleteGiteButton from "./DeleteGiteButton";
+import Tour from "@/app/dashboard/_ui/Tour";
 
 export default async function EtablissementPage({ params, searchParams }: { params: Promise<{ giteId: string }>; searchParams: Promise<{ onglet?: string }> }) {
   const { giteId } = await params;
@@ -36,6 +37,7 @@ export default async function EtablissementPage({ params, searchParams }: { para
       </div>
 
       <div className="content">
+        <Tour id="hebergement" />
         <div className="page-title">
           <h1>{gite.name} <span className="v">.</span></h1>
           <div className="sub">Gérez les informations de votre hébergement</div>

@@ -10,6 +10,7 @@ import { Plus, Info, CalendarDays, FileText, Check, Clock } from "lucide-react";
 import { cookies } from "next/headers";
 import GettingStarted, { type GettingStartedProps } from "@/app/dashboard/_ui/GettingStarted";
 import { ESSAI_MARKER, GS_COOKIE_HIDE, GS_COOKIE_SEEN, GS_COOKIE_SKIP_ICAL, GS_COOKIE_SKIP_LOGO } from "@/lib/essai";
+import Tour from "@/app/dashboard/_ui/Tour";
 
 const GITE_COLORS = ['#7F77DD', '#689D71', '#E08B4A'];
 
@@ -139,6 +140,7 @@ export default async function DashboardPage({ params }: { params: Promise<{ gite
       </div>
 
       <div className="content" style={{ maxWidth: '1200px', width: '100%' }}>
+        <Tour id="home" />
         <div className="dash-header">
           <div>
             <div className="dash-greeting">Bonjour, {firstName}<span className="v">.</span></div>
@@ -146,7 +148,7 @@ export default async function DashboardPage({ params }: { params: Promise<{ gite
           </div>
           <div className="header-actions">
             <CopyBookingUrlButton slug={gite.slug ?? null} />
-            <Link href={`/dashboard/${giteId}/reservations/new`} className="btn btn-violet">
+            <Link href={`/dashboard/${giteId}/reservations/new`} className="btn btn-violet" data-tour="new-resa">
               <Plus size={14} strokeWidth={1.5} color="#fff" />
               Nouvelle réservation
             </Link>

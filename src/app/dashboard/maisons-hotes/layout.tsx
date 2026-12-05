@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getTrialInfo } from "@/lib/trial";
 import DashboardShell from "@/app/dashboard/DashboardShell";
+import { isNewAccount } from "@/lib/tour";
 import TrialBanner from "@/app/dashboard/TrialBanner";
 
 export const dynamic = "force-dynamic";
@@ -17,12 +18,14 @@ export default async function MaisonsHotesLayout({ children }: { children: React
   let planActive = false;
   let activeGuesthouseId = "";
   let pendingCount = 0;
+  let tourAuto = false;
 
   try {
     const dbUser = await prisma.user.findUnique({ where: { clerkId } });
     if (!dbUser) redirect("/onboarding");
     if (!isAdmin && dbUser.offerType !== "guesthouse") redirect("/dashboard");
     planActive = dbUser.planStatus === "ACTIVE";
+    tourAuto = isNewAccount(dbUser.createdAt);
     try {
       trialInfo = getTrialInfo(dbUser);
     } catch (trialErr) {
@@ -52,6 +55,7 @@ export default async function MaisonsHotesLayout({ children }: { children: React
       planActive={planActive}
       guesthouseMode={true}
       activeGuesthouseId={activeGuesthouseId}
+      tourAuto={tourAuto}
     >
       {trialInfo?.isTrial && !trialInfo.isExpired && trialInfo.daysLeft <= 15 && (
         <TrialBanner daysLeft={trialInfo.daysLeft} />

@@ -6,6 +6,7 @@ import Link from "next/link";
 import ArchiveDownloadButton from "@/app/dashboard/archives/ArchiveDownloadButton";
 import { buildSignedContractFilename } from "@/lib/contractPdf";
 import { Archive, Euro, TrendingUp, Download } from "lucide-react";
+import Tour from "@/app/dashboard/_ui/Tour";
 
 export default async function ArchivesPage({
   params,
@@ -58,6 +59,7 @@ export default async function ArchivesPage({
       </div>
 
       <div className="content" style={{ maxWidth: '1200px', width: '100%' }}>
+        <Tour id="archives" />
         <div className="page-title">
           <h1>Contrats <span className="v">signés</span></h1>
           <div className="sub">{archives.length} contrat{archives.length > 1 ? 's' : ''} archivé{archives.length > 1 ? 's' : ''}{year ? ` en ${year}` : ''}</div>

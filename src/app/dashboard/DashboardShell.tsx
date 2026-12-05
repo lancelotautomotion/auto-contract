@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import Sidebar from "./Sidebar";
 import MobileTabBar from "./MobileTabBar";
 import type { TrialInfo } from "@/lib/trial";
+import { TourProvider } from "./_ui/Tour";
 
 interface Props {
   children: React.ReactNode;
@@ -18,13 +19,14 @@ interface Props {
   planActive?: boolean;
   guesthouseMode?: boolean;
   activeGuesthouseId?: string;
+  tourAuto?: boolean;
 }
 
 function LockIcon() {
   return <Lock size={14} strokeWidth={1.4} />;
 }
 
-export default function DashboardShell({ children, pendingCount, trialInfo, fontClass, gites, activeGiteId, isAdmin, planActive, guesthouseMode, activeGuesthouseId }: Props) {
+export default function DashboardShell({ children, pendingCount, trialInfo, fontClass, gites, activeGiteId, isAdmin, planActive, guesthouseMode, activeGuesthouseId, tourAuto = false }: Props) {
   const [open, setOpen] = useState(false);
   const [tooltip, setTooltip] = useState<{ x: number; y: number } | null>(null);
   const pathname = usePathname();
@@ -50,6 +52,7 @@ export default function DashboardShell({ children, pendingCount, trialInfo, font
   const isUnlockedPage = pathname.includes('/archives') || pathname.includes('/compte') || pathname.includes('/settings');
 
   return (
+    <TourProvider auto={tourAuto} multi={(gites?.length ?? 0) > 1} guesthouse={!!guesthouseMode}>
     <div className={`${fontClass ?? ''} app`}>
       {open && (
         <div className="sb-overlay" onClick={() => setOpen(false)} aria-hidden="true"/>
@@ -137,5 +140,6 @@ export default function DashboardShell({ children, pendingCount, trialInfo, font
         onMore={() => setOpen(o => !o)}
       />
     </div>
+    </TourProvider>
   );
 }

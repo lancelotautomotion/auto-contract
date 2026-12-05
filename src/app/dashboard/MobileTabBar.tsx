@@ -42,7 +42,7 @@ export default function MobileTabBar({ base, guesthouseMode, pendingCount, moreO
           {badge ? <span className="tabbar-badge" aria-label={`${badge} demande${badge > 1 ? "s" : ""} en attente`}>{badge}</span> : null}
         </Link>
       ))}
-      <button type="button" className={`tabbar-item${moreOpen ? " active" : ""}`} onClick={onMore} aria-expanded={moreOpen} aria-haspopup="dialog">
+      <button type="button" data-tour="more" className={`tabbar-item${moreOpen ? " active" : ""}`} onClick={onMore} aria-expanded={moreOpen} aria-haspopup="dialog">
         <Menu size={22} strokeWidth={moreOpen ? 2 : 1.6} />
         <span>Plus</span>
       </button>

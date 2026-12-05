@@ -2,6 +2,7 @@ import { auth } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getTrialInfo } from "@/lib/trial";
+import { isNewAccount } from "@/lib/tour";
 import DashboardShell from "@/app/dashboard/DashboardShell";
 import TrialBanner from "@/app/dashboard/TrialBanner";
 
@@ -24,11 +25,13 @@ export default async function GiteLayout({
   let trialInfo = null;
   let gites: Array<{ id: string; name: string }> = [];
   let planActive = false;
+  let tourAuto = false;
 
   try {
     const dbUser = await prisma.user.findUnique({ where: { clerkId } });
     if (!dbUser) redirect('/onboarding');
     planActive = dbUser.planStatus === 'ACTIVE';
+    tourAuto = isNewAccount(dbUser.createdAt);
 
     const [userGites, pending] = await Promise.all([
       prisma.gite.findMany({
@@ -62,6 +65,7 @@ export default async function GiteLayout({
       activeGiteId={giteId}
       isAdmin={isAdmin}
       planActive={planActive}
+      tourAuto={tourAuto}
     >
       {trialInfo?.isTrial && !trialInfo.isExpired && trialInfo.daysLeft <= 15 && (
         <TrialBanner daysLeft={trialInfo.daysLeft} />
