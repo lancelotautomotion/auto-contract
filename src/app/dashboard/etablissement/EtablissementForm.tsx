@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef, useCallback, useEffect, useMemo } from "react";
-import { CheckCircle, Home, Clock, Link as LinkIcon, Check, Copy, ExternalLink, AlertTriangle, Image, Eye, ArrowRight, Plus, Trash2, X, Upload, Undo2, Redo2, Bold, Italic, Underline, List, Search, RotateCcw, Braces } from "lucide-react";
+import { CheckCircle, Home, Clock, Link as LinkIcon, Check, Copy, ExternalLink, AlertTriangle, Image, Eye, Plus, Trash2, X, Upload, Undo2, Redo2, Bold, Italic, Underline, List, Search, RotateCcw, Braces } from "lucide-react";
 import { DEFAULT_CONTRACT_TEMPLATE, DEFAULT_GUESTHOUSE_CONTRACT_TEMPLATE, mergeTemplates } from "@/lib/defaultContractTemplate";
 import {
   parseStored, serializeLines, classifyLine, splitRunsAtPipe,
@@ -294,7 +294,7 @@ function sanitizePastedText(text: string): string {
     .replace(/\n{3,}/g, '\n\n');                 // max 2 lignes vides consécutives
 }
 
-export default function EtablissementForm({ gite, guesthouse }: { gite?: GiteData; guesthouse?: GuesthouseData }) {
+export default function EtablissementForm({ gite, guesthouse, dangerZone }: { gite?: GiteData; guesthouse?: GuesthouseData; dangerZone?: React.ReactNode }) {
   const mode: 'gite' | 'guesthouse' = guesthouse ? 'guesthouse' : 'gite';
   // Source d'information unifiée — toutes les UIs lisent depuis "src" sauf champs gite-spécifiques.
   const src = (guesthouse ?? gite)!;
@@ -322,6 +322,7 @@ export default function EtablissementForm({ gite, guesthouse }: { gite?: GiteDat
   const lastRangeRef = useRef<Range | null>(null);
   const [loading, setLoading] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [origin, setOrigin] = useState('');
   const [copied, setCopied] = useState(false);
   const [form, setForm] = useState({
@@ -347,6 +348,31 @@ export default function EtablissementForm({ gite, guesthouse }: { gite?: GiteDat
     || contractTemplateHouseRules !== lastSavedContract.current.houseRules;
   const [options, setOptions] = useState<GiteOption[]>(gite?.options ?? []);
   const [logoUrl, setLogoUrl] = useState(src.logoUrl || '');
+  const [logoError, setLogoError] = useState<string | null>(null);
+  const [logoDrag, setLogoDrag] = useState(false);
+  const settingsSnapshot = JSON.stringify({ form, options, logoUrl });
+  const lastSavedSettings = useRef(settingsSnapshot);
+  const settingsDirty = settingsSnapshot !== lastSavedSettings.current;
+  const anyDirty = settingsDirty || contractDirty;
+  useEffect(() => {
+    if (!anyDirty) return;
+    const warn = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = ''; };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [anyDirty]);
+  useEffect(() => {
+    if (settingsDirty) setSaved(false);
+  }, [settingsDirty]);
+  useEffect(() => {
+    if (!saved) return;
+    const t = setTimeout(() => setSaved(false), 2600);
+    return () => clearTimeout(t);
+  }, [saved]);
+  const tabsRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = tabsRef.current?.querySelector<HTMLElement>('.tab.active');
+    el?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+  }, [activeTab]);
 
   useEffect(() => { setOrigin(window.location.origin); }, []);
   const [logoLoading, setLogoLoading] = useState(false);
@@ -581,21 +607,33 @@ export default function EtablissementForm({ gite, guesthouse }: { gite?: GiteDat
   const updateOption = (i: number, field: 'label' | 'price', value: string) =>
     setOptions(o => o.map((opt, idx) => idx === i ? { ...opt, [field]: field === 'price' ? parseFloat(value) || 0 : value } : opt));
 
-  const handleLogoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  const uploadLogo = async (file: File) => {
+    setLogoError(null);
+    if (!/^image\/(png|jpeg|webp)$/.test(file.type)) { setLogoError('Format non pris en charge : utilisez PNG, JPG ou WEBP.'); return; }
+    if (file.size > 2 * 1024 * 1024) { setLogoError('Image trop lourde : 2 Mo maximum.'); return; }
     setLogoLoading(true);
     try {
       const fd = new FormData();
       fd.append('file', file);
       const res = await fetch('/api/upload', { method: 'POST', body: fd });
       if (res.ok) { const { url } = await res.json(); setLogoUrl(url); setSaved(false); }
-    } finally { setLogoLoading(false); }
+      else { const d = await res.json().catch(() => ({})); setLogoError(d.error ?? "L'envoi du logo a échoué. Réessayez."); }
+    } catch { setLogoError("L'envoi du logo a échoué. Vérifiez votre connexion."); }
+    finally { setLogoLoading(false); if (fileInputRef.current) fileInputRef.current.value = ''; }
+  };
+  const handleLogoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) uploadLogo(file);
+  };
+  const logoDropProps = {
+    onDragOver: (e: React.DragEvent) => { e.preventDefault(); setLogoDrag(true); },
+    onDragLeave: () => setLogoDrag(false),
+    onDrop: (e: React.DragEvent) => { e.preventDefault(); setLogoDrag(false); const f = e.dataTransfer.files?.[0]; if (f) uploadLogo(f); },
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true); setSaved(false);
+    setLoading(true); setSaved(false); setSaveError(null);
     try {
       let res: Response;
       if (mode === 'guesthouse') {
@@ -623,7 +661,10 @@ export default function EtablissementForm({ gite, guesthouse }: { gite?: GiteDat
           }),
         });
       }
-      if (res.ok) { lastSavedContract.current = { general: contractTemplateGeneral, houseRules: contractTemplateHouseRules }; setSaved(true); setSavedSlug(form.slug); }
+      if (res.ok) { lastSavedContract.current = { general: contractTemplateGeneral, houseRules: contractTemplateHouseRules }; lastSavedSettings.current = settingsSnapshot; setSaved(true); setSavedSlug(form.slug); }
+      else { const d = await res.json().catch(() => ({})); setSaveError(d.error ?? "L'enregistrement a échoué. Vos modifications sont toujours là, réessayez."); }
+    } catch {
+      setSaveError("Connexion perdue. Vos modifications sont toujours là, réessayez.");
     } finally { setLoading(false); }
   };
 
@@ -647,14 +688,24 @@ export default function EtablissementForm({ gite, guesthouse }: { gite?: GiteDat
     </>
   );
 
-  const SaveBar = ({ extra }: { extra?: React.ReactNode }) => (
-    <div className="save-bar" style={{ marginTop: '8px' }}>
-      {extra}
-      <button type="submit" disabled={loading} className="btn btn-violet btn-lg">
-        {loading ? 'Enregistrement...' : 'Sauvegarder'}
-        {!loading && <ArrowRight size={14} strokeWidth={1.4} />}
-      </button>
-      {saved && <span style={{ fontSize: '12px', color: 'var(--green)', fontWeight: 600 }}>✓ Sauvegardé</span>}
+  const showSaveDock = activeTab !== 'Contrat' && activeTab !== 'Documents' && activeTab !== 'iCal' && activeTab !== 'Chambres'
+    && (settingsDirty || loading || saved || !!saveError);
+  const SaveDock = () => (
+    <div className={`etab-dock${showSaveDock ? ' is-on' : ''}`} aria-hidden={!showSaveDock}>
+      <div className="etab-dock-inner" role="status">
+        <span className={`etab-dock-dot${saveError ? ' is-err' : saved && !settingsDirty ? ' is-ok' : ''}`} />
+        <span className="etab-dock-text">
+          {saveError ? saveError
+            : loading ? 'Enregistrement…'
+            : saved && !settingsDirty ? 'Modifications enregistrées'
+            : 'Modifications non enregistrées'}
+        </span>
+        {settingsDirty && (
+          <button type="submit" disabled={loading} className="etab-dock-btn" tabIndex={showSaveDock ? 0 : -1}>
+            {loading ? 'Enregistrement…' : 'Enregistrer'}
+          </button>
+        )}
+      </div>
     </div>
   );
 
@@ -664,9 +715,9 @@ export default function EtablissementForm({ gite, guesthouse }: { gite?: GiteDat
     <div className="etab-form">
 
       {/* TABS */}
-      <div className="tabs">
+      <div className="tabs etab-tabs" ref={tabsRef} role="tablist">
         {TABS.map(tab => (
-          <button key={tab} type="button" className={`tab${activeTab === tab ? ' active' : ''}`} onClick={() => setActiveTab(tab)}>
+          <button key={tab} type="button" role="tab" aria-selected={activeTab === tab} className={`tab${activeTab === tab ? ' active' : ''}`} onClick={() => setActiveTab(tab)}>
             {tab}
           </button>
         ))}
@@ -674,7 +725,7 @@ export default function EtablissementForm({ gite, guesthouse }: { gite?: GiteDat
 
       {/* Chambres tab renders outside the form to avoid nested-form HTML issue */}
       {isChambresTab && (
-        <div style={{ maxWidth: '860px' }}>
+        <div className="etab-wrap">
           <RoomsManager guesthouseId={guesthouse!.id} guesthouseSlug={guesthouse!.slug ?? null} initialRooms={guesthouse!.rooms} />
         </div>
       )}
@@ -683,7 +734,7 @@ export default function EtablissementForm({ gite, guesthouse }: { gite?: GiteDat
 
       {/* ═══ INFORMATIONS ═══ */}
       {activeTab === 'Informations' && (
-        <div style={{ maxWidth: '860px' }}>
+        <div className="etab-wrap">
 
           {mode === 'gite' && <div className="booking-card">
             <div className="booking-card-header">
@@ -877,13 +928,12 @@ export default function EtablissementForm({ gite, guesthouse }: { gite?: GiteDat
             </div>
           </div>
 
-          <SaveBar />
         </div>
       )}
 
       {/* ═══ OPTIONS ═══ */}
       {activeTab === 'Options' && mode === 'gite' && (
-        <div style={{ maxWidth: '860px' }}>
+        <div className="etab-wrap">
           <div className="form-card">
             <div className="form-card-title">
               <CheckCircle size={14} strokeWidth={1.4} />
@@ -908,7 +958,6 @@ export default function EtablissementForm({ gite, guesthouse }: { gite?: GiteDat
               Ajouter une option
             </button>
           </div>
-          <SaveBar />
         </div>
       )}
 
@@ -995,8 +1044,8 @@ export default function EtablissementForm({ gite, guesthouse }: { gite?: GiteDat
             </div>
 
             <div className="ce-actions">
-              <span className={`ce-status${contractDirty ? ' dirty' : saved ? ' ok' : ''}`} aria-live="polite">
-                {contractDirty ? 'Non enregistré' : saved ? 'Enregistré' : ''}
+              <span className={`ce-status${saveError ? ' dirty' : contractDirty ? ' dirty' : saved ? ' ok' : ''}`} aria-live="polite" title={saveError ?? undefined}>
+                {saveError ? 'Échec, réessayez' : contractDirty ? 'Non enregistré' : saved ? 'Enregistré' : ''}
               </span>
               <button type="button" className="ce-tool ce-preview" title="Aperçu du contrat" aria-label="Aperçu du contrat" onClick={() => { syncFromDom(); setShowMobilePreview(true); }}>
                 <Eye size={17} strokeWidth={1.8} />
@@ -1133,17 +1182,17 @@ export default function EtablissementForm({ gite, guesthouse }: { gite?: GiteDat
 
       {/* ═══ LOGO ═══ */}
       {activeTab === 'Logo' && (
-        <div style={{ maxWidth: '860px' }}>
+        <div className="etab-wrap">
           <div className="form-card">
             <div className="form-card-title">
               <Image size={14} strokeWidth={1.4} />
               {mode === 'guesthouse' ? "Logo de l'établissement" : "Logo du gîte"}
             </div>
             <p style={{ fontSize: '13px', color: 'var(--ink-lighter)', marginBottom: '16px' }}>
-              Votre logo sera affiché en haut de chaque contrat PDF généré. Formats acceptés : PNG, JPG, WEBP.
+              Votre logo apparaît en haut de vos contrats PDF et des emails envoyés à vos locataires. Un logo carré ou horizontal sur fond clair rend le mieux.
             </p>
             {logoUrl ? (
-              <div className="logo-preview">
+              <div className={`logo-preview${logoDrag ? ' is-drag' : ''}`} {...logoDropProps}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={logoUrl} alt="Logo" />
                 <div className="logo-preview-info">
@@ -1159,7 +1208,7 @@ export default function EtablissementForm({ gite, guesthouse }: { gite?: GiteDat
                 </div>
               </div>
             ) : (
-              <div className="upload-zone" onClick={() => fileInputRef.current?.click()}>
+              <div className={`upload-zone${logoDrag ? ' is-drag' : ''}`} role="button" tabIndex={0} onClick={() => fileInputRef.current?.click()} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileInputRef.current?.click(); } }} {...logoDropProps}>
                 <div className="upload-zone-icon">
                   <Upload size={24} strokeWidth={1.5} color="#A3A3A0" />
                 </div>
@@ -1167,26 +1216,33 @@ export default function EtablissementForm({ gite, guesthouse }: { gite?: GiteDat
                 <div className="upload-zone-hint">PNG, JPG ou WEBP — 2 Mo max</div>
               </div>
             )}
+            {logoError && <p className="etab-inline-err">{logoError}</p>}
+            {logoUrl !== JSON.parse(lastSavedSettings.current).logoUrl && !logoError && <p className="form-hint">Pensez à enregistrer pour appliquer ce logo.</p>}
             <input ref={fileInputRef} type="file" accept="image/png,image/jpeg,image/webp" style={{ display: 'none' }} onChange={handleLogoChange} />
           </div>
-          <SaveBar />
         </div>
       )}
 
-      {/* ═══ DOCUMENTS ═══ */}
+      <SaveDock />
+      </form>}
+
       {activeTab === 'Documents' && (
-        mode === 'guesthouse'
-          ? <DocumentsTab guesthouseId={src.id} initialDocs={src.documents} />
-          : <DocumentsTab giteId={src.id} initialDocs={src.documents} />
+        <div className="etab-wrap">
+          {mode === 'guesthouse'
+            ? <DocumentsTab guesthouseId={src.id} initialDocs={src.documents} />
+            : <DocumentsTab giteId={src.id} initialDocs={src.documents} />}
+        </div>
       )}
 
       {activeTab === 'iCal' && (
-        mode === 'guesthouse'
-          ? <IcalTab guesthouseId={src.id} rooms={guesthouse!.rooms} />
-          : <IcalTab giteId={src.id} />
+        <div className="etab-wrap">
+          {mode === 'guesthouse'
+            ? <IcalTab guesthouseId={src.id} rooms={guesthouse!.rooms} />
+            : <IcalTab giteId={src.id} />}
+        </div>
       )}
 
-      </form>}
+      {activeTab === 'Informations' && dangerZone && <div className="etab-wrap etab-danger">{dangerZone}</div>}
 
     </div>
   );
