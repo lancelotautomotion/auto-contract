@@ -1,13 +1,11 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import '@/styles/landing.css';
-import './comment-ca-marche.css';
-import Nav from "@/components/landing/Nav";
-import Footer from "@/components/landing/Footer";
-import ScrollToTop from "@/components/landing/ScrollToTop";
+import { Check } from "lucide-react";
+import PublicShell from "@/components/public/PublicShell";
+import { Reveal } from "@/components/public/Reveal";
+import FinalCta from "@/components/public/home/FinalCta";
 import FaqAccordion from "./FaqAccordion";
 import StepVisual from "./StepVisual";
-import { IcoCheck, IcoArrowRight } from "@/components/icons";
+import './comment-ca-marche.css';
 
 export const metadata: Metadata = {
   title: 'Comment ça marche',
@@ -79,10 +77,8 @@ const steps = [
 
 export default function CommentCaMarche() {
   return (
-    <>
-      <Nav />
-
-      <main className="ccm-main">
+    <PublicShell>
+      <div className="ccm-main">
 
         {/* ── Hero ── */}
         <section className="ccm-hero">
@@ -124,7 +120,7 @@ export default function CommentCaMarche() {
                 <div className="ccm-flow-line" />
                 <div className="ccm-flow-item done">
                   <div className="ccm-flow-dot">
-                    <IcoCheck size={16} strokeWidth={1.8} color="#fff" />
+                    <Check size={16} strokeWidth={2.4} color="#fff" />
                   </div>
                   <div className="ccm-flow-body">
                     <div className="ccm-flow-title">Contrat signé</div>
@@ -141,7 +137,7 @@ export default function CommentCaMarche() {
           <section key={step.n} className={`ccm-step${i % 2 === 1 ? ' alt' : ''}`}>
             <div className="ccm-step-inner">
               <div className="ccm-step-grid">
-                <div className="ccm-step-text" style={{ order: i % 2 === 0 ? 0 : 1 }}>
+                <Reveal className="ccm-step-text">
                   <div className="ccm-step-head">
                     <span className="ccm-step-num">{step.n}</span>
                     <span className="ccm-step-badge">{step.badge}</span>
@@ -151,17 +147,15 @@ export default function CommentCaMarche() {
                   <ul className="ccm-step-points">
                     {step.points.map(pt => (
                       <li key={pt}>
-                        <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '16px', height: '16px', borderRadius: '50%', background: '#EFEEF9', flexShrink: 0 }}>
-                          <IcoCheck size={10} strokeWidth={1.6} color="#7F77DD" />
-                        </span>
+                        <span className="ccm-check"><Check size={11} strokeWidth={2.6} /></span>
                         <span>{pt}</span>
                       </li>
                     ))}
                   </ul>
-                </div>
-                <div className="ccm-step-visual" style={{ order: i % 2 === 0 ? 1 : 0 }}>
+                </Reveal>
+                <Reveal className={`ccm-step-visual${i % 2 === 1 ? ' is-first' : ''}`} delay={0.12}>
                   <StepVisual step={step.n} />
-                </div>
+                </Reveal>
               </div>
             </div>
           </section>
@@ -184,25 +178,12 @@ export default function CommentCaMarche() {
           </div>
         </section>
 
-        {/* ── CTA ── */}
-        <section className="ccm-cta">
-          <div className="ccm-cta-inner">
-            <h2>
-              Prêt à gagner<br />
-              <span className="g">30 min par réservation&nbsp;?</span>
-            </h2>
-            <p>Configuration en 5 minutes. 30 jours d&apos;essai gratuits. Aucune carte bancaire requise.</p>
-            <Link href="/sign-up" className="btn btn-violet btn-lg">
-              Créer mon compte gratuitement
-              <IcoArrowRight size={16} strokeWidth={1.5} color="#fff" />
-            </Link>
-          </div>
-        </section>
-
-      </main>
-
-      <Footer />
-      <ScrollToTop />
-    </>
+        <FinalCta
+          title="Prêt à gagner 30 min par réservation ?"
+          text="Configuration en 5 minutes. 30 jours d’essai gratuits. Aucune carte bancaire requise."
+          cta="Créer mon compte gratuitement"
+        />
+      </div>
+    </PublicShell>
   );
 }

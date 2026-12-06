@@ -1,12 +1,10 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
-import '@/styles/landing.css';
-import './contact.css';
-import Nav from '@/components/landing/Nav';
-import Footer from '@/components/landing/Footer';
-import ScrollToTop from '@/components/landing/ScrollToTop';
+import { ArrowRight, CalendarClock, Clock, Mail } from 'lucide-react';
+import PublicShell from '@/components/public/PublicShell';
+import { Stagger, StaggerItem, Reveal } from '@/components/public/Reveal';
 import ContactForm from './ContactForm';
-import { IcoMail, IcoClock, IcoArrowRight, IcoFileText } from '@/components/icons';
+import './contact.css';
 
 export const metadata: Metadata = {
   title: 'Contact',
@@ -15,20 +13,16 @@ export const metadata: Metadata = {
 
 export default function ContactPage() {
   return (
-    <>
-      <Nav />
-
-      <main className="ct-main">
+    <PublicShell>
 
         {/* ── Hero ── */}
         <section className="ct-hero">
-          <div className="ct-hero-inner">
-            <p className="ct-eyebrow">Contact</p>
-            <h1>
-              Une question&nbsp;?<br />
-              <span className="v">On est là.</span>
+          <div className="kp-wrap ct-hero-inner">
+            <p className="kp-eyebrow is-v kp-in" style={{ ['--i' as string]: 0 }}>Contact</p>
+            <h1 className="kp-display kp-in" style={{ ['--i' as string]: 1 }}>
+              Une question&nbsp;? <span className="kp-v">On est là.</span>
             </h1>
-            <p className="ct-hero-sub">
+            <p className="kp-lead ct-hero-sub kp-in" style={{ ['--i' as string]: 2 }}>
               Support, commercial, démo ou simple bonjour — écrivez-nous.
               Réponse sous <strong>24h ouvrées</strong>, par un humain.
             </p>
@@ -37,33 +31,33 @@ export default function ContactPage() {
 
         {/* ── Content ── */}
         <section className="ct-section">
-          <div className="ct-inner">
+          <div className="kp-wrap ct-inner">
 
             {/* ── Info cards (left) ── */}
-            <aside className="ct-info">
-              <div className="ct-card">
+            <Stagger as="div" className="ct-info">
+              <StaggerItem className="ct-card">
                 <div className="ct-ico violet">
-                  <IcoMail size={20} strokeWidth={1.4} />
+                  <Mail size={20} strokeWidth={1.8} />
                 </div>
                 <div className="ct-card-title">Email</div>
                 <div className="ct-card-desc">Le canal préféré. On lit chaque message et on répond personnellement.</div>
                 <a className="ct-card-link" href="mailto:contact@kordia.fr">
                   contact@kordia.fr
-                  <IcoArrowRight size={14} strokeWidth={1.5} />
+                  <ArrowRight size={15} strokeWidth={2} />
                 </a>
-              </div>
+              </StaggerItem>
 
-              <div className="ct-card">
+              <StaggerItem className="ct-card">
                 <div className="ct-ico green">
-                  <IcoClock size={20} strokeWidth={1.4} />
+                  <Clock size={20} strokeWidth={1.8} />
                 </div>
                 <div className="ct-card-title">Réponse rapide</div>
                 <div className="ct-card-desc">En moyenne moins de 4h sur les jours ouvrés. Pas de chatbot, un humain.</div>
-              </div>
+              </StaggerItem>
 
-              <div className="ct-card">
+              <StaggerItem className="ct-card">
                 <div className="ct-ico violet">
-                  <IcoFileText size={20} strokeWidth={1.4} />
+                  <CalendarClock size={20} strokeWidth={1.8} />
                 </div>
                 <div className="ct-card-title">Démo personnalisée</div>
                 <div className="ct-card-desc">Envie de voir Kordia en action&nbsp;? Réservez 15 min en visio, on vous montre tout.</div>
@@ -74,34 +68,32 @@ export default function ContactPage() {
                   rel="noopener noreferrer"
                 >
                   Réserver un créneau
-                  <IcoArrowRight size={14} strokeWidth={1.5} />
+                  <ArrowRight size={15} strokeWidth={2} />
                 </a>
-              </div>
+              </StaggerItem>
 
-              <div className="ct-hours">
+              <StaggerItem className="ct-hours">
                 <div className="ct-hours-title">
-                  <IcoClock size={16} strokeWidth={1.3} />
+                  <Clock size={16} strokeWidth={2} />
                   Horaires de support
                 </div>
                 <div className="ct-hours-row"><span>Lundi – Vendredi</span><strong>9h – 18h</strong></div>
                 <div className="ct-hours-row"><span>Samedi</span><strong>10h – 14h</strong></div>
                 <div className="ct-hours-row"><span>Dimanche</span><strong>Fermé</strong></div>
-                <div className="ct-hours-badge"><span className="dot" /> En ligne maintenant</div>
-              </div>
-            </aside>
+                <div className="ct-hours-badge"><span className="dot" /> Réponse sous 24h ouvrées</div>
+              </StaggerItem>
+            </Stagger>
 
             {/* ── Form (right) ── */}
-            <Suspense fallback={<div className="ct-form-wrap" />}>
-              <ContactForm />
-            </Suspense>
+            <Reveal delay={0.1}>
+              <Suspense fallback={<div className="ct-form-wrap" />}>
+                <ContactForm />
+              </Suspense>
+            </Reveal>
 
           </div>
         </section>
 
-      </main>
-
-      <Footer />
-      <ScrollToTop />
-    </>
+    </PublicShell>
   );
 }

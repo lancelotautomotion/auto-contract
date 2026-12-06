@@ -1,0 +1,37 @@
+/* Clerk inline styles, aligned with the public site. Layout fixes for Clerk's
+   own containers live in src/styles/auth.css, scoped under .ka. */
+export const authAppearance = {
+  variables: {
+    colorBackground: '#FFFFFF',
+    colorInputBackground: '#FFFFFF',
+    colorInputText: '#1D1D1B',
+    colorText: '#1D1D1B',
+    colorTextSecondary: '#5E5E5B',
+    colorPrimary: '#6B63D0',
+    colorDanger: '#B03332',
+    colorSuccess: '#3F7A4A',
+    borderRadius: '12px',
+    fontFamily: 'inherit',
+    fontSize: '15px',
+  },
+  elements: {
+    rootBox: { width: '100%', maxWidth: '100%', overflow: 'visible' },
+    cardBox: { boxShadow: 'none', border: 'none', width: '100%', maxWidth: '100%', overflow: 'visible' },
+    card: { boxShadow: 'none', border: 'none', padding: '0', borderRadius: '0', background: 'transparent', width: '100%', maxWidth: '100%', overflow: 'visible' },
+    headerTitle: { fontSize: '28px', fontWeight: '800', letterSpacing: '-0.035em', lineHeight: '1.15', color: '#1D1D1B' },
+    headerSubtitle: { color: '#5E5E5B', fontSize: '15px' },
+    formFieldLabel: { color: '#1D1D1B', fontSize: '13.5px', fontWeight: '650' },
+    formFieldInput: { border: '1.5px solid rgba(29, 29, 27, .14)', borderRadius: '12px', padding: '12px 14px', fontSize: '15px', boxShadow: 'none' },
+    formButtonPrimary: { backgroundColor: '#6B63D0', borderRadius: '14px', fontSize: '15px', fontWeight: '650', padding: '14px 24px', textTransform: 'none' as const, boxShadow: '0 1px 0 rgba(255,255,255,.18) inset, 0 8px 24px -10px rgba(91, 82, 181, .7)' },
+    footerActionLink: { color: '#5B52B5', fontWeight: '650' },
+    dividerLine: { backgroundColor: 'rgba(29, 29, 27, .1)' },
+    dividerText: { color: '#8E8D88', fontSize: '12.5px' },
+    socialButtonsBlockButton: { border: '1.5px solid rgba(29, 29, 27, .14)', borderRadius: '12px', fontSize: '14px', fontWeight: '650', color: '#1D1D1B', padding: '12px 14px' },
+    socialButtonsBlockButtonText: { fontWeight: '650' },
+    formField: { width: '100%', maxWidth: '100%', minWidth: 0 },
+    formFieldInputGroup: { width: '100%', maxWidth: '100%', minWidth: 0 },
+    otpCodeField: { display: 'flex', gap: '10px', width: '100%', justifyContent: 'center' },
+    otpCodeFieldInput: { width: '52px', minWidth: '52px', height: '56px', fontSize: '22px', fontWeight: '650', textAlign: 'center' as const, border: '1.5px solid rgba(29, 29, 27, .14)', borderRadius: '12px', flex: '1' },
+    logoBox: { display: 'none' },
+  },
+};
