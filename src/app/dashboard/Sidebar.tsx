@@ -169,12 +169,10 @@ export default function Sidebar({ pendingCount = 0, trialInfo, mobileOpen, onMob
       </nav>
 
       <div className="sb-bottom">
-        {!guesthouseMode && (
-          <Link href={`${base}/settings`} className={`sb-link${active(`${base}/settings`) ? ' active' : ''}`}>
-            <span className="sb-icon"><Settings size={18} strokeWidth={1.4} /></span>
-            Paramètres
-          </Link>
-        )}
+        <Link href={`${base}/settings`} className={`sb-link${active(`${base}/settings`) ? ' active' : ''}`}>
+          <span className="sb-icon"><Settings size={18} strokeWidth={1.4} /></span>
+          Paramètres
+        </Link>
         <button
           className="sb-link sb-signout-btn"
           onClick={() => signOut({ redirectUrl: '/' })}

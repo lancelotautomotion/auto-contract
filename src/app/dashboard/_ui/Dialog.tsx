@@ -64,7 +64,7 @@ const noopSubscribe = () => () => {};
 
 const spring = { type: "spring", stiffness: 420, damping: 34 } as const;
 
-function useIsMobile() {
+export function useIsMobile() {
   return useSyncExternalStore(
     (cb) => { const m = window.matchMedia("(max-width: 640px)"); m.addEventListener("change", cb); return () => m.removeEventListener("change", cb); },
     () => window.matchMedia("(max-width: 640px)").matches,
