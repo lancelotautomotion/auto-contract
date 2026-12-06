@@ -1,4 +1,5 @@
-import { auth } from "@clerk/nextjs/server";
+import { auth, clerkClient } from "@clerk/nextjs/server";
+import { TERMS_VERSION } from "@/app/legal/_lib/editor";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { TRIAL_DAYS } from "@/lib/trial";
@@ -31,7 +32,7 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
 
     // L'offre Essentiel couvre désormais jusqu'à 5 hébergements
-    // (1 = 10 € HT/mois, 2 à 5 = 20 € HT/mois). C'est le seul
+    // (1 = 10 €/mois, 2 à 5 = 20 €/mois). C'est le seul
     // plan souscriptible à l'onboarding.
     const planTier = "essential";
 
@@ -47,6 +48,18 @@ export async function POST(req: NextRequest) {
         user = await prisma.user.create({
           data: { clerkId: userId, email: body.email, name: body.giteName, planTier },
         });
+      }
+    }
+
+    // Preuve de l'acceptation des CGU (date et version), gardée dans Clerk : pas de champ en base.
+    if (body.termsAccepted === true) {
+      try {
+        const clerk = await clerkClient();
+        await clerk.users.updateUserMetadata(userId, {
+          privateMetadata: { termsVersion: TERMS_VERSION, termsAcceptedAt: new Date().toISOString() },
+        });
+      } catch (err) {
+        console.error("[onboarding] terms acceptance not recorded:", err);
       }
     }
 

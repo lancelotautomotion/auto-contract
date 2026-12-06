@@ -70,6 +70,8 @@
 .book-consent input{width:18px;height:18px;margin-top:2px;accent-color:var(--violet);cursor:pointer;flex-shrink:0}
 .book-consent label{font-size:13px;color:var(--ink-soft);line-height:1.5;cursor:pointer}
 .book-consent label .req{color:var(--violet)}
+.book-privacy{display:block;font-size:12.5px;color:var(--ink-soft);line-height:1.55}
+.book-privacy a{color:var(--violet-dark,var(--violet));text-decoration:underline}
 
 /* ─── ERROR ─── */
 .book-error{background:#FEF2F2;border:1px solid #FCA5A5;border-radius:8px;padding:10px 14px;font-size:13px;color:#b91c1c;margin-bottom:16px}

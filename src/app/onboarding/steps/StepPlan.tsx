@@ -9,9 +9,9 @@ interface Props {
 }
 
 const plans: { id: PlanId; name: string; price: string; period: string; tone: "violet" | "green" | "muted"; available: boolean }[] = [
-  { id: "essential", name: "Essentiel", price: "dès 10 €", period: "HT / mois · jusqu'à 5 hébergements", tone: "violet", available: true },
-  { id: "maison", name: "Maison d'Hôtes", price: "20 €", period: "HT / mois · jusqu'à 5 chambres (1 même site)", tone: "green", available: true },
-  { id: "etape", name: "Kordia Étape", price: "25 €", period: "HT / mois · hébergements multi-espaces", tone: "muted", available: false },
+  { id: "essential", name: "Essentiel", price: "dès 10 €", period: "/ mois · jusqu'à 5 hébergements", tone: "violet", available: true },
+  { id: "maison", name: "Maison d'Hôtes", price: "20 €", period: "/ mois · jusqu'à 5 chambres (1 même site)", tone: "green", available: true },
+  { id: "etape", name: "Kordia Étape", price: "25 €", period: "/ mois · hébergements multi-espaces", tone: "muted", available: false },
 ];
 
 const DETAILS: Record<string, string> = {

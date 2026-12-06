@@ -25,6 +25,7 @@ const COLS = [
       { href: '/legal/cgu', label: 'CGU' },
       { href: '/legal/cgv', label: 'CGV' },
       { href: '/legal/confidentialite', label: 'Confidentialité' },
+      { href: '/legal/dpa', label: 'Traitement des données' },
     ],
   },
 ];

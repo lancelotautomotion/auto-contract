@@ -114,7 +114,11 @@ export default async function SignPage({ params }: { params: Promise<{ token: st
         {/* Footer */}
         <div className="sign-footer">
           <p>Contrat envoyé par <strong>{property.name}</strong></p>
-          <p className="sign-footer-brand">Signature électronique conforme eIDAS, sécurisée par Kordia</p>
+          <p className="sign-footer-brand">Signature électronique eIDAS, sécurisée par Kordia</p>
+          <p className="sign-footer-brand">
+            Vos données sont traitées par {property.name}, avec Kordia pour prestataire.{" "}
+            <a href="/legal/confidentialite" target="_blank" rel="noreferrer">Vos données et vos droits</a>
+          </p>
         </div>
       </main>
     </>

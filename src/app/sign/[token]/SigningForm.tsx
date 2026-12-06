@@ -110,7 +110,7 @@ export default function SigningForm({ token, clientName }: { token: string; clie
           <h2 className="sign-form-title">Signer le contrat<span className="v">.</span></h2>
           <p className="sign-form-desc">
             Relisez le contrat ci-dessus, puis signez en tapant votre nom. Cette signature électronique
-            a la même valeur légale qu&apos;une signature manuscrite.
+            vous engage : elle vaut accord sur le contrat.
           </p>
           <button ref={inlineBtnRef} type="button" className="sign-btn" onClick={() => setOpen(true)}>
             <PenLine size={17} strokeWidth={1.8} />
@@ -169,7 +169,7 @@ export default function SigningForm({ token, clientName }: { token: string; clie
               <input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} />
               <span className="sign-consent-text">
                 J&apos;ai lu et j&apos;accepte les conditions du contrat de location. Je reconnais que cette signature
-                électronique engage ma responsabilité au même titre qu&apos;une signature manuscrite.
+                électronique vaut accord de ma part et m&apos;engage.
               </span>
             </label>
 

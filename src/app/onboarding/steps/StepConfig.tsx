@@ -119,11 +119,11 @@ export default function StepConfig({
         />
         <span className="ob-check" aria-hidden="true"><Check size={13} strokeWidth={3} /></span>
         <span className="ob-cgu-text">
-          J&apos;accepte les{" "}
-          <a href="/legal/cgu" target="_blank" rel="noreferrer">CGU</a>{" "}
+          J&apos;utilise Kordia pour mon activité de location et j&apos;accepte les{" "}
+          <a href="/legal/cgu" target="_blank" rel="noreferrer">CGU</a>, l&apos;
+          <a href="/legal/dpa" target="_blank" rel="noreferrer">accord de traitement des données</a>{" "}
           et la{" "}
-          <a href="/legal/confidentialite" target="_blank" rel="noreferrer">Politique de confidentialité</a>{" "}
-          de Kordia.
+          <a href="/legal/confidentialite" target="_blank" rel="noreferrer">politique de confidentialité</a>.
         </span>
       </label>
       {errors.cguAccepted && (

@@ -25,7 +25,7 @@ const ITEMS = [
   {
     q: '«\u00a0La signature électronique, c’est vraiment légal ?\u00a0»',
     before: 'Beaucoup de gérants pensent que seule la signature manuscrite est valide. Ils hésitent à passer le cap.',
-    after: 'Conforme eIDAS (UE n°910/2014). Horodatée, IP tracée, PDF inaltérable.',
+    after: 'Signature électronique eIDAS (UE n°910/2014), recevable en justice. Horodatée, IP enregistrée, PDF envoyé aux deux parties.',
   },
   {
     q: '«\u00a0Airbnb prend 15 à 20 % sur mes réservations.\u00a0»',

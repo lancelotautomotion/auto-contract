@@ -1,6 +1,7 @@
 import { auth, currentUser } from "@clerk/nextjs/server";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { TERMS_VERSION } from "@/app/legal/_lib/editor";
 import { STRIPE_PRICE_ID, STRIPE_PRICE_ID_HOTE, appUrl, clampGiteQuantity, stripe } from "@/lib/stripe";
 
 export async function POST(req: NextRequest) {
@@ -9,6 +10,9 @@ export async function POST(req: NextRequest) {
 
   const body = await req.json().catch(() => ({}));
   const plan = body?.plan === "hote" ? "hote" : "essential";
+  if (body?.termsAccepted !== true) {
+    return NextResponse.json({ error: "Veuillez accepter les conditions générales de vente." }, { status: 400 });
+  }
 
   const priceId = plan === "hote" ? STRIPE_PRICE_ID_HOTE : STRIPE_PRICE_ID;
   if (!priceId) {
@@ -27,6 +31,13 @@ export async function POST(req: NextRequest) {
     quantity = clampGiteQuantity(giteCount);
   }
 
+  // Preuve de l'acceptation des CGV et de la qualité de professionnel, conservée par Stripe.
+  const acceptance = {
+    cgvVersion: TERMS_VERSION,
+    cgvAcceptedAt: new Date().toISOString(),
+    professionalDeclared: "true",
+  };
+
   const clerkUser = await currentUser();
   const customerEmail = dbUser.email || clerkUser?.emailAddresses[0]?.emailAddress;
 
@@ -40,9 +51,9 @@ export async function POST(req: NextRequest) {
       allow_promotion_codes: true,
       billing_address_collection: "auto",
       subscription_data: {
-        metadata: { userId: dbUser.id, clerkId, plan },
+        metadata: { userId: dbUser.id, clerkId, plan, ...acceptance },
       },
-      metadata: { userId: dbUser.id, clerkId, plan },
+      metadata: { userId: dbUser.id, clerkId, plan, ...acceptance },
       success_url: appUrl("/upgrade/success?session_id={CHECKOUT_SESSION_ID}"),
       cancel_url: appUrl("/upgrade?canceled=1"),
     });
