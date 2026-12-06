@@ -4,8 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { AnimatePresence, m } from 'framer-motion';
-import { ArrowRight, ArrowUpRight, Menu, Moon, Sun, X } from 'lucide-react';
-import { useTheme } from '@/providers/ThemeProvider';
+import { ArrowRight, ArrowUpRight, Menu, X } from 'lucide-react';
 import { EASE } from './Reveal';
 
 const LINKS = [
@@ -15,16 +14,6 @@ const LINKS = [
   { href: '/a-propos', label: 'À propos' },
   { href: '/contact', label: 'Contact' },
 ];
-
-function ThemeButton() {
-  const { toggle } = useTheme();
-  return (
-    <button type="button" className="kp-icon-btn kp-theme" onClick={toggle} aria-label="Basculer entre mode clair et mode sombre">
-      <Moon className="kp-moon" size={18} strokeWidth={1.8} />
-      <Sun className="kp-sun" size={18} strokeWidth={1.8} />
-    </button>
-  );
-}
 
 export default function PublicNav({ solid = false }: { solid?: boolean }) {
   const pathname = usePathname();
@@ -73,7 +62,6 @@ export default function PublicNav({ solid = false }: { solid?: boolean }) {
             ))}
           </ul>
           <div className="kp-nav-actions">
-            <ThemeButton />
             <Link className="kp-btn kp-btn-ghost kp-btn-sm kp-nav-signin" href="/sign-in">Se connecter</Link>
             <Link className="kp-btn kp-btn-violet kp-btn-sm kp-nav-cta" href="/sign-up">Essai gratuit</Link>
             <button
@@ -108,8 +96,7 @@ export default function PublicNav({ solid = false }: { solid?: boolean }) {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img className="kp-logo-ink" src="/logotype_KORDIA.svg" alt="Kordia" width={113} height={30} />
               <div className="kp-nav-actions">
-                <ThemeButton />
-                <button type="button" className="kp-icon-btn kp-burger" aria-label="Fermer le menu" onClick={close}>
+                    <button type="button" className="kp-icon-btn kp-burger" aria-label="Fermer le menu" onClick={close}>
                   <X size={20} strokeWidth={2} />
                 </button>
               </div>

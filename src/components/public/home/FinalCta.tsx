@@ -1,13 +1,11 @@
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { Reveal } from '../Reveal';
-import Toile from './Toile';
 
 export default function FinalCta({ title = 'Louez l’esprit libre.', text = 'Essayez Kordia gratuitement pendant 1 mois. Contrats, signatures, suivi : tout est inclus.', cta = 'Démarrer l’essai gratuit' }: { title?: string; text?: string; cta?: string }) {
   return (
     <section className="kp-wrap" aria-labelledby="final-title" style={{ paddingBottom: 72 }}>
       <Reveal className={`kp-final${title.length > 26 ? " is-long" : ""}`}>
-        <Toile id="kp-toile-final" />
         <div className="kp-final-card">
           <h2 id="final-title">{title}</h2>
           <p>{text}</p>

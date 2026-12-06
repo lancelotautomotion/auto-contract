@@ -1,8 +1,9 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { m, useInView, useReducedMotion } from 'framer-motion';
+import { m, useInView } from 'framer-motion';
 import { FileCheck2 } from 'lucide-react';
+import { useReduced } from '../../useReduced';
 
 const FIELDS = [
   { tag: '[Nom client]', val: 'Martin Dupont' },
@@ -28,7 +29,7 @@ function Field({ i, filled }: { i: number; filled: number }) {
 export default function ContractFill() {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { amount: 0.4 });
-  const reduce = useReducedMotion();
+  const reduce = useReduced();
   const [filled, setFilled] = useState(0);
   const shown = reduce ? FIELDS.length : filled;
 

@@ -1,17 +1,15 @@
 import Link from 'next/link';
 import { ArrowRight, Check } from 'lucide-react';
 import HeroScene from './HeroScene';
-import Toile from './Toile';
 
 const CLAUSES = 'ARTICLE 1 — DÉSIGNATION · Gîte Les Lavandes, 6 personnes · ARTICLE 2 — DURÉE · du 12/07 16:00 au 19/07 10:00 · ARTICLE 3 — LOYER · 1 400,00 € TTC · ARTICLE 4 — ACOMPTE · 420,00 € à la signature · ARTICLE 5 — DÉPÔT DE GARANTIE · 400,00 € · ARTICLE 6 — TAXE DE SÉJOUR · 0,88 €/nuit/adulte · SIGNÉ ÉLECTRONIQUEMENT · eIDAS UE 910/2014 · HORODATAGE 14:32:07 · ';
 
-const KINDS = ['Gîtes', "Chambres d'hôtes", 'Meublés de tourisme', 'Mas', 'Chalets', 'Longères', 'Maisons de pays', 'Gîtes de groupe'];
+const KINDS = ['gîtes', "chambres d'hôtes", 'mas', 'chalets', 'meublés de tourisme', 'longères', 'gîtes de groupe', 'cabanes', 'maisons de vacances', 'gîtes d’étape'];
 
 export default function Hero() {
   return (
     <section className="kp-hero" aria-labelledby="hero-title">
       <div className="kp-hero-frame">
-        <Toile />
         <div className="kp-hero-card">
           <div className="kp-hero-clauses" aria-hidden>{CLAUSES.repeat(14)}</div>
           <HeroScene />
@@ -37,11 +35,12 @@ export default function Hero() {
               <li><Check size={15} strokeWidth={2.4} />Résiliable à tout moment</li>
             </ul>
           </div>
-          <div className="kp-kinds" aria-label="Pour tous les hébergements">
-            <span className="kp-kinds-label">Pensé pour</span>
-            <div className="kp-kinds-track">
+          <div className="kp-kinds">
+            <p className="kp-sr">Kordia est pensé pour les gîtes, chambres d&apos;hôtes, mas, chalets, meublés de tourisme et tous les hébergements saisonniers.</p>
+            <span className="kp-kinds-label">Pour les</span>
+            <div className="kp-kinds-track" aria-hidden>
               <ul className="kp-kinds-row">
-                {[...KINDS, ...KINDS].map((k, i) => <li key={i} aria-hidden={i >= KINDS.length}>{k}</li>)}
+                {[...KINDS, ...KINDS].map((k, i) => <li key={i}>{k}</li>)}
               </ul>
             </div>
           </div>

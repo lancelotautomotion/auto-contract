@@ -1,9 +1,10 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { AnimatePresence, m, useInView, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, m, useInView } from 'framer-motion';
 import { Check, Minus } from 'lucide-react';
 import { Reveal, Stagger, StaggerItem } from '../Reveal';
+import { useReduced } from '../useReduced';
 
 const ITEMS = [
   {
@@ -45,7 +46,7 @@ export default function BeforeAfter() {
   const touched = useRef(false);
   const grid = useRef<HTMLDivElement>(null);
   const inView = useInView(grid, { once: true, amount: 0.35 });
-  const reduce = useReducedMotion();
+  const reduce = useReduced();
 
   // Show the problems first, then flip once to the solution, unless the visitor already chose.
   useEffect(() => {

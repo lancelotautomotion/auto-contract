@@ -1,8 +1,9 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { useInView, useReducedMotion } from 'framer-motion';
+import { useInView } from 'framer-motion';
 import { Stagger, StaggerItem } from '../Reveal';
+import { useReduced } from '../useReduced';
 
 const METRICS = [
   { value: 3, unit: 'min', text: 'pour créer, envoyer et faire signer un contrat complet.', tone: 'is-night' },
@@ -14,7 +15,7 @@ const METRICS = [
 function Count({ to }: { to: number }) {
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true, amount: 'some' });
-  const reduce = useReducedMotion();
+  const reduce = useReduced();
   const [n, setN] = useState(to);
 
   useEffect(() => {

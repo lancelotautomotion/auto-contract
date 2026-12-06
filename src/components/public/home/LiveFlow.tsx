@@ -1,9 +1,10 @@
 'use client';
 
 import { useEffect, useId, useRef, useState } from 'react';
-import { AnimatePresence, m, useInView, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, m, useInView } from 'framer-motion';
 import { BellRing, Check, Eye, FileText, Inbox, Mail, Pause, PenLine, Play, Wallet } from 'lucide-react';
 import { EASE, Reveal } from '../Reveal';
+import { useReduced } from '../useReduced';
 
 /* One booking followed live, from the request to the deposit. The steps on the left drive
    the stage on the right; it plays by itself while visible and stops as soon as someone clicks. */
@@ -44,7 +45,7 @@ function Swap({ k, children, className }: { k: string; children: React.ReactNode
 }
 
 export default function LiveFlow() {
-  const reduce = useReducedMotion();
+  const reduce = useReduced();
   const uid = useId();
   const root = useRef<HTMLDivElement>(null);
   const inView = useInView(root, { amount: 0.35 });
