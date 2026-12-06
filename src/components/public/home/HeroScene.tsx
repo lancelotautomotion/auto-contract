@@ -1,139 +1,27 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import {
-  m,
-  useAnimationFrame,
-  useInView,
-  useMotionValue,
-  useScroll,
-  useSpring,
-  useTransform,
-  type MotionValue,
-} from 'framer-motion';
-import { Bell, Check, CreditCard, FileText, KeyRound, Lock, PenLine, Send } from 'lucide-react';
+import { m, useInView, useMotionValue, useScroll, useSpring, useTransform, type MotionValue } from 'framer-motion';
+import { Bell, Check, CreditCard, Download, FileCheck2, FileText, PenLine, Send, ShieldCheck } from 'lucide-react';
 import { EASE } from '../Reveal';
 import { useReduced } from '../useReduced';
 
-/* ── La remise des clés à distance ──────────────────────────────────────────
-   Left, the host's phone; right, the guest's. Four things change hands along two
-   arcs above the headline: the contract and the key go out on the outer arc,
-   the signature and the deposit come back on the inner one. One clock drives
-   everything, so arrivals land on the phones in the real order of a booking:
-   contract (0), signature (1/4), deposit (1/2), key (3/4). */
+/* ── Le gérant et le locataire, à distance ─────────────────────────────────
+   Nothing flies across the page: the exchange is symbolised. A four-step rail
+   between the two phones lights up in turn, and the phone that receives
+   something answers with a notification and a soft glow. Order of a real
+   booking: contract sent (guest), signed (host), deposit paid (host),
+   signed PDF sent (guest). */
 
-const PERIOD = 11; // seconds for one full booking
-const SIGNATURE = 'M6 40 C 16 14, 26 10, 30 30 S 40 54, 50 26 S 64 6, 70 28 C 74 40, 80 42, 90 26 C 98 14, 106 18, 104 32 C 102 44, 114 44, 126 30 C 134 22, 144 24, 150 32 L 184 26';
+const STEP_MS = 2700;
+const SIGNATURE = 'M10 44 C 13 30, 16 20, 20 17 C 24 14, 23 33, 25 42 C 27 31, 31 19, 35 19 C 39 19, 37 36, 39 42 C 41 33, 45 24, 49 25 C 53 26, 49 40, 55 40 C 61 40, 62 28, 66 29 C 70 30, 65 40, 71 40 C 75 40, 77 33, 79 28 L 81 21 C 81 33, 83 40, 87 40 C 93 40, 95 30, 99 30 C 103 30, 101 40, 107 38 M 120 19 C 120 29, 119 37, 118 43 M 117 20 C 134 15, 145 28, 138 38 C 133 45, 123 45, 116 42 M 18 50 C 60 46, 112 45, 164 39';
 
-type Arc = 'out' | 'back';
-type Kind = 'contract' | 'key' | 'signature' | 'deposit';
-const TRAVELLERS: { kind: Kind; arc: Arc; offset: number; still: number }[] = [
-  { kind: 'contract', arc: 'out', offset: 0, still: 0.3 },
-  { kind: 'key', arc: 'out', offset: 0.25, still: 0.72 },
-  { kind: 'signature', arc: 'back', offset: 0.75, still: 0.4 },
-  { kind: 'deposit', arc: 'back', offset: 0.5, still: 0.8 },
+const STEPS = [
+  { icon: FileText, label: 'Contrat', to: 'right' as const },
+  { icon: PenLine, label: 'Signature', to: 'left' as const },
+  { icon: CreditCard, label: 'Acompte', to: 'left' as const },
+  { icon: FileCheck2, label: 'PDF signé', to: 'right' as const },
 ];
-
-type Pt = { x: number; y: number };
-type Geo = { w: number; h: number; out: Pt[]; back: Pt[]; size: number };
-
-function bez(p: Pt[], t: number): Pt {
-  const u = 1 - t;
-  const a = u * u * u, b = 3 * u * u * t, c = 3 * u * t * t, d = t * t * t;
-  return { x: a * p[0].x + b * p[1].x + c * p[2].x + d * p[3].x, y: a * p[0].y + b * p[1].y + c * p[2].y + d * p[3].y };
-}
-function bezAngle(p: Pt[], t: number) {
-  const a = bez(p, Math.max(0, t - 0.01));
-  const b = bez(p, Math.min(1, t + 0.01));
-  return (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI;
-}
-function arcPath(p: Pt[]) {
-  return `M${p[0].x} ${p[0].y} C${p[1].x} ${p[1].y} ${p[2].x} ${p[2].y} ${p[3].x} ${p[3].y}`;
-}
-
-/* ── Objects ─────────────────────────────────────────────────────────────── */
-
-function ContractObj() {
-  return (
-    <div className="kp-o-contract">
-      <div className="kp-o-contract-head"><FileText size={11} strokeWidth={2.4} />Contrat</div>
-      <div className="kp-o-contract-title">Gîte Les Lavandes</div>
-      <div className="kp-o-contract-meta">12 → 19 juillet</div>
-      <div className="kp-o-lines"><i /><i /><i style={{ width: '70%' }} /><i style={{ width: '84%' }} /></div>
-      <div className="kp-o-contract-foot"><span>1 400 €</span><i /></div>
-    </div>
-  );
-}
-function KeyObj() {
-  return (
-    <div className="kp-o-key">
-      <svg viewBox="0 0 120 56" fill="none" aria-hidden>
-        <defs>
-          <linearGradient id="kp-brass" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#F6D98B" />
-            <stop offset=".55" stopColor="#D9A93F" />
-            <stop offset="1" stopColor="#A7781E" />
-          </linearGradient>
-        </defs>
-        <circle cx="22" cy="28" r="17" fill="url(#kp-brass)" />
-        <circle cx="22" cy="28" r="7" fill="#FBFAF7" />
-        <path d="M38 24 H108 a4 4 0 0 1 0 8 H100 v8 h-8 v-6 h-6 v8 h-8 v-10 H38 z" fill="url(#kp-brass)" />
-        <path d="M40 25.5 H106" stroke="#FFF3CF" strokeWidth="1.4" strokeLinecap="round" opacity=".8" />
-      </svg>
-      <span className="kp-o-key-tag">Les Lavandes</span>
-    </div>
-  );
-}
-function SignatureObj() {
-  return (
-    <div className="kp-o-sig">
-      <svg viewBox="0 0 190 56" fill="none" aria-hidden>
-        <path d={SIGNATURE} stroke="#2C2C2A" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-      <div className="kp-o-sig-foot"><span className="kp-o-seal"><Check size={10} strokeWidth={3.4} /></span>Signé · eIDAS</div>
-    </div>
-  );
-}
-function DepositObj() {
-  return (
-    <div className="kp-o-coin">
-      <div className="kp-o-coin-spin">
-        <div className="kp-o-coin-face"><small>Acompte</small><strong>420 €</strong></div>
-        <div className="kp-o-coin-face is-back"><strong>€</strong></div>
-      </div>
-    </div>
-  );
-}
-const OBJECTS: Record<Kind, () => React.ReactElement> = { contract: ContractObj, key: KeyObj, signature: SignatureObj, deposit: DepositObj };
-
-function Traveller({ kind, arc, offset, still, clock, geo, moving }: {
-  kind: Kind; arc: Arc; offset: number; still: number; clock: MotionValue<number>; geo: React.RefObject<Geo | null>; moving: boolean;
-}) {
-  const phase = useTransform(clock, (c) => (moving ? (((c / PERIOD + offset) % 1) + 1) % 1 : still));
-  const pos = (t: number) => {
-    const g = geo.current;
-    if (!g) return { x: -999, y: -999 };
-    return bez(g[arc], t);
-  };
-  const x = useTransform(phase, (t) => pos(t).x);
-  const y = useTransform(phase, (t) => pos(t).y);
-  // Depth: small as it leaves a phone, full size at the top of the arc
-  const scale = useTransform(phase, (t) => (geo.current?.size ?? 1) * (0.52 + 0.48 * Math.sin(Math.PI * t)));
-  const opacity = useTransform(phase, (t) => (!geo.current ? 0 : t < 0.07 ? t / 0.07 : t > 0.93 ? (1 - t) / 0.07 : 1));
-  const rotate = useTransform(phase, (t) => {
-    const g = geo.current;
-    if (!g) return 0;
-    const a = bezAngle(g[arc], t);
-    const tilt = ((((arc === 'out' ? a : a - 180) + 540) % 360) - 180);
-    return tilt * 0.28 + (kind === 'contract' ? -6 : kind === 'key' ? 8 : kind === 'signature' ? 4 : 0);
-  });
-  const Obj = OBJECTS[kind];
-  return (
-    <m.div className={`kp-o is-${kind}`} style={{ x, y, scale, opacity, rotate }}>
-      <div className="kp-o-lift"><Obj /></div>
-    </m.div>
-  );
-}
 
 /* ── Phones ──────────────────────────────────────────────────────────────── */
 
@@ -146,7 +34,26 @@ function StatusBar() {
   );
 }
 
-const HOST_STEPS = ['Contrat envoyé', 'Signé · eIDAS', 'Acompte reçu', 'Clés remises'];
+function Banner({ text, icon, tone }: { text: string | null; icon: React.ReactNode; tone: 'g' | 'v' }) {
+  return (
+    <div className="kp-ph-banner-slot">
+      {text && (
+        <m.div
+          key={text}
+          className="kp-ph-banner"
+          initial={{ opacity: 0, y: -14, scale: 0.86 }}
+          animate={{ opacity: [0, 1, 1, 0], y: [-14, 0, 0, -10], scale: [0.86, 1, 1, 0.94] }}
+          transition={{ duration: STEP_MS / 1000 - 0.2, times: [0, 0.06, 0.88, 1], ease: EASE }}
+        >
+          <span className={`kp-ph-banner-ico is-${tone}`}>{icon}</span>
+          {text}
+        </m.div>
+      )}
+    </div>
+  );
+}
+
+const HOST_STEPS = ['Contrat envoyé', 'Signé · eIDAS', 'Acompte reçu', 'PDF signé envoyé'];
 
 function HostScreen({ beat }: { beat: number }) {
   const note = beat === 1 ? 'Martin a signé le contrat' : beat === 2 ? 'Acompte reçu · 420 €' : null;
@@ -175,7 +82,7 @@ function HostScreen({ beat }: { beat: number }) {
           ))}
         </ul>
         <div className={`kp-ph-cta${beat === 3 ? ' is-g' : ''}`}>
-          {beat === 3 ? <><KeyRound size={11} strokeWidth={2.4} />Codes d&apos;accès envoyés</> : <><Send size={11} strokeWidth={2.4} />Envoyer le contrat</>}
+          {beat === 3 ? <><FileCheck2 size={11} strokeWidth={2.4} />Contrat signé envoyé</> : <><Send size={11} strokeWidth={2.4} />Envoyer le contrat</>}
         </div>
       </div>
     </div>
@@ -183,62 +90,57 @@ function HostScreen({ beat }: { beat: number }) {
 }
 
 function GuestScreen({ beat }: { beat: number }) {
-  const note = beat === 0 ? 'Nouveau contrat à signer' : beat === 3 ? 'Vos clés sont arrivées' : null;
+  const note = beat === 0 ? 'Nouveau contrat à signer' : beat === 3 ? 'Votre contrat signé est arrivé' : null;
   const signed = beat >= 1;
   const paid = beat >= 2;
-  const keys = beat >= 3;
+  const pdf = beat >= 3;
   return (
     <div className="kp-ph-screen">
       <StatusBar />
       <div className="kp-ph-island" />
-      <Banner text={note} icon={beat === 3 ? <KeyRound size={11} strokeWidth={2.4} /> : <FileText size={11} strokeWidth={2.4} />} tone="v" />
+      <Banner text={note} icon={<FileText size={11} strokeWidth={2.4} />} tone="v" />
       <div className="kp-ph-app">
         <div className="kp-ph-apphead">
           <span className="kp-ph-host"><span className="kp-ph-av is-g">GL</span>Gîte Les Lavandes</span>
         </div>
-        <div className="kp-ph-eyebrow">Votre séjour · 12 → 19 juil.</div>
-        <div className={`kp-ph-pad${signed ? ' is-done' : ''}`}>
-          <svg viewBox="0 0 190 56" fill="none" aria-hidden>
-            <m.path d={SIGNATURE} stroke="#2C2C2A" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" initial={false} animate={{ pathLength: signed ? 1 : 0, opacity: signed ? 1 : 0 }} transition={{ pathLength: { duration: 1.2, ease: EASE }, opacity: { duration: 0.2 } }} />
-          </svg>
-          <span>{signed ? <><Check size={9} strokeWidth={3.4} />Signé 14:32</> : <><PenLine size={9} strokeWidth={2.4} />Signez ici</>}</span>
+        <div className="kp-ph-doc">
+          <span className="kp-ph-doc-ico"><FileText size={13} strokeWidth={2} /></span>
+          <div><strong>Contrat</strong><small>12 → 19 juil. · 3 p.</small></div>
+          <span className={`kp-ph-chip${signed ? ' is-ok' : ''}`}>{signed ? 'Signé' : 'À signer'}</span>
         </div>
+        <div className={`kp-ph-sign${signed ? ' is-done' : ''}`}>
+          <div className="kp-ph-sign-top"><span>Lu et approuvé</span><span>{signed ? '14:32' : 'Signez ici'}</span></div>
+          <svg viewBox="0 0 172 56" fill="none" aria-hidden>
+            <m.path
+              d={SIGNATURE}
+              stroke="#22213A"
+              strokeWidth="1.9"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              initial={false}
+              animate={{ pathLength: signed ? 1 : 0, opacity: signed ? 1 : 0 }}
+              transition={{ pathLength: { duration: 1.4, ease: [0.45, 0, 0.25, 1] }, opacity: { duration: 0.15 } }}
+            />
+          </svg>
+          <div className="kp-ph-sign-line" />
+          <div className="kp-ph-sign-name">Martin Dupont</div>
+        </div>
+        <div className={`kp-ph-cert${signed ? ' is-on' : ''}`}><ShieldCheck size={11} strokeWidth={2.2} />Signature eIDAS horodatée</div>
         <div className="kp-ph-pay">
           <div><small>Acompte</small><strong>420 €</strong></div>
           <span className={paid ? 'is-ok' : ''}>{paid ? <><Check size={9} strokeWidth={3.4} />Payé</> : 'Payer'}</span>
         </div>
-        <div className={`kp-ph-keys${keys ? ' is-on' : ''}`}>
-          <span className="kp-ph-keys-ico">{keys ? <KeyRound size={12} strokeWidth={2.2} /> : <Lock size={11} strokeWidth={2.4} />}</span>
-          <div>
-            <small>Boîte à clés</small>
-            <strong>{keys ? '4 8 2 7' : '• • • •'}</strong>
-          </div>
+        <div className={`kp-ph-pdf${pdf ? ' is-on' : ''}`}>
+          <span className="kp-ph-pdf-ico"><FileCheck2 size={13} strokeWidth={2} /></span>
+          <div><strong>Contrat signé.pdf</strong><small>{pdf ? 'Reçu par email' : 'Après l’acompte'}</small></div>
+          <Download size={12} strokeWidth={2.2} />
         </div>
       </div>
     </div>
   );
 }
 
-function Banner({ text, icon, tone }: { text: string | null; icon: React.ReactNode; tone: 'g' | 'v' }) {
-  return (
-    <div className="kp-ph-banner-slot">
-      {text && (
-        <m.div
-          key={text}
-          className="kp-ph-banner"
-          initial={{ opacity: 0, y: -14, scale: 0.86 }}
-          animate={{ opacity: [0, 1, 1, 0], y: [-14, 0, 0, -10], scale: [0.86, 1, 1, 0.94] }}
-          transition={{ duration: PERIOD / 4 - 0.2, times: [0, 0.12, 0.8, 1], ease: EASE }}
-        >
-          <span className={`kp-ph-banner-ico is-${tone}`}>{icon}</span>
-          {text}
-        </m.div>
-      )}
-    </div>
-  );
-}
-
-function Phone({ side, children, px, py, scrollTurn }: { side: 'left' | 'right'; children: React.ReactNode; px: MotionValue<number>; py: MotionValue<number>; scrollTurn: MotionValue<number> }) {
+function Phone({ side, children, px, py, scrollTurn, ping }: { side: 'left' | 'right'; children: React.ReactNode; px: MotionValue<number>; py: MotionValue<number>; scrollTurn: MotionValue<number>; ping: number | null }) {
   const dir = side === 'left' ? 1 : -1;
   const rotateY = useTransform([px, scrollTurn] as MotionValue<number>[], ([x, s]: number[]) => x * 7 + dir * s * 10);
   const rotateX = useTransform(py, (y) => -y * 5);
@@ -256,6 +158,15 @@ function Phone({ side, children, px, py, scrollTurn }: { side: 'left' | 'right';
           <div className="kp-ph-body">
             <span className="kp-ph-btn is-a" /><span className="kp-ph-btn is-b" /><span className="kp-ph-btn is-c" />
             {children}
+            {ping !== null && (
+              <m.span
+                key={ping}
+                className="kp-ph-ping"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: [0, 1, 0] }}
+                transition={{ duration: 1.6, times: [0, 0.25, 1], ease: 'easeOut' }}
+              />
+            )}
           </div>
         </div>
       </m.div>
@@ -264,57 +175,52 @@ function Phone({ side, children, px, py, scrollTurn }: { side: 'left' | 'right';
   );
 }
 
+/* ── The rail: the exchange, symbolised ──────────────────────────────────── */
+
+function Rail({ beat }: { beat: number }) {
+  return (
+    <div className="kp-rail">
+      <span className="kp-rail-end">Vous</span>
+      <div className="kp-rail-track">
+        <span className="kp-rail-line"><m.i initial={false} animate={{ scaleX: beat / (STEPS.length - 1) }} transition={{ duration: 0.8, ease: EASE }} /></span>
+        {STEPS.map((s, i) => {
+          const Icon = s.icon;
+          const state = i < beat ? 'is-done' : i === beat ? 'is-now' : '';
+          return (
+            <div key={s.label} className={`kp-rail-node ${state}`}>
+              <span className="kp-rail-dot">
+                {i === beat && <m.span key={beat} className="kp-rail-halo" initial={{ scale: 0.6, opacity: 0.7 }} animate={{ scale: 1.9, opacity: 0 }} transition={{ duration: 1.4, ease: 'easeOut' }} />}
+                <Icon size={15} strokeWidth={2} />
+                {i < beat && <span className="kp-rail-tick"><Check size={8} strokeWidth={4} /></span>}
+              </span>
+              <span className="kp-rail-label">{s.label}</span>
+            </div>
+          );
+        })}
+      </div>
+      <span className="kp-rail-end">Locataire</span>
+    </div>
+  );
+}
+
 /* ── Scene ───────────────────────────────────────────────────────────────── */
 
 export default function HeroScene() {
   const reduce = useReduced();
   const scene = useRef<HTMLDivElement>(null);
-  const geo = useRef<Geo | null>(null);
-  const [paths, setPaths] = useState<{ out: string; back: string } | null>(null);
-  const [beat, setBeat] = useState(3);
-  const clock = useMotionValue(0);
   const inView = useInView(scene, { amount: 0.15 });
-  const moving = !reduce;
+  const [beat, setBeat] = useState(0);
+  const [tick, setTick] = useState(0);
+  const shown = reduce ? 3 : beat;
 
-  // Geometry: arcs are anchored on the phones as they are laid out, recomputed on resize
   useEffect(() => {
-    const el = scene.current;
-    if (!el) return;
-    const measure = () => {
-      const r = el.getBoundingClientRect();
-      const L = el.querySelector('.kp-ph-wrap.is-left .kp-ph')?.getBoundingClientRect();
-      const R = el.querySelector('.kp-ph-wrap.is-right .kp-ph')?.getBoundingClientRect();
-      if (!L || !R || r.width === 0) return;
-      const wide = r.width >= 900;
-      const a: Pt = { x: L.right - r.left - L.width * 0.38, y: L.top - r.top + L.height * 0.2 };
-      const b: Pt = { x: R.left - r.left + R.width * 0.38, y: R.top - r.top + R.height * 0.2 };
-      const top = wide ? r.height * 0.07 : r.width < 720 ? 58 : 70;
-      const gap = wide ? 96 : 58;
-      const ctrl = (apex: number) => (apex - 0.125 * (a.y + b.y)) / 0.75;
-      const c1 = ctrl(top);
-      const c2 = ctrl(top + gap);
-      const lerp = (u: number) => a.x + (b.x - a.x) * u;
-      const out = [a, { x: lerp(0.08), y: c1 }, { x: lerp(0.92), y: c1 }, b];
-      const back = [b, { x: lerp(0.88), y: c2 }, { x: lerp(0.12), y: c2 }, a];
-      geo.current = { w: r.width, h: r.height, out, back, size: wide ? 1 : r.width < 360 ? 0.6 : r.width < 520 ? 0.68 : 0.8 };
-      setPaths({ out: arcPath(out), back: arcPath(back) });
-      clock.set(clock.get() + 1e-6);
-    };
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
-    const t = setTimeout(measure, 1400); // after the phones' entrance
-    return () => { ro.disconnect(); clearTimeout(t); };
-  }, [clock]);
-
-  useAnimationFrame((_, delta) => {
-    if (!moving || !inView) return;
-    const c = clock.get() + delta / 1000;
-    clock.set(c);
-    const f = ((c / PERIOD) % 1 + 1) % 1;
-    const b = Math.floor(f * 4);
-    setBeat((prev) => (prev === b ? prev : b));
-  });
+    if (reduce || !inView) return;
+    const t = setTimeout(() => {
+      setBeat((b) => (b + 1) % STEPS.length);
+      setTick((n) => n + 1);
+    }, beat === STEPS.length - 1 ? STEP_MS * 1.5 : STEP_MS);
+    return () => clearTimeout(t);
+  }, [beat, inView, reduce]);
 
   // Pointer parallax (desktop) and a slight turn of the phones as the page scrolls
   const pxRaw = useMotionValue(0);
@@ -339,22 +245,14 @@ export default function HeroScene() {
     return () => { host.removeEventListener('pointermove', onMove); host.removeEventListener('pointerleave', onLeave); };
   }, [reduce, pxRaw, pyRaw]);
 
-  const shown = moving ? beat : 3;
+  const receiver = STEPS[shown].to;
+  const ping = reduce || tick === 0 ? null : tick;
 
   return (
     <div className="kp-scene" ref={scene} aria-hidden>
-      <Phone side="left" px={px} py={py} scrollTurn={scrollTurn}><HostScreen beat={shown} /></Phone>
-      <Phone side="right" px={px} py={py} scrollTurn={scrollTurn}><GuestScreen beat={shown} /></Phone>
-
-      {paths && (
-        <svg className="kp-arcs" width="100%" height="100%">
-          <path d={paths.out} className="kp-arc is-out" />
-          <path d={paths.back} className="kp-arc is-back" />
-        </svg>
-      )}
-      <div className="kp-travel-layer">
-        {TRAVELLERS.map((t) => <Traveller key={t.kind} {...t} clock={clock} geo={geo} moving={moving} />)}
-      </div>
+      <Phone side="left" px={px} py={py} scrollTurn={scrollTurn} ping={receiver === 'left' ? ping : null}><HostScreen beat={shown} /></Phone>
+      <Phone side="right" px={px} py={py} scrollTurn={scrollTurn} ping={receiver === 'right' ? ping : null}><GuestScreen beat={shown} /></Phone>
+      <Rail beat={shown} />
     </div>
   );
 }
