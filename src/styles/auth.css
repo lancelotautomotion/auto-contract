@@ -21,18 +21,19 @@ html:has(.ka), body:has(.ka) { overflow: hidden; height: 100%; }
 .ka-logo img { height: 26px; width: auto; }
 
 .ka-main { flex: 1; display: flex; justify-content: center; align-items: flex-start; padding: 16px 0 20px; }
-.ka-form { width: 100%; max-width: 400px; min-width: 0; }
+.ka-form { width: 100%; max-width: 400px; min-width: 0; zoom: var(--ka-zoom, 1); }
+.ka-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
 .ka-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin-bottom: 24px; border-radius: 16px; background: rgba(29, 29, 27, .06); }
 .ka-tabs a { display: flex; align-items: center; justify-content: center; min-height: 42px; border-radius: 12px; font-size: 14px; font-weight: 650; color: var(--p-ink-3); text-decoration: none; transition: color .2s ease, background .2s ease, box-shadow .2s ease; -webkit-tap-highlight-color: transparent; }
 .ka-tabs a:hover { color: var(--p-ink); }
 .ka-tabs a.is-on { background: #FFFFFF; color: var(--p-ink); box-shadow: 0 1px 2px rgba(29, 29, 27, .08), 0 4px 12px -6px rgba(29, 29, 27, .16); }
 
-.ka-foot { display: flex; flex-direction: column; align-items: center; gap: 8px; }
-.ka-trust { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; font-size: 13px; color: var(--p-ink-3); }
+.ka-foot { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.ka-trust { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; font-size: 12.5px; color: var(--p-ink-3); }
 .ka-trust li { display: inline-flex; align-items: center; gap: 6px; }
 .ka-trust svg { color: var(--p-green-soft); }
-.ka-legal { max-width: 400px; text-align: center; font-size: 12.5px; line-height: 1.55; color: var(--p-ink-3); text-wrap: balance; }
+.ka-legal { max-width: 440px; text-align: center; font-size: 12px; line-height: 1.5; color: var(--p-ink-3); text-wrap: balance; }
 .ka-legal a { color: var(--p-ink-2); text-underline-offset: 2px; }
 
 /* ── Clerk: let its containers shrink and sit flat on the page ───────── */
@@ -51,8 +52,14 @@ html:has(.ka), body:has(.ka) { overflow: hidden; height: 100%; }
 .ka-form .cl-main { gap: 18px !important; }
 .ka-form .cl-form { gap: 14px !important; }
 .ka-form .cl-footerAction { display: none !important; }
+/* First step: the tabs already say where you are, Clerk's title and
+   "pour continuer vers KORDIA" only push the form down. Later steps
+   (code, mot de passe) keep their header, it explains the step. */
+.ka-form .cl-cardBox:has(.cl-socialButtonsRoot) .cl-header { display: none !important; }
+.ka-form .cl-footer > * { padding-top: 0 !important; padding-bottom: 0 !important; }
+.ka-form .cl-footer, .ka-form .cl-footer * { font-size: 12px !important; }
 .ka-form .cl-main { padding: 0; }
-.ka-form .cl-footer { padding: 14px 0 0; background: transparent !important; }
+.ka-form .cl-footer { padding: 12px 0 0 !important; margin: 0 !important; background: transparent !important; border: 0 !important; }
 .ka-form [class*="cl-formField"],
 .ka-form [class*="cl-form"]:not([class*="cl-formField"]),
 .ka-form [class*="cl-socialButton"],

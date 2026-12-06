@@ -3,6 +3,7 @@ import { Check, ChevronLeft } from 'lucide-react';
 import { jakartaWithItalic } from '@/lib/fonts';
 import '@/styles/public.css';
 import '@/styles/auth.css';
+import AuthFit from './AuthFit';
 
 type Mode = 'sign-in' | 'sign-up';
 
@@ -22,6 +23,7 @@ export default function AuthShell({ mode, children }: { mode: Mode; children: Re
           </header>
 
           <main className="ka-main" id="contenu">
+            <h1 className="ka-sr">{mode === 'sign-in' ? 'Se connecter à Kordia' : 'Créer un compte Kordia'}</h1>
             <div className="ka-form kp-in" style={{ ['--i' as string]: 0 }}>
               <nav className="ka-tabs" aria-label="Connexion ou inscription">
                 <Link href="/sign-in" className={mode === 'sign-in' ? 'is-on' : ''} aria-current={mode === 'sign-in' ? 'page' : undefined}>Se connecter</Link>
@@ -44,6 +46,7 @@ export default function AuthShell({ mode, children }: { mode: Mode; children: Re
             </p>
           </footer>
         </div>
+        <AuthFit />
       </div>
     </div>
   );
