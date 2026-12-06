@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import '@/styles/dashboard.css';
 import SentryUserContext from "./SentryUserContext";
+import DialogHost from "./_ui/Dialog";
 
 export const metadata: Metadata = { title: { absolute: "Tableau de bord — Kordia" } };
 export const dynamic = 'force-dynamic';
@@ -32,6 +33,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
     <div className={font.className}>
       <SentryUserContext />
       {children}
+      <DialogHost className={font.className} />
     </div>
   );
 }

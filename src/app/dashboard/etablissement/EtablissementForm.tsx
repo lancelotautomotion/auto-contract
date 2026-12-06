@@ -11,6 +11,7 @@ import {
 import DocumentsTab from "./DocumentsTab";
 import IcalTab from "./IcalTab";
 import RoomsManager from "@/app/dashboard/maisons-hotes/RoomsManager";
+import { confirmDialog } from "@/app/dashboard/_ui/Dialog";
 
 const EXAMPLE_DATA: Record<string, string> = {
   prenom_client: 'Marie', nom_client: 'Dupont', email_client: 'marie.dupont@email.com',
@@ -566,15 +567,27 @@ export default function EtablissementForm({ gite, guesthouse, dangerZone, initia
     setSaved(false);
   }, [flashChip]);
 
-  const handleResetGeneral = useCallback(() => {
-    if (!confirm('Remettre les Conditions Générales par défaut ?')) return;
+  const handleResetGeneral = useCallback(async () => {
+    const ok = await confirmDialog({
+      title: 'Revenir au modèle Kordia ?',
+      message: 'Vos Conditions Générales seront remplacées par le modèle Kordia. Rien n’est enregistré tant que vous ne cliquez pas sur Enregistrer.',
+      confirmLabel: 'Revenir au modèle',
+      tone: 'neutral',
+      icon: 'reset',
+    });
+    if (!ok) return;
     setContractTemplateGeneral(DEFAULT_TEMPLATE);
     setSaved(false);
     if (editorGeneralRef.current) editorGeneralRef.current.innerHTML = buildEditorHTML(DEFAULT_TEMPLATE);
   }, []);
 
-  const handleResetHouseRules = useCallback(() => {
-    if (!confirm('Effacer le Règlement Intérieur ?')) return;
+  const handleResetHouseRules = useCallback(async () => {
+    const ok = await confirmDialog({
+      title: 'Effacer le Règlement Intérieur ?',
+      message: 'Le texte sera vidé. Rien n’est enregistré tant que vous ne cliquez pas sur Enregistrer.',
+      confirmLabel: 'Effacer',
+    });
+    if (!ok) return;
     setContractTemplateHouseRules('');
     setSaved(false);
     if (editorHouseRulesRef.current) editorHouseRulesRef.current.innerHTML = buildEditorHTML('');

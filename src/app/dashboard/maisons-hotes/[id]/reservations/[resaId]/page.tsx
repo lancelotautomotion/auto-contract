@@ -59,7 +59,7 @@ export default async function GuesthouseReservationDetailPage({
       lastReminderAt={reservation.contract?.lastReminderAt ?? null}
       essai={essai ? {
         email: reservation.clientEmail,
-        footer: <DeleteReservationButton reservationId={resaId} clientName={clientName} redirectAfter={`/dashboard/maisons-hotes/${id}`} label="Supprimer cet essai" />,
+        footer: <DeleteReservationButton reservationId={resaId} clientName={clientName} redirectAfter={`/dashboard/maisons-hotes/${id}`} essai />,
       } : undefined}
     />
   );

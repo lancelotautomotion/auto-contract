@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { X } from "lucide-react";
+import { confirmDialog, notify } from "./_ui/Dialog";
 
 interface Props {
   id: string;
@@ -32,18 +33,18 @@ export default function DashboardReservationRow({
 
   async function handleDelete(e: React.MouseEvent) {
     e.stopPropagation();
-    const confirmed = window.confirm(
-      `Supprimer la réservation de ${clientFirstName} ${clientLastName} ?\n\nCette action est irréversible.`
-    );
-    if (!confirmed) return;
-    setDeleting(true);
-    const res = await fetch(`/api/reservations/${id}`, { method: 'DELETE' });
-    if (res.ok) {
-      router.refresh();
-    } else {
-      alert('Erreur lors de la suppression.');
-      setDeleting(false);
-    }
+    await confirmDialog({
+      title: `Supprimer la réservation de ${clientFirstName} ${clientLastName} ?`,
+      message: 'Le contrat associé sera également supprimé. Cette action est définitive.',
+      confirmLabel: 'Supprimer',
+      action: async () => {
+        const res = await fetch(`/api/reservations/${id}`, { method: 'DELETE' });
+        if (!res.ok) return 'La suppression n’a pas abouti. Réessayez dans un instant.';
+        setDeleting(true);
+        notify('Réservation supprimée');
+        router.refresh();
+      },
+    });
   }
 
   return (
