@@ -4,7 +4,7 @@ import { Reveal } from '../Reveal';
 
 export default function FinalCta({ title = 'Louez l’esprit libre.', text = 'Essayez Kordia gratuitement pendant 1 mois. Contrats, signatures, suivi : tout est inclus.', cta = 'Démarrer l’essai gratuit' }: { title?: string; text?: string; cta?: string }) {
   return (
-    <section className="kp-wrap" aria-labelledby="final-title" style={{ paddingBottom: 72 }}>
+    <section className="kp-wrap kp-sec-top kp-sec-end" aria-labelledby="final-title">
       <Reveal className={`kp-final${title.length > 26 ? " is-long" : ""}`}>
         <div className="kp-final-card">
           <h2 id="final-title">{title}</h2>

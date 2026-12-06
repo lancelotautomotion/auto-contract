@@ -99,10 +99,10 @@ function Swap({ k, children }: { k: string; children: React.ReactNode }) {
       <m.span
         key={k}
         className="kp-ph-swap"
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: -8 }}
-        transition={{ duration: 0.28, ease: EASE }}
+        initial={{ opacity: 0, y: 6, filter: 'blur(2px)' }}
+        animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+        exit={{ opacity: 0, y: -6, filter: 'blur(2px)' }}
+        transition={{ duration: 0.22, ease: EASE }}
       >
         {children}
       </m.span>

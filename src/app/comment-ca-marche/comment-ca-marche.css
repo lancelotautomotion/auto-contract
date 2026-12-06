@@ -95,9 +95,10 @@
 /* ─── STEPS ─── */
 .ccm-step {
   background: transparent;
-  padding: 96px 28px;
+  padding: calc(var(--p-sec) / 2) 28px;
   border-bottom: 1px solid var(--line);
 }
+.ccm-hero + .ccm-step { padding-top: var(--p-sec); }
 .ccm-step.alt { background: transparent; }
 .ccm-step-inner { max-width: var(--max); margin: 0 auto; }
 .ccm-step-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 72px; align-items: center; }
@@ -413,7 +414,7 @@
 .sv-file-size { color: var(--ink-lighter); font-weight: 500; font-size: 11px; }
 
 /* ─── FAQ ─── */
-.ccm-faq { padding: 96px 28px; }
+.ccm-faq { padding: calc(var(--p-sec) / 2) 28px 0; }
 .ccm-faq-inner { max-width: var(--max); margin: 0 auto; }
 .ccm-faq-grid { display: grid; grid-template-columns: 1fr 1.6fr; gap: 80px; align-items: start; }
 .ccm-faq-title {
@@ -435,13 +436,13 @@
   .ccm-hero-stats { gap: 24px; }
   .ccm-hero-stats strong { font-size: 22px; }
 
-  .ccm-step { padding: 64px 20px; }
+  .ccm-step { padding-left: 20px; padding-right: 20px; }
   .ccm-step-grid { grid-template-columns: 1fr; gap: 32px; }
   .ccm-step-text { order: 0 !important; }
   .ccm-step-visual { order: 1 !important; }
   .ccm-step-num { font-size: 40px; }
 
-  .ccm-faq { padding: 64px 20px; }
+  .ccm-faq { padding-left: 20px; padding-right: 20px; }
   .ccm-faq-grid { grid-template-columns: 1fr; gap: 32px; }
   .ccm-faq-sub br { display: none; }
 
@@ -464,7 +465,7 @@
   .ccm-flow-title { font-size: 13px; }
   .ccm-flow-sub { font-size: 11px; }
 
-  .ccm-step { padding: 48px 16px; }
+  .ccm-step { padding-left: 16px; padding-right: 16px; }
   .ccm-step-num { font-size: 36px; }
   .ccm-step-title { font-size: 22px; }
   .ccm-step-desc { font-size: 14px; }
@@ -473,7 +474,7 @@
   .sv-body { padding: 16px; gap: 12px; }
   .sv-input { font-size: 12px; padding: 9px 12px; }
 
-  .ccm-faq { padding: 56px 16px; }
+  .ccm-faq { padding-left: 16px; padding-right: 16px; }
 }
 
 .ccm-check { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; background: var(--p-violet-tint); color: var(--p-violet-ink); flex-shrink: 0; }

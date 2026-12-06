@@ -52,7 +52,7 @@ export default function AProposPage() {
         </div>
       </section>
 
-      <section className="kp-section" aria-labelledby="about-results" style={{ paddingTop: 24 }}>
+      <section className="kp-section" aria-labelledby="about-results">
         <div className="kp-wrap">
           <Reveal className="kp-head">
             <h2 id="about-results" className="kp-h2">Ce que Kordia rend <span className="kp-g">possible.</span></h2>
@@ -70,7 +70,7 @@ export default function AProposPage() {
         </div>
       </section>
 
-      <section className="kp-section" aria-labelledby="about-values" style={{ paddingTop: 0 }}>
+      <section className="kp-section" aria-labelledby="about-values">
         <div className="kp-wrap">
           <Reveal className="kp-head">
             <h2 id="about-values" className="kp-h2">Nos <span className="kp-v">valeurs.</span></h2>

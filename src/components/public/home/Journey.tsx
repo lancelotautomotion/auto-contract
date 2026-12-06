@@ -76,7 +76,7 @@ export default function Journey() {
   };
 
   return (
-    <section className="kp-section" id="fonctionnalites" aria-labelledby="journey-title" style={{ paddingTop: 0 }}>
+    <section className="kp-section" id="fonctionnalites" aria-labelledby="journey-title">
       <div className="kp-wrap">
         <Reveal className="kp-head">
           <p className="kp-eyebrow is-g">Fonctionnalités</p>

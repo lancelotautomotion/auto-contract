@@ -13,7 +13,7 @@ const QUOTES = [
 
 export default function Testimonials() {
   return (
-    <section className="kp-section" id="temoignages" aria-labelledby="quotes-title" style={{ paddingTop: 0 }}>
+    <section className="kp-section" id="temoignages" aria-labelledby="quotes-title">
       <div className="kp-wrap">
         <Reveal className="kp-head">
           <p className="kp-eyebrow is-g">Témoignages</p>

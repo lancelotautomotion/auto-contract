@@ -3,7 +3,7 @@ import { Stagger, StaggerItem, Reveal } from '../Reveal';
 
 export default function Bento() {
   return (
-    <section className="kp-section" aria-labelledby="bento-title" style={{ paddingTop: 0 }}>
+    <section className="kp-section" aria-labelledby="bento-title">
       <div className="kp-wrap">
         <Reveal className="kp-head">
           <p className="kp-eyebrow is-v">Et aussi</p>

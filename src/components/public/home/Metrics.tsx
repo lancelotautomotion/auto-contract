@@ -37,7 +37,7 @@ function Count({ to }: { to: number }) {
 
 export default function Metrics() {
   return (
-    <section className="kp-wrap" aria-label="Kordia en chiffres">
+    <section className="kp-wrap kp-sec-top" aria-label="Kordia en chiffres">
       <Stagger className="kp-metrics" gap={0.08}>
         {METRICS.map((m) => (
           <StaggerItem key={m.text} className={`kp-metric ${m.tone}`}>
