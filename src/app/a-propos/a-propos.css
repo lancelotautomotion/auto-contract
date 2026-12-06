@@ -1,0 +1,79 @@
+/* ═══ À propos ════════════════════════════════════════════════════════════
+   Built on the public tokens (.kp). An editorial page: one voice, hairlines
+   instead of cards, the same framed hero as the other public pages.
+══════════════════════════════════════════════════════════════════════════ */
+
+/* ── Hero ────────────────────────────────────────────────────────────── */
+.kp .ap-hero-card { align-items: center; text-align: center; gap: 20px; padding: 56px 20px 44px; }
+.kp .ap-hero-card .kp-display { max-width: 14ch; font-size: clamp(36px, 9.6vw, 72px); }
+.kp .ap-hero-card .kp-lead { max-width: 600px; }
+
+.ap-founder { display: inline-flex; align-items: center; gap: 12px; text-align: left; }
+.ap-founder-name { display: block; font-size: 14.5px; font-weight: 750; letter-spacing: -.01em; color: var(--p-ink); }
+.ap-founder-role { display: block; font-size: 13px; color: var(--p-ink-3); }
+.ap-av { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; background: var(--p-violet); color: #FFFFFF; font-size: 13px; font-weight: 800; letter-spacing: .02em; box-shadow: 0 0 0 4px #FFFFFF, 0 0 0 5px var(--p-line); }
+.ap-av.is-lg { width: 56px; height: 56px; font-size: 17px; }
+
+/* ── Story ───────────────────────────────────────────────────────────── */
+.ap-story { display: grid; gap: 28px; }
+.ap-story-body { display: flex; flex-direction: column; gap: 24px; max-width: 680px; }
+.ap-text { font-size: clamp(17px, 2.3vw, 20px); line-height: 1.65; color: var(--p-ink-2); text-wrap: pretty; }
+.ap-text strong { color: var(--p-ink); font-weight: 750; }
+
+.ap-pains { list-style: none; border-top: 1px solid var(--p-line-2); }
+.ap-pains li { display: grid; grid-template-columns: 36px minmax(0, 1fr); align-items: baseline; padding: 14px 0; border-bottom: 1px solid var(--p-line); font-size: clamp(16px, 2.1vw, 18px); font-weight: 650; letter-spacing: -.01em; color: var(--p-ink); }
+.ap-pains b { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 12px; font-weight: 600; color: var(--p-ink-3); }
+
+.ap-quote { margin-top: 8px; padding: 28px 0 0; border-top: 2px solid var(--p-ink); display: flex; flex-direction: column; gap: 22px; }
+.ap-quote blockquote { font-size: clamp(24px, 4.6vw, 34px); font-weight: 750; line-height: 1.22; letter-spacing: -.03em; color: var(--p-ink); text-wrap: balance; }
+
+@media (min-width: 960px) {
+  .ap-story { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 72px; align-items: start; }
+  .ap-story-head { position: sticky; top: calc(var(--p-nav-h) + 40px); }
+}
+
+/* ── Before / now ────────────────────────────────────────────────────── */
+.ap-changes { list-style: none; border-top: 1px solid var(--p-line-2); }
+.ap-change { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 22px 0; border-bottom: 1px solid var(--p-line); }
+.ap-before { font-size: 14px; font-weight: 600; color: var(--p-ink-3); text-decoration-thickness: 1.5px; text-decoration-color: rgba(176, 51, 50, .55); }
+.ap-arrow { display: none; color: var(--p-ink-3); }
+.ap-now strong { display: block; font-size: clamp(18px, 2.4vw, 22px); font-weight: 750; letter-spacing: -.02em; line-height: 1.3; color: var(--p-ink); }
+.ap-now p { margin-top: 6px; max-width: 560px; font-size: 15px; line-height: 1.6; color: var(--p-ink-2); }
+.ap-more { margin-top: 28px; }
+
+@media (min-width: 860px) {
+  .ap-change { grid-template-columns: minmax(0, 260px) 24px minmax(0, 1fr); align-items: baseline; gap: 24px; padding: 28px 0; }
+  .ap-before { font-size: 16px; }
+  .ap-arrow { display: block; align-self: center; }
+}
+
+/* ── Values ──────────────────────────────────────────────────────────── */
+.ap-values { list-style: none; display: grid; border-top: 1px solid var(--p-line-2); }
+.ap-value { display: grid; grid-template-columns: 36px minmax(0, 1fr); column-gap: 0; row-gap: 6px; padding: 22px 0; border-bottom: 1px solid var(--p-line); }
+.ap-value b { grid-row: span 2; font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 12px; font-weight: 600; color: var(--p-violet-ink); padding-top: 7px; }
+.ap-value h3 { font-size: 22px; font-weight: 800; letter-spacing: -.03em; }
+.ap-value p { font-size: 15px; line-height: 1.6; color: var(--p-ink-2); max-width: 420px; }
+
+@media (min-width: 720px) {
+  .ap-values { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 48px; }
+}
+@media (min-width: 1040px) {
+  .ap-values { grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 32px; border-top: 0; }
+  .ap-value { grid-template-columns: 1fr; padding: 22px 0 0; border-bottom: 0; border-top: 2px solid var(--p-ink); }
+  .ap-value b { grid-row: auto; padding-top: 0; }
+}
+
+/* ── Human ───────────────────────────────────────────────────────────── */
+.ap-human { display: flex; flex-direction: column; align-items: center; gap: 16px; max-width: 620px; margin: 0 auto; text-align: center; }
+.ap-human h2 { font-size: clamp(24px, 4.4vw, 34px); font-weight: 800; line-height: 1.15; letter-spacing: -.035em; text-wrap: balance; }
+.ap-human h2 span { color: var(--p-violet-ink); }
+.ap-human p { font-size: 16px; line-height: 1.6; color: var(--p-ink-2); max-width: 480px; }
+.ap-human .kp-btn { margin-top: 4px; }
+
+@media (min-width: 720px) {
+  .kp .ap-hero-card { padding: 88px 32px 72px; }
+}
+@media (min-width: 1040px) {
+  .kp .ap-hero .kp-hero-card { min-height: 0; }
+  .kp .ap-hero-card { padding: 112px 40px 96px; }
+}
