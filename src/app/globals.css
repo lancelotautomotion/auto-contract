@@ -81,7 +81,7 @@ html, body {
   --k-dur-3: 350ms;
 
   /* Layout */
-  --k-tabbar-h: 64px;
+  --k-tabbar-h: 76px;
   --k-safe-bottom: env(safe-area-inset-bottom, 0px);
 
   color-scheme: light;
