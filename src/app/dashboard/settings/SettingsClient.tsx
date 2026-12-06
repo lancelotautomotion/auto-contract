@@ -160,7 +160,7 @@ export default function SettingsClient({ fullName, email, initials, plan, notifi
               href="/upgrade"
               icon={<Sparkles size={16} strokeWidth={2} />}
               title={status === "EXPIRED" ? "Choisir une offre" : "Passer à l’abonnement"}
-              sub={kind === "guesthouse" ? "Maison d’hôtes · 20 € HT / mois" : "À partir de 10 € HT / mois"}
+              sub={kind === "guesthouse" ? "Maison d’hôtes · 20 € / mois" : "À partir de 10 € / mois"}
               right={<Chevron />}
             />
           )}

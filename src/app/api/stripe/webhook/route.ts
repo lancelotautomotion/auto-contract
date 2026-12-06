@@ -25,6 +25,9 @@ async function setPlanActive(params: {
       stripeCustomerId: params.customerId,
       stripeSubscriptionId: params.subscriptionId,
       planTier: derivePlanTier(params.priceId),
+      // Un compte réactivé repart de zéro pour la suppression des comptes inactifs.
+      planExpiredAt: null,
+      deletionWarningAt: null,
     },
   });
 }

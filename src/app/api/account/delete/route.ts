@@ -2,6 +2,7 @@ import { auth, clerkClient } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { stripe } from "@/lib/stripe";
+import { collectUserFileUrls, deleteStorageFiles } from "@/lib/accountFiles";
 
 export async function DELETE() {
   const { userId: clerkId } = await auth();
@@ -19,8 +20,12 @@ export async function DELETE() {
     }
   }
 
+  const fileUrls = await collectUserFileUrls(dbUser.id);
+
   // Delete from DB — cascades to Gite, Reservation, Contract, etc.
   await prisma.user.delete({ where: { id: dbUser.id } });
+
+  await deleteStorageFiles(fileUrls).catch((err) => console.error("[delete-account] storage:", err));
 
   // Delete Clerk account
   const clerk = await clerkClient();

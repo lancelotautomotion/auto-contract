@@ -110,7 +110,7 @@ export default async function UpgradePage({ searchParams }: { searchParams: Prom
         {isExpired && (
           <div style={{ maxWidth: '960px', margin: '0 auto 28px', padding: '14px 20px', backgroundColor: '#FEF3C7', border: '1.5px solid rgba(217,119,6,.3)', borderRadius: '12px' }}>
             <p style={{ fontSize: '14px', color: '#92400E', margin: 0, lineHeight: 1.6, fontWeight: 600 }}>
-              Votre période d&apos;essai est terminée — souscrivez pour continuer à utiliser Kordia.
+              {trialInfo?.isTrial ? <>Votre période d&apos;essai est terminée</> : <>Votre abonnement est terminé</>} — souscrivez pour continuer à utiliser Kordia.
             </p>
           </div>
         )}
@@ -152,7 +152,7 @@ export default async function UpgradePage({ searchParams }: { searchParams: Prom
                 <div style={{ display: 'flex', alignItems: 'flex-end', gap: '6px', marginBottom: '4px' }}>
                   <span style={{ fontSize: '13px', color: '#71716E', fontWeight: 600, paddingBottom: '8px' }}>dès</span>
                   <span style={{ fontSize: '30px', fontWeight: 800, color: '#2C2C2A', letterSpacing: '-0.04em', lineHeight: 1 }}>10 €</span>
-                  <span style={{ fontSize: '13px', color: '#A3A3A0', paddingBottom: '6px' }}>HT / mois</span>
+                  <span style={{ fontSize: '13px', color: '#A3A3A0', paddingBottom: '6px' }}>/ mois</span>
                 </div>
                 <p style={{ fontSize: '13px', color: '#71716E', margin: 0, lineHeight: 1.5 }}>
                   Selon votre nombre d&apos;hébergements&nbsp;:
@@ -202,7 +202,7 @@ export default async function UpgradePage({ searchParams }: { searchParams: Prom
                 <p style={{ fontSize: '15px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '.06em', color: '#689D71', margin: '0 0 8px' }}>Maison d&apos;Hôtes</p>
                 <div style={{ display: 'flex', alignItems: 'flex-end', gap: '6px', marginBottom: '4px' }}>
                   <span style={{ fontSize: '30px', fontWeight: 800, color: '#2C2C2A', letterSpacing: '-0.04em', lineHeight: 1 }}>20 €</span>
-                  <span style={{ fontSize: '13px', color: '#A3A3A0', paddingBottom: '6px' }}>HT / mois</span>
+                  <span style={{ fontSize: '13px', color: '#A3A3A0', paddingBottom: '6px' }}>/ mois</span>
                 </div>
                 <p style={{ fontSize: '13px', color: '#71716E', margin: 0, lineHeight: 1.5 }}>
                   Jusqu&apos;à 5 chambres sur un même site.
@@ -235,7 +235,7 @@ export default async function UpgradePage({ searchParams }: { searchParams: Prom
                 <p style={{ fontSize: '15px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '.06em', color: '#689D71', margin: '0 0 8px' }}>Kordia Étape</p>
                 <div style={{ display: 'flex', alignItems: 'flex-end', gap: '6px', marginBottom: '4px' }}>
                   <span style={{ fontSize: '30px', fontWeight: 800, color: '#2C2C2A', letterSpacing: '-0.04em', lineHeight: 1 }}>25 €</span>
-                  <span style={{ fontSize: '13px', color: '#A3A3A0', paddingBottom: '6px' }}>HT / mois</span>
+                  <span style={{ fontSize: '13px', color: '#A3A3A0', paddingBottom: '6px' }}>/ mois</span>
                 </div>
                 <p style={{ fontSize: '13px', color: '#71716E', margin: 0, lineHeight: 1.5 }}>
                   Gîtes d&apos;étape, auberges &amp; dortoirs.

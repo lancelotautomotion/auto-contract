@@ -18,7 +18,7 @@ const TABS = [
     items: [
       { icon: FileText, title: 'Génération automatique', desc: 'Le contrat se remplit à partir de vos infos de réservation.' },
       { icon: SlidersHorizontal, title: '100 % personnalisable', desc: "Clauses, tarifs, caution, règlement intérieur : chaque contrat s'adapte." },
-      { icon: Scale, title: 'Conforme à la loi', desc: 'Mentions ALUR, signature eIDAS, archivage PDF horodaté.' },
+      { icon: Scale, title: 'Pensé pour la location saisonnière', desc: 'Modèle établi au regard du Code du tourisme, signature électronique, archives.' },
     ],
     Visual: ContractFill,
   },
@@ -28,8 +28,8 @@ const TABS = [
     title: 'Signé en 30 secondes, depuis un téléphone.',
     text: "Le locataire reçoit un lien par email, lit le contrat et signe du doigt. Pas d'application, pas de compte, pas d'imprimante.",
     items: [
-      { icon: ShieldCheck, title: 'Signature électronique eIDAS', desc: 'Règlement UE n°910/2014 : valeur légale garantie, zéro papier.' },
-      { icon: Archive, title: 'Horodatage et IP enregistrés', desc: 'Le PDF signé est inaltérable et part aux deux parties.' },
+      { icon: ShieldCheck, title: 'Signature électronique eIDAS', desc: 'Règlement UE n°910/2014 : recevable en justice, zéro papier.' },
+      { icon: Archive, title: 'Horodatage et IP enregistrés', desc: 'Les preuves de signature sont conservées et le PDF signé part aux deux parties.' },
     ],
     Visual: SignaturePad,
   },

@@ -222,6 +222,9 @@ export default function GuesthouseReservationForm({
             <div className="form-card">
               <div className="form-group">
                 <textarea className="form-textarea" placeholder="Allergies, intolérances, régimes (végétarien, sans gluten...)..." value={form.dietaryNotes} onChange={(e) => set("dietaryNotes", e.target.value)} />
+                <p style={{ fontSize: "12px", color: "var(--k-ink-3, #71716E)", margin: "6px 0 0", lineHeight: 1.5 }}>
+                  À remplir seulement avec l&apos;accord du voyageur, et uniquement pour le service des repas.
+                </p>
               </div>
               {form.dietaryNotes.trim() && (
                 <div style={{ display: "inline-flex", alignItems: "center", gap: "6px", marginTop: "8px", background: "var(--k-danger-tint)", border: "1px solid #F5B5B5", color: "var(--k-danger-text)", fontSize: "12px", fontWeight: 700, borderRadius: "20px", padding: "4px 12px" }}>

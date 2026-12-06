@@ -158,7 +158,7 @@ export default function Sidebar({ pendingCount = 0, trialInfo, mobileOpen, onMob
           <div className="sb-upgrade-card">
             <div className="sb-upgrade-header">
               <Lock size={14} strokeWidth={1.3} className="sb-upgrade-lock" />
-              <span className="sb-upgrade-label">Essai terminé</span>
+              <span className="sb-upgrade-label">{trialInfo.isTrial ? "Essai terminé" : "Abonnement terminé"}</span>
             </div>
             <p className="sb-upgrade-text">Souscrivez pour débloquer toutes les fonctionnalités.</p>
             <Link href="/upgrade" className="sb-upgrade-link">

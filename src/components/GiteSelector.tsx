@@ -228,7 +228,7 @@ function AddGiteModal({
             </div>
             <p style={{ fontSize: '12.5px', color: 'var(--k-brand-text)', lineHeight: 1.6, margin: 0 }}>
               En ajoutant un 2<sup>e</sup> hébergement, votre abonnement passe de{' '}
-              <strong>10 €</strong> à <strong>20 € HT/mois</strong> (forfait 2 à 5 hébergements).
+              <strong>10 €</strong> à <strong>20 €/mois</strong> (forfait 2 à 5 hébergements).
               {planActive
                 ? ' Le montant sera ajusté au prorata et prélevé dès maintenant.'
                 : ' Ce tarif s’appliquera à votre abonnement à la fin de l’essai.'}
