@@ -85,13 +85,14 @@ body:has(.kp) { background: #F5F4F0; color-scheme: light; }
 }
 
 
-.kp :where(*, *::before, *::after) { box-sizing: border-box; margin: 0; padding: 0; }
-.kp :where(img, svg) { display: block; max-width: 100%; }
-.kp :where(a) { color: inherit; }
-.kp :where(button) { font: inherit; color: inherit; }
-.kp :where(ul, ol) { list-style: none; }
+/* Clerk's own elements (cl-*) keep their styles: the reset would otherwise win on equal specificity */
+.kp :where(:not([class*="cl-"]), :not([class*="cl-"])::before, :not([class*="cl-"])::after) { box-sizing: border-box; margin: 0; padding: 0; }
+.kp :where(img, svg):where(:not([class*="cl-"])) { display: block; max-width: 100%; }
+.kp :where(a):where(:not([class*="cl-"])) { color: inherit; }
+.kp :where(button):where(:not([class*="cl-"])) { font: inherit; color: inherit; }
+.kp :where(ul, ol):where(:not([class*="cl-"])) { list-style: none; }
 .kp ::selection { background: rgba(127, 119, 221, .28); }
-.kp :where(a, button, summary, [tabindex]):focus-visible { outline: none; box-shadow: var(--p-focus); border-radius: 10px; }
+.kp :where(a, button, summary, [tabindex]):where(:not([class*="cl-"])):focus-visible { outline: none; box-shadow: var(--p-focus); border-radius: 10px; }
 
 .kp-skip { position: absolute; left: 12px; top: -60px; z-index: 300; background: var(--p-ink); color: var(--p-bg); padding: 10px 16px; border-radius: 10px; font-size: 14px; font-weight: 600; text-decoration: none; transition: top .2s; }
 .kp-skip:focus { top: 12px; }
