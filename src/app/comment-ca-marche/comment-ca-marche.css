@@ -28,8 +28,12 @@
 }
 
 /* ── Chapter bars, sticky under the nav ──────────────────────────────── */
-.cm-steps { position: relative; padding-top: var(--p-sec-tight); }
-.cm-chap { position: sticky; top: calc(var(--p-nav-h) + 24px); z-index: 20; margin: 0 auto; max-width: 720px; padding: 10px 14px 12px; border-radius: 18px; background: rgba(251, 250, 247, .94); backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4); box-shadow: 0 0 0 1px var(--p-line), 0 18px 40px -28px rgba(60, 50, 120, .45); }
+.cm-steps { position: relative; }
+/* Zero-height sticky slot: the bar floats over the steps and takes no room */
+.cm-chap-slot { position: sticky; top: calc(var(--p-nav-h) + 24px); z-index: 20; height: 0; }
+.cm-chap { position: relative; margin: 0 auto; max-width: 720px; opacity: 0; transform: translateY(-8px); pointer-events: none; transition: opacity .25s cubic-bezier(.23, 1, .32, 1), transform .25s cubic-bezier(.23, 1, .32, 1); padding: 10px 14px 12px; border-radius: 18px; background: rgba(251, 250, 247, .94); backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4); box-shadow: 0 0 0 1px var(--p-line), 0 18px 40px -28px rgba(60, 50, 120, .45); }
+.cm-chap-slot.is-on .cm-chap { opacity: 1; transform: none; pointer-events: auto; }
+@media (prefers-reduced-motion: reduce) { .cm-chap { transform: none; } }
 .cm-chap ol { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
 .cm-chap a { display: flex; flex-direction: column; gap: 7px; text-decoration: none; -webkit-tap-highlight-color: transparent; }
 .cm-chap-label { display: flex; align-items: baseline; gap: 6px; font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: #A3A3A0; transition: color .25s ease; white-space: nowrap; overflow: hidden; }
