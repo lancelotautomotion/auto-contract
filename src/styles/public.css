@@ -297,10 +297,10 @@ body:has(.kp) { background: #F5F4F0; color-scheme: light; }
 }
 @media (min-width: 1040px) {
   .kp-hero-frame { padding: 28px; border-radius: 46px; }
-  .kp-hero-card { min-height: clamp(700px, calc(100vh - 112px), 860px); }
+  .kp-hero-card { min-height: clamp(620px, calc(100svh - 140px), 860px); }
   .kp-scene, .kp-hero-clauses { display: block; }
   .kp-scene { position: absolute; inset: 0; height: auto; }
-  .kp-hero-center { flex: 1; justify-content: flex-end; gap: 16px; padding: 200px 24px 40px; }
+  .kp-hero-center { flex: 1; justify-content: center; gap: 18px; padding: 48px 24px 56px; }
   .kp-hero-center .kp-display { font-size: clamp(50px, 4.6vw, 66px); }
   .kp-hero-center .kp-lead { max-width: 610px; font-size: 18px; }
   .kp-ph-wrap { zoom: .86; }
