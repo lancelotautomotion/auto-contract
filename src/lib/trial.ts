@@ -23,7 +23,7 @@ export function getTrialInfo(user: {
   const now = new Date();
   const msLeft = trialEndsAt.getTime() - now.getTime();
   const daysLeft = Math.ceil(msLeft / (1000 * 60 * 60 * 24));
-  const isExpired = isTrial && daysLeft <= 0;
+  const isExpired = (isTrial && daysLeft <= 0) || user.planStatus === "EXPIRED";
 
   return { planStatus: user.planStatus, daysLeft, isExpired, isActive, isTrial, trialEndsAt };
 }

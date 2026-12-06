@@ -6,9 +6,9 @@ import { getTrialInfo } from "@/lib/trial";
 import SettingsClient, { type PlanInfo } from "./SettingsClient";
 
 function planInfo(tier: string, offerType: string, properties: number): Pick<PlanInfo, "name" | "price"> {
-  if (tier === "etape") return { name: "Kordia Étape", price: "25 € HT / mois" };
-  if (tier === "hote" || offerType === "guesthouse") return { name: "Maison d'hôtes", price: "20 € HT / mois" };
-  return { name: "Essentiel", price: properties <= 1 ? "10 € HT / mois" : "20 € HT / mois" };
+  if (tier === "etape") return { name: "Kordia Étape", price: "25 € / mois" };
+  if (tier === "hote" || offerType === "guesthouse") return { name: "Maison d'hôtes", price: "20 € / mois" };
+  return { name: "Essentiel", price: properties <= 1 ? "10 € / mois" : "20 € / mois" };
 }
 
 /** Page Paramètres unique (profil, abonnement, notifications, apparence, compte). */

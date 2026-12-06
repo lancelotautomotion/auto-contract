@@ -46,7 +46,6 @@ export default function BookingForm({ giteSlug, giteName, giteCity, giteLogoUrl,
     checkIn: '', checkOut: '',
     guestCount: '',
     notes: '',
-    gdprConsent: false,
     website: '',
   });
 
@@ -67,7 +66,6 @@ export default function BookingForm({ giteSlug, giteName, giteCity, giteLogoUrl,
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!form.gdprConsent) return;
     if (nights <= 0) { setError("La date de départ doit être postérieure à la date d'arrivée."); return; }
     setError('');
     setLoading(true);
@@ -396,16 +394,14 @@ export default function BookingForm({ giteSlug, giteName, giteCity, giteLogoUrl,
 
         {/* ── COLONNE FINALE — consent + submit ── */}
         <div className="book-final-col">
-          <div className="book-consent">
-            <input type="checkbox" id="rgpd" required checked={form.gdprConsent} onChange={e => set('gdprConsent', e.target.checked)}/>
-            <label htmlFor="rgpd">
-              J&apos;accepte que mes données personnelles soient utilisées pour le traitement de ma demande conformément à la politique de confidentialité. <span className="req">*</span>
-            </label>
-          </div>
+          <p className="book-consent book-privacy">
+            Vos informations sont transmises à <strong>{giteName}</strong> pour traiter votre demande et établir votre contrat, via Kordia, son prestataire.{" "}
+            <a href="/legal/confidentialite" target="_blank" rel="noreferrer">Vos données et vos droits</a>
+          </p>
 
           {error && <div className="book-error">{error}</div>}
 
-          <button className="btn-book-submit" type="submit" disabled={loading || !form.gdprConsent}>
+          <button className="btn-book-submit" type="submit" disabled={loading}>
             {loading ? (
               <span className="book-spinner"/>
             ) : (

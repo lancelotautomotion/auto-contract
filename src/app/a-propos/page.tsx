@@ -10,8 +10,8 @@ export const metadata: Metadata = {
 };
 
 const RESULTS = [
-  { icon: FileText, tone: 'is-g', title: 'Contrats auto-générés', desc: 'Le gérant envoie un formulaire en ligne, le contrat se crée en 1 clic et part par email. Personnalisable et conforme loi ALUR.' },
-  { icon: FileCheck2, tone: '', title: 'Signature en 30 secondes', desc: 'Le locataire signe depuis son mobile. Sans imprimer, sans scanner, sans compte. 100\u00a0% légal (eIDAS).' },
+  { icon: FileText, tone: 'is-g', title: 'Contrats auto-générés', desc: 'Le gérant envoie un formulaire en ligne, le contrat se crée en 1 clic et part par email. Personnalisable, sur un modèle pensé pour la location saisonnière.' },
+  { icon: FileCheck2, tone: '', title: 'Signature en 30 secondes', desc: 'Le locataire signe depuis son mobile. Sans imprimer, sans scanner, sans compte. Signature électronique eIDAS.' },
   { icon: CalendarDays, tone: 'is-g', title: 'Suivi centralisé', desc: 'Calendrier des réservations avec le statut de chaque contrat en temps réel. Fini le flou.' },
 ];
 

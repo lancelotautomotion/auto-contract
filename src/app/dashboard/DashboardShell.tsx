@@ -83,8 +83,8 @@ export default function DashboardShell({ children, pendingCount, trialInfo, font
                 <LockIcon />
               </div>
               <div className="expired-banner-text">
-                <strong>Votre période d&apos;essai est terminée.</strong>
-                {' '}Souscrivez pour retrouver l&apos;accès aux fonctionnalités. Vos données sont conservées.
+                <strong>{trialInfo?.isTrial ? <>Votre période d&apos;essai est terminée.</> : <>Votre abonnement est terminé.</>}</strong>
+                {' '}Souscrivez pour retrouver l&apos;accès aux fonctionnalités. Vos données sont conservées 2 mois.
               </div>
               <button
                 className="btn btn-violet expired-banner-cta"

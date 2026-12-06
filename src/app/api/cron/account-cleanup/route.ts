@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { clerkClient } from "@clerk/nextjs/server";
 import { stripe } from "@/lib/stripe";
 import { sendDeletionWarning } from "@/lib/trialEmails";
+import { collectUserFileUrls, deleteStorageFiles } from "@/lib/accountFiles";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -10,35 +11,12 @@ export const dynamic = "force-dynamic";
 const DAY_MS = 24 * 60 * 60 * 1000;
 const WARNING_AFTER_MS = 30 * DAY_MS;  // J+30 : email d'avertissement
 const DELETE_AFTER_MS  = 60 * DAY_MS;  // J+60 : suppression totale
+// L'email annonce « suppression dans 30 jours » : on ne supprime jamais avant.
+const NOTICE_MS        = 30 * DAY_MS;
 
 // Retourne la date à partir de laquelle le compte est inactif
 function inactiveSince(user: { planExpiredAt: Date | null; trialEndsAt: Date | null }): Date | null {
   return user.planExpiredAt ?? user.trialEndsAt ?? null;
-}
-
-async function deleteSupabaseFiles(fileUrls: string[]) {
-  const supabaseUrl = process.env.SUPABASE_URL;
-  const serviceKey  = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!supabaseUrl || !serviceKey || fileUrls.length === 0) return;
-
-  const bucket = "uploads";
-  const paths  = fileUrls
-    .map(url => {
-      const match = url.match(/\/object\/public\/uploads\/(.+)$/);
-      return match?.[1] ?? null;
-    })
-    .filter(Boolean) as string[];
-
-  if (paths.length === 0) return;
-
-  await fetch(`${supabaseUrl}/storage/v1/object/${bucket}`, {
-    method: "DELETE",
-    headers: {
-      Authorization: `Bearer ${serviceKey}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ prefixes: paths }),
-  });
 }
 
 export async function GET(req: Request) {
@@ -50,12 +28,13 @@ export async function GET(req: Request) {
   const now = Date.now();
   const results = { warned: 0, deleted: 0, errors: 0, skipped: 0 };
 
+  // Un essai terminé reste en TRIAL en base : il faut l'inclure explicitement.
   const expiredUsers = await prisma.user.findMany({
-    where: { planStatus: "EXPIRED" },
-    include: {
-      gites: {
-        include: { documents: true },
-      },
+    where: {
+      OR: [
+        { planStatus: "EXPIRED" },
+        { planStatus: "TRIAL", trialEndsAt: { lt: new Date(now) } },
+      ],
     },
   });
 
@@ -68,10 +47,13 @@ export async function GET(req: Request) {
     const inactiveMs = now - since.getTime();
 
     try {
-      if (inactiveMs >= DELETE_AFTER_MS && user.deletionWarningAt) {
+      if (
+        inactiveMs >= DELETE_AFTER_MS &&
+        user.deletionWarningAt &&
+        now - user.deletionWarningAt.getTime() >= NOTICE_MS
+      ) {
         // ── Suppression totale ──────────────────────────────────────
-        const fileUrls = user.gites.flatMap(g => g.documents.map(d => d.fileUrl));
-        await deleteSupabaseFiles(fileUrls);
+        await deleteStorageFiles(await collectUserFileUrls(user.id));
 
         if (user.stripeSubscriptionId) {
           try { await stripe.subscriptions.cancel(user.stripeSubscriptionId); } catch {}

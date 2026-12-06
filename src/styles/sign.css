@@ -180,3 +180,4 @@
   .ssa-ring,.ssa-check{animation:none;stroke-dashoffset:0}
   .sign-preview-ink.is-writing,.sign-done-ink,.sign-done{animation:none}
 }
+.sign-footer a{color:inherit;text-decoration:underline}

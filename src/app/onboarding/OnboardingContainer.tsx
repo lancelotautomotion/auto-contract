@@ -180,6 +180,7 @@ export default function OnboardingContainer({ firstName, defaultEmail }: { first
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             offerType: "guesthouse",
+            termsAccepted: v.cguAccepted === true,
             giteName: v.giteName,
             email: v.email,
             phone: v.phone || "",
@@ -219,6 +220,7 @@ export default function OnboardingContainer({ firstName, defaultEmail }: { first
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          termsAccepted: v.cguAccepted === true,
           giteName: primaryName,
           email: v.email,
           phone: v.phone || "",
