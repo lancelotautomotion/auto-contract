@@ -84,7 +84,7 @@ export default function ContactForm() {
           </p>
           <button
             type="button"
-            className="btn btn-outline ct-success-btn"
+            className="kp-btn kp-btn-ghost"
             onClick={() => { setSent(false); setForm(INITIAL); }}
           >
             Envoyer un autre message
@@ -180,7 +180,7 @@ export default function ContactForm() {
           </div>
         )}
 
-        <button type="submit" className="btn btn-violet btn-lg ct-submit" disabled={loading}>
+        <button type="submit" className="kp-btn kp-btn-violet kp-btn-lg ct-submit" disabled={loading}>
           {loading ? "Envoi en cours…" : "Envoyer le message"}
           {!loading && (
             <Send size={16} strokeWidth={1.5} color="#fff" />

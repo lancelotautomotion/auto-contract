@@ -43,7 +43,7 @@ function VisualConfig() {
           </div>
         </div>
         <div className="sv-actions">
-          <button className="sv-btn-violet">Continuer</button>
+          <button className="sv-btn-violet" tabIndex={-1} aria-hidden>Continuer</button>
         </div>
       </div>
     </div>
@@ -107,7 +107,7 @@ function VisualReservation() {
           </div>
         </div>
         <div className="sv-actions">
-          <button className="sv-btn-green">Générer le contrat</button>
+          <button className="sv-btn-green" tabIndex={-1} aria-hidden>Générer le contrat</button>
         </div>
       </div>
     </div>
@@ -179,7 +179,7 @@ function VisualSignature() {
             <div className="sv-sig-lbl">Signature électronique · eIDAS</div>
             <div className="sv-sig-name">Martin Dupont</div>
           </div>
-          <button className="sv-phone-btn">
+          <button className="sv-phone-btn" tabIndex={-1} aria-hidden>
             <svg width="14" height="14" fill="none" viewBox="0 0 14 14"><path d="M3 7l2.5 2.5L11 4.5" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
             Valider ma signature
           </button>

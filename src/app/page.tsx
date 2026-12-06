@@ -1,20 +1,14 @@
 import type { Metadata } from 'next';
-import { jakartaWithItalic } from "@/lib/fonts";
-
-import '@/styles/landing.css';
-
-import ScrollReveal from './ScrollReveal';
-import ScrollToTop from '@/components/landing/ScrollToTop';
-import Nav from '@/components/landing/Nav';
-import Hero from '@/components/landing/Hero';
-import Frictions from '@/components/landing/Frictions';
-import FeatureContracts from '@/components/landing/FeatureContracts';
-import FeatureCalendar from '@/components/landing/FeatureCalendar';
-import Compare from '@/components/landing/Compare';
-import Pricing from '@/components/landing/Pricing';
-import Testimonials from '@/components/landing/Testimonials';
-import CTA from '@/components/landing/CTA';
-import Footer from '@/components/landing/Footer';
+import PublicShell from '@/components/public/PublicShell';
+import Hero from '@/components/public/home/Hero';
+import Metrics from '@/components/public/home/Metrics';
+import BeforeAfter from '@/components/public/home/BeforeAfter';
+import Journey from '@/components/public/home/Journey';
+import Bento from '@/components/public/home/Bento';
+import Pricing from '@/components/public/home/Pricing';
+import Testimonials from '@/components/public/home/Testimonials';
+import FinalCta from '@/components/public/home/FinalCta';
+import { HOME_FAQ } from '@/components/public/home/faq';
 
 export const metadata: Metadata = {
   title: { absolute: 'Kordia — Contrats de location pour gîtes, automatisés' },
@@ -23,8 +17,6 @@ export const metadata: Metadata = {
     google: 's8tzRANeIeeYGfzPyfBWYA8XmqXBZP6A_clfEpNRKIA',
   },
 };
-
-const font = jakartaWithItalic;
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -74,63 +66,30 @@ const jsonLd = {
     },
     {
       "@type": "FAQPage",
-      "mainEntity": [
-        {
-          "@type": "Question",
-          "name": "Que se passe-t-il après le mois gratuit ?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Vous choisissez le plan qui vous convient et renseignez votre carte bancaire. Si vous ne faites rien, votre compte passe en lecture seule — vos données restent accessibles.",
-          },
-        },
-        {
-          "@type": "Question",
-          "name": "La signature électronique est-elle légalement valide ?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Oui. Kordia utilise la signature eIDAS (règlement européen n°910/2014), légalement valide en France pour les contrats de location saisonnière. Chaque signature est horodatée, l'IP est tracée, le PDF est inaltérable.",
-          },
-        },
-        {
-          "@type": "Question",
-          "name": "Mes locataires doivent-ils créer un compte pour signer ?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Non. Ils reçoivent un lien par email, cliquent, et signent en 30 secondes depuis leur mobile ou PC. Aucune installation, aucun compte.",
-          },
-        },
-        {
-          "@type": "Question",
-          "name": "Puis-je résilier à tout moment ?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Oui, sans engagement et sans frais. Vous gérez votre abonnement directement depuis votre espace, rubrique Compte & Facturation.",
-          },
-        },
-      ],
+      "mainEntity": HOME_FAQ.map((f) => ({
+        "@type": "Question",
+        "name": f.q,
+        "acceptedAnswer": { "@type": "Answer", "text": f.a },
+      })),
     },
   ],
 };
 
 export default function Home() {
   return (
-    <div className={font.className}>
+    <PublicShell>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <Nav />
       <Hero />
-      <Frictions />
-      <FeatureContracts />
-      <FeatureCalendar />
-      <Compare />
+      <Metrics />
+      <BeforeAfter />
+      <Journey />
+      <Bento />
       <Pricing />
       <Testimonials />
-      <CTA />
-      <Footer />
-      <ScrollReveal />
-      <ScrollToTop />
-    </div>
+      <FinalCta />
+    </PublicShell>
   );
 }
