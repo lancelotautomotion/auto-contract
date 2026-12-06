@@ -69,7 +69,7 @@ export default async function ReservationDetailPage({ params }: { params: Promis
       lastReminderAt={reservation.contract?.lastReminderAt ?? null}
       essai={essai ? {
         email: reservation.clientEmail,
-        footer: <DeleteReservationButton reservationId={id} clientName={clientName} redirectAfter={`/dashboard/${giteId}`} label="Supprimer cet essai" />,
+        footer: <DeleteReservationButton reservationId={id} clientName={clientName} redirectAfter={`/dashboard/${giteId}`} essai />,
       } : undefined}
     />
   );

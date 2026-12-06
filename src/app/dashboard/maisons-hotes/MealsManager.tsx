@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmDialog, notify } from "@/app/dashboard/_ui/Dialog";
 import { useMemo, useState } from "react";
 import { Sun, Clock, Utensils, Plus as PlusCircle, Trash2 } from "lucide-react";
 import MealFormModal, { TAG_OPTIONS, type MealDraft, type MealService, type MealTag } from "./[id]/restauration/MealFormModal";
@@ -134,13 +135,20 @@ export default function MealsManager({
   };
 
   const removeMeal = async (id: string) => {
-    if (!confirm("Supprimer cette formule ?")) return;
+    const name = meals.find((m) => m.id === id)?.name;
+    const ok = await confirmDialog({
+      title: name ? `Supprimer la formule « ${name} » ?` : "Supprimer cette formule ?",
+      message: "Elle ne sera plus proposée aux clients. Les réservations déjà faites ne changent pas.",
+      confirmLabel: "Supprimer",
+    });
+    if (!ok) return;
     const prev = meals;
     setMeals((ms) => ms.filter((m) => m.id !== id));
     try {
       const res = await fetch(`/api/guesthouse/${guesthouseId}/meals/${id}`, { method: "DELETE" });
-      if (!res.ok) setMeals(prev);
-    } catch { setMeals(prev); }
+      if (!res.ok) { setMeals(prev); notify("La formule n’a pas pu être supprimée.", "error"); }
+      else notify("Formule supprimée");
+    } catch { setMeals(prev); notify("Impossible de contacter le serveur.", "error"); }
   };
 
   const draftFromMeal = (m: GuesthouseMeal | null): MealDraft | null =>

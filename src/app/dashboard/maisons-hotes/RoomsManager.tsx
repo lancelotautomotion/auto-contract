@@ -1,5 +1,6 @@
 "use client";
 
+import { confirmDialog, notify } from "@/app/dashboard/_ui/Dialog";
 import { useEffect, useRef, useState } from "react";
 import { isValidSlug, slugError, suggestSlug } from "@/lib/slug";
 import {
@@ -156,13 +157,20 @@ export default function RoomsManager({
   };
 
   const removeRoom = async (id: string) => {
-    if (!confirm("Supprimer cette chambre ?")) return;
+    const name = rooms.find((r) => r.id === id)?.name;
+    const ok = await confirmDialog({
+      title: name ? `Supprimer la chambre « ${name} » ?` : "Supprimer cette chambre ?",
+      message: "Elle ne sera plus proposée à la réservation. Les réservations déjà faites ne changent pas.",
+      confirmLabel: "Supprimer",
+    });
+    if (!ok) return;
     const prev = rooms;
     setRooms((rs) => rs.filter((r) => r.id !== id));
     try {
       const res = await fetch(`/api/guesthouse/${guesthouseId}/rooms/${id}`, { method: "DELETE" });
-      if (!res.ok) setRooms(prev);
-    } catch { setRooms(prev); }
+      if (!res.ok) { setRooms(prev); notify("La chambre n’a pas pu être supprimée.", "error"); }
+      else notify("Chambre supprimée");
+    } catch { setRooms(prev); notify("Impossible de contacter le serveur.", "error"); }
   };
 
   return (

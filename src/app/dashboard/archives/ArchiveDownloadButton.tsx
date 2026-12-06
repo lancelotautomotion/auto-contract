@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Download } from "lucide-react";
+import { notify } from "../_ui/Dialog";
 
 export default function ArchiveDownloadButton({
   reservationId,
@@ -17,7 +18,7 @@ export default function ArchiveDownloadButton({
     try {
       const res = await fetch(`/api/reservations/${reservationId}/download-signed-contract`);
       if (!res.ok) {
-        alert("Erreur lors de la génération du PDF");
+        notify("Le PDF n’a pas pu être généré. Réessayez dans un instant.", "error");
         return;
       }
       const blob = await res.blob();

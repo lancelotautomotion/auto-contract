@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Eye, X } from "lucide-react";
+import { confirmDialog, notify } from "../_ui/Dialog";
 
 type Reservation = {
   id: string;
@@ -111,9 +112,17 @@ export default function ReservationsTable({ reservations, giteId, hrefBase }: Pr
 
   const handleDelete = async (e: React.MouseEvent, id: string) => {
     e.stopPropagation();
-    if (!confirm('Supprimer cette réservation ? Cette action est irréversible.')) return;
-    await fetch(`/api/reservations/${id}`, { method: 'DELETE' });
-    router.refresh();
+    await confirmDialog({
+      title: 'Supprimer cette réservation ?',
+      message: 'Le contrat associé sera également supprimé. Cette action est définitive.',
+      confirmLabel: 'Supprimer',
+      action: async () => {
+        const res = await fetch(`/api/reservations/${id}`, { method: 'DELETE' });
+        if (!res.ok) return 'La suppression n’a pas abouti. Réessayez dans un instant.';
+        notify('Réservation supprimée');
+        router.refresh();
+      },
+    });
   };
 
   const TABS = [

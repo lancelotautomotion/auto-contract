@@ -71,7 +71,20 @@ export async function DELETE(
   });
   if (!existing) return NextResponse.json({ error: "Réservation introuvable" }, { status: 404 });
 
-  await prisma.reservation.delete({ where: { id } });
+  // Explicit child deletes: same result as the schema's cascades, but does not
+  // depend on the FK actions actually present in the production database.
+  try {
+    await prisma.$transaction([
+      prisma.contract.deleteMany({ where: { reservationId: id } }),
+      prisma.reservationOption.deleteMany({ where: { reservationId: id } }),
+      prisma.reservationRoom.deleteMany({ where: { reservationId: id } }),
+      prisma.reservationMeal.deleteMany({ where: { reservationId: id } }),
+      prisma.reservation.delete({ where: { id } }),
+    ]);
+  } catch (e) {
+    console.error("[DELETE /api/reservations/:id]", id, e);
+    return NextResponse.json({ error: "La suppression n'a pas abouti." }, { status: 500 });
+  }
 
   return NextResponse.json({ success: true });
 }
