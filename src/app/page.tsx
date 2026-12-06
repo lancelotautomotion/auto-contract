@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import PublicShell from '@/components/public/PublicShell';
 import Hero from '@/components/public/home/Hero';
+import LiveFlow from '@/components/public/home/LiveFlow';
 import Metrics from '@/components/public/home/Metrics';
 import BeforeAfter from '@/components/public/home/BeforeAfter';
 import Journey from '@/components/public/home/Journey';
@@ -83,6 +84,7 @@ export default function Home() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <Hero />
+      <LiveFlow />
       <Metrics />
       <BeforeAfter />
       <Journey />
