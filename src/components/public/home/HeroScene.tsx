@@ -5,6 +5,7 @@ import { AnimatePresence, m, useInView, useMotionValue, useScroll, useSpring, us
 import { Bell, Check, Clock3, FileCheck2, FileText, Send, ShieldCheck } from 'lucide-react';
 import { EASE } from '../Reveal';
 import { useReduced } from '../useReduced';
+import { SIGNATURE } from '../signature';
 
 /* ── Le gérant et le locataire, à distance ─────────────────────────────────
    One clock drives both phones. Each cue is a single, real gesture: the host
@@ -39,7 +40,6 @@ const CHAPTERS = [
   { label: 'PDF signé', from: CUE.pdfSent, to: CUE.end, who: ['Vous', 'Martin'], text: 'Le contrat signé arrive par email' },
 ];
 
-const SIGNATURE = 'M10 44 C 13 30, 16 20, 20 17 C 24 14, 23 33, 25 42 C 27 31, 31 19, 35 19 C 39 19, 37 36, 39 42 C 41 33, 45 24, 49 25 C 53 26, 49 40, 55 40 C 61 40, 62 28, 66 29 C 70 30, 65 40, 71 40 C 75 40, 77 33, 79 28 L 81 21 C 81 33, 83 40, 87 40 C 93 40, 95 30, 99 30 C 103 30, 101 40, 107 38 M 120 19 C 120 29, 119 37, 118 43 M 117 20 C 134 15, 145 28, 138 38 C 133 45, 123 45, 116 42 M 18 50 C 60 46, 112 45, 164 39';
 
 const SPRING = { type: 'spring', stiffness: 420, damping: 34 } as const;
 
