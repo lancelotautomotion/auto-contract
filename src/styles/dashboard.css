@@ -2096,6 +2096,8 @@ html.dark .ca-badge.wait { color: var(--k-warning); }
 
 .upload-zone { position: relative; overflow: hidden; }
 .upload-zone-icon { color: var(--k-ink-3); }
+/* The logo is shown on white, as on the PDF and the emails, whatever the theme */
+.logo-preview img { background: #FFFFFF; padding: 10px 14px; border-radius: 10px; box-shadow: 0 0 0 1px var(--k-line); }
 .upload-zone.is-drag, .logo-preview.is-drag { border-color: var(--k-brand); background: var(--k-brand-tint); box-shadow: inset 0 0 0 1px var(--k-brand); }
 .upload-zone.is-drag .upload-zone-icon { color: var(--k-brand); transform: translateY(-3px); }
 .upload-zone-icon { transition: transform var(--k-dur-2) var(--k-ease), color var(--k-dur-2) var(--k-ease); }
@@ -2194,7 +2196,9 @@ html.dark .ca-badge.wait { color: var(--k-warning); }
   .etab-tabs .tab.active { background: var(--k-ink); border-color: var(--k-ink); color: var(--k-canvas); }
   .etab-tabs .tab.active::after { display: none; }
   .etab-dock { bottom: calc(var(--k-tabbar-h) + var(--k-safe-bottom) + 12px); }
-  .etab-dock-inner { min-width: calc(100vw - 24px); max-width: calc(100vw - 24px); }
+  /* Pinned to the form's own edges, not the viewport: 100vw overflowed on iOS */
+  .etab-dock-inner { left: 0; right: 0; min-width: 0; max-width: none; transform: translateY(24px) scale(.96); }
+  .etab-dock.is-on .etab-dock-inner { transform: none; }
   .etab-form form:has(.etab-dock.is-on) { padding-bottom: 84px; }
   .k-list-row { padding-left: 12px; gap: 10px; }
   .dz-card { flex-direction: column; align-items: stretch; gap: 14px; }
